@@ -1,0 +1,27 @@
+user: "#d81e1e"
+group: "#00b7c7"
+permission:
+  read: "#3fb950"
+  write: "#e8b400"
+  exec: "#e2231a"
+  exec-sticky: "#ff3b30"
+  no-access: "#4E4E4E"
+  octal: "#00b7c7"
+  acl: "#00b7c7"
+  context: "#00b7c7"
+date:
+  hour-old: "#3fb950"
+  day-old: "#00b7c7"
+  older: "#d81e1e"
+size:
+  none: "#4E4E4E"
+  small: "#3fb950"
+  medium: "#e8b400"
+  large: "#e2231a"
+inode:
+  valid: "#ff3b30"
+  invalid: "#4E4E4E"
+links:
+  valid: "#ff3b30"
+  invalid: "#4E4E4E"
+tree-edge: "#4E4E4E"

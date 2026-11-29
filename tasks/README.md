@@ -21,6 +21,11 @@ ID операций и бэкапы защиты применения; AUR и с
 
 ## Закрыто
 
+- [Тема Asuka / EVA-02](2026_11_28_asuka-eva2.md) — пакет `themes/asuka-eva2` собран из
+  `dracula` в изолированном HOME (без изменения живого рабочего стола): чёрно-красная
+  палитра, Kvantum `KoliraAsukaEva2`, M PLUS 1 + JetBrains Mono, обои с Аской
+  (копирайт, вне `--public`). `kolira lint` чист, `check` — всё доступно, import/export
+  и `--public` проверены. Живой Apply на рабочий стол не выполнялся (нужно согласие).
 - [Реальный цикл зависимостей из AUR](2026_11_08_aur-dependency-cycle.md) — DONE 2026-11-26: реальная сборка и установка AUR-пакета (`paru-bin` 2.2.1) через настоящий helper (`yay-bin` 13.1.0) в одноразовом Arch-контейнере; полный цикл install/remove/reinstall, общий ресурс двух тем, без дубликатов. Harness: `tests/e2e/Dockerfile.aur` + режим `aur` в `dependency-cycle.py`.
 - [Радиусы скруглений и исключения Better Blur DX](2026_11_25_radius-consistency-and-blur-exclusions.md) — DONE 2026-11-26: единый радиус R на тему во всех местах (Klassy/Round-Corners, Better Blur DX `CornerRadius`+`RefractionCornerRadius`, wofi) и Telegram/Kotatogram в исключениях `WindowClasses` в 9 темах. Сам блюр скругляет `CornerRadius` (не `RefractionCornerRadius`); dracula проверена вживую на Plasma. Коммит `beb8b51`.
 - [Kolira Quick Switch](2026_11_24_kolira_quick_switch.md) — DONE 2026-11-25: оверлей, карусель, три формы, шейдер, настройки и хоткей реализованы и влиты; живой прогон на Plasma пройден, стабильно. По итогам прогона: оверлей не открывается во время применения (проверка `operation.busy`), добавлено сглаживание непрямоугольных карточек (4× MSAA), а `PREVIEW_STALE` теперь не валит переключение — оверлей сам перечитывает предпросмотр и повторяет применение один раз.

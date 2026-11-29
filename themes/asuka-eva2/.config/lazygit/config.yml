@@ -1,0 +1,10 @@
+gui:
+  theme:
+    activeBorderColor: ["#e2231a"]
+    inactiveBorderColor: ["#4E4E4E"]
+    searchingActiveBorderColor: ["#e8b400"]
+    optionsTextColor: ["#d81e1e"]
+    selectedLineFgColor: ["#e6e6e6"]
+    selectedLineBgColor: ["#1e1e1e"]
+    unstagedChangesColor: ["#e2231a"]
+    defaultFgColor: ["#e6e6e6"]

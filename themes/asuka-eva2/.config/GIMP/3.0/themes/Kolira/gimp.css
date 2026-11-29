@@ -1,0 +1,21 @@
+/* Kolira colour definitions; native GIMP layout is inherited. */
+@import url("/usr/share/gimp/3.0/themes/Default/gimp-dark.css");
+@define-color fg-color #e6e6e6;
+@define-color bg-color #0a0a0a;
+@define-color border-color #1e1e1e;
+@define-color dimmed-fg-color #4e4e4e;
+@define-color disabled-fg-color #4e4e4e;
+@define-color disabled-button-color #141414;
+@define-color hover-color #1e1e1e;
+@define-color widget-bg-color #141414;
+@define-color selected-color #1e1e1e;
+@define-color extreme-bg-color #080808;
+@define-color extreme-selected-color #1e1e1e;
+@define-color strong-border-color #1e1e1e;
+@define-color stronger-border-color #4e4e4e;
+@define-color edge-border-color #1e1e1e;
+@define-color scrollbar-slider-color #4e4e4e;
+@define-color scrollbar-trough-color #0a0a0a;
+@define-color accent_color #e2231a;
+@define-color accent_bg_color #e2231a;
+@define-color accent_fg_color #ffffff;

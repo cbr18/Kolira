@@ -1,0 +1,2 @@
+[Appearance]
+ColorScheme=KoliraAsukaEva2

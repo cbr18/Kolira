@@ -1,0 +1,5 @@
+{
+  "workbench.colorTheme": "Default Dark Modern",
+  "workbench.colorCustomizations": {"editor.background":"#0a0a0a","editor.foreground":"#e6e6e6","editor.selectionBackground":"#1e1e1e","editor.lineHighlightBackground":"#141414","sideBar.background":"#141414","sideBar.foreground":"#e6e6e6","activityBar.background":"#141414","activityBar.foreground":"#e6e6e6","statusBar.background":"#141414","statusBar.foreground":"#e6e6e6","titleBar.activeBackground":"#141414","titleBar.activeForeground":"#e6e6e6","tab.activeBackground":"#0a0a0a","tab.activeForeground":"#e6e6e6","terminal.background":"#0a0a0a","terminal.foreground":"#e6e6e6","focusBorder":"#e2231a"},
+  "editor.tokenColorCustomizations": {"textMateRules":[{"scope":["comment"],"settings":{"foreground":"#4E4E4E"}},{"scope":["string"],"settings":{"foreground":"#3fb950"}},{"scope":["keyword","storage"],"settings":{"foreground":"#ff3b30"}},{"scope":["constant.numeric"],"settings":{"foreground":"#ff6a00"}},{"scope":["entity.name.function"],"settings":{"foreground":"#d81e1e"}}]}
+}

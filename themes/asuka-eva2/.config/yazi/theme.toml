@@ -1,0 +1,20 @@
+[mgr]
+cwd = { fg = "#d81e1e" }
+hovered = { fg = "#e6e6e6", bg = "#1e1e1e" }
+preview_hovered = { underline = true }
+find_keyword = { fg = "#e8b400", bold = true }
+marker_copied = { fg = "#3fb950" }
+marker_cut = { fg = "#e2231a" }
+marker_selected = { fg = "#ff3b30" }
+
+[mode]
+normal_main = { fg = "#0a0a0a", bg = "#d81e1e", bold = true }
+normal_alt = { fg = "#e6e6e6", bg = "#1e1e1e" }
+select_main = { fg = "#0a0a0a", bg = "#ff3b30" }
+
+[status]
+overall = { fg = "#e6e6e6", bg = "#141414" }
+
+[input]
+border = { fg = "#d81e1e" }
+value = { fg = "#e6e6e6" }

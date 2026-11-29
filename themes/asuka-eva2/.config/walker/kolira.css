@@ -1,0 +1,11 @@
+.box-wrapper { background-color: #0a0a0a; }
+.box-wrapper { border-color: #1e1e1e; }
+.box-wrapper { color: #e6e6e6; }
+.input { background-color: #141414; }
+.input { caret-color: #e2231a; }
+.input { color: #e6e6e6; }
+.list { color: #e6e6e6; }
+child:selected .item-box { background-color: #e2231a; }
+child:selected .item-box { color: #ffffff; }
+row:selected .item-box { background-color: #e2231a; }
+row:selected .item-box { color: #ffffff; }

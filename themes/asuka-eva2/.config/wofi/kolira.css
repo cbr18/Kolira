@@ -1,0 +1,5 @@
+/* Kolira colours only */
+window { background-color: #0a0a0a; color: #e6e6e6; }
+#input { background-color: #141414; color: #e6e6e6; border-color: #e2231a; }
+#entry:selected { background-color: #1e1e1e; }
+#text:selected { color: #e6e6e6; }

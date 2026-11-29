@@ -1,0 +1,25 @@
+{
+  "name": "Asuka Eva2",
+  "author": "Kolira contributors",
+  "variant": "dark",
+  "base": [
+    "#0a0a0a",
+    "#141414",
+    "#1e1e1e",
+    "#4E4E4E",
+    "#9a9a9a",
+    "#e6e6e6",
+    "#f2f2f2",
+    "#ffffff",
+    "#e2231a",
+    "#ff6a00",
+    "#e8b400",
+    "#3fb950",
+    "#00b7c7",
+    "#d81e1e",
+    "#ff3b30",
+    "#7a1a12"
+  ],
+  "accent": "#e2231a",
+  "source": "manual"
+}

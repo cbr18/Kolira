@@ -1,0 +1,23 @@
+# BEGIN kolira palette (generated)
+background = #0a0a0a
+foreground = #e6e6e6
+cursor-color = #e6e6e6
+selection-background = #e2231a
+selection-foreground = #ffffff
+palette = 0=#1e1e1e
+palette = 1=#e2231a
+palette = 2=#3fb950
+palette = 3=#e8b400
+palette = 4=#d81e1e
+palette = 5=#ff3b30
+palette = 6=#00b7c7
+palette = 7=#e6e6e6
+palette = 8=#4e4e4e
+palette = 9=#e2231a
+palette = 10=#3fb950
+palette = 11=#e8b400
+palette = 12=#d81e1e
+palette = 13=#ff3b30
+palette = 14=#00b7c7
+palette = 15=#ffffff
+# END kolira palette

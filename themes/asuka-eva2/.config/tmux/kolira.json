@@ -1,0 +1,10 @@
+{
+  "message-command-style": "fg=#e6e6e6,bg=#141414",
+  "message-style": "fg=#e6e6e6,bg=#141414",
+  "mode-style": "fg=#ffffff,bg=#e2231a",
+  "pane-active-border-style": "fg=#e2231a",
+  "pane-border-style": "fg=#4E4E4E",
+  "status-style": "fg=#e6e6e6,bg=#141414",
+  "window-status-current-style": "fg=#ffffff,bg=#e2231a",
+  "window-status-style": "fg=#e6e6e6,bg=#141414"
+}

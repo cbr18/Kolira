@@ -1,0 +1,28 @@
+# This file contains fish universal variable definitions.
+# VERSION: 3.0
+SETUVAR fish_color_normal:e6e6e6
+SETUVAR fish_color_command:d81e1e
+SETUVAR fish_color_quote:3fb950
+SETUVAR fish_color_redirection:00b7c7
+SETUVAR fish_color_end:ff3b30
+SETUVAR fish_color_error:e2231a
+SETUVAR fish_color_param:e6e6e6
+SETUVAR fish_color_comment:4E4E4E
+SETUVAR fish_color_match:e8b400
+SETUVAR fish_color_search_match:e8b400
+SETUVAR fish_color_operator:ff3b30
+SETUVAR fish_color_escape:00b7c7
+SETUVAR fish_color_autosuggestion:4E4E4E
+SETUVAR fish_pager_color_prefix:d81e1e
+SETUVAR fish_pager_color_completion:e6e6e6
+SETUVAR fish_pager_color_description:4E4E4E
+SETUVAR fish_pager_color_progress:00b7c7
+SETUVAR pure_color_primary:d81e1e
+SETUVAR pure_color_info:00b7c7
+SETUVAR pure_color_mute:4E4E4E
+SETUVAR pure_color_success:3fb950
+SETUVAR pure_color_normal:e6e6e6
+SETUVAR pure_color_danger:e2231a
+SETUVAR pure_color_light:ffffff
+SETUVAR pure_color_warning:e8b400
+SETUVAR pure_color_dark:0a0a0a

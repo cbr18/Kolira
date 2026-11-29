@@ -1,0 +1,78 @@
+{
+  "$schema": "https://zed.dev/schema/themes/v0.2.0.json",
+  "name": "Kolira asuka-eva2",
+  "author": "Kolira contributors",
+  "themes": [
+    {
+      "name": "Kolira asuka-eva2",
+      "appearance": "dark",
+      "style": {
+        "background": "#0a0a0a",
+        "surface.background": "#141414",
+        "elevated_surface.background": "#141414",
+        "panel.background": "#141414",
+        "text": "#e6e6e6",
+        "text.muted": "#9f9f9f",
+        "text.accent": "#ee7f7a",
+        "icon.accent": "#ee7f7a",
+        "link_text.hover": "#ee7f7a",
+        "border": "#1e1e1e",
+        "border.focused": "#ee7f7a",
+        "panel.focused_border": "#ee7f7a",
+        "pane.focused_border": "#ee7f7a",
+        "element.hover": "#241514",
+        "element.selected": "#351615",
+        "ghost_element.hover": "#241514",
+        "ghost_element.selected": "#351615",
+        "created": "#3fb950",
+        "modified": "#e8b400",
+        "warning": "#e8b400",
+        "deleted": "#ee7f7a",
+        "conflict": "#ff7614",
+        "renamed": "#e98181",
+        "error": "#ee7f7a",
+        "success": "#3fb950",
+        "editor.background": "#0a0a0a",
+        "editor.foreground": "#e6e6e6",
+        "editor.gutter.background": "#0a0a0a",
+        "editor.line_number": "#9f9f9f",
+        "editor.active_line_number": "#e6e6e6",
+        "editor.active_line.background": "#141414",
+        "tab.active_background": "#0a0a0a",
+        "tab.inactive_background": "#141414",
+        "toolbar.background": "#141414",
+        "status_bar.background": "#141414",
+        "terminal.background": "#0a0a0a",
+        "terminal.foreground": "#e6e6e6",
+        "search.match_background": "#423508",
+        "players": [
+          {
+            "cursor": "#ee7f7a",
+            "background": "#ee7f7a",
+            "selection": "#310f0d"
+          }
+        ],
+        "syntax": {
+          "comment": {
+            "color": "#9f9f9f"
+          },
+          "string": {
+            "color": "#3fb950"
+          },
+          "keyword": {
+            "color": "#ff726a"
+          },
+          "number": {
+            "color": "#ff7614"
+          },
+          "function": {
+            "color": "#e98181"
+          },
+          "type": {
+            "color": "#e8b400"
+          }
+        }
+      }
+    }
+  ]
+}

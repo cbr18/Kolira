@@ -1,0 +1,2 @@
+colors = { background = "#0a0a0a", foreground = "#e6e6e6", cursor_bg = "#e2231a", cursor_fg = "#ffffff", cursor_border = "#e2231a", selection_bg = "#e2231a", selection_fg = "#ffffff", ansi = ["#1e1e1e", "#e2231a", "#3fb950", "#e8b400", "#d81e1e", "#ff3b30", "#00b7c7", "#e6e6e6"], brights = ["#4e4e4e", "#e2231a", "#3fb950", "#e8b400", "#d81e1e", "#ff3b30", "#00b7c7", "#ffffff"] }
+metadata = { name = "Kolira" }
