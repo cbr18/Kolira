@@ -2553,11 +2553,6 @@
         <translation>Горячая клавиша</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="395"/>
-        <source>e.g. Meta+K</source>
-        <translation>например, Meta+K</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/SettingsPage.qml" line="409"/>
         <source>Card shape</source>
         <translation>Форма карточек</translation>

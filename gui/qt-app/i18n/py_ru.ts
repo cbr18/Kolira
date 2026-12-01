@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ru_RU">
 <context>
+    <name>SettingsController</name>
+    <message>
+        <source>Choose a valid shortcut.</source>
+        <translation>Выберите допустимое сочетание клавиш.</translation>
+    </message>
+</context>
+<context>
     <name>AppThemeCore</name>
     <message>
         <location filename="../src/core/i18n_strings.py" line="330" />

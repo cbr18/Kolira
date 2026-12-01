@@ -115,6 +115,7 @@ sudo pacman -S --needed rust python pyside6 wofi imagemagick base-devel git
 
 **Рантайм** (для меню, обоев и полного поведения):
 - `plasma-workspace` — уже есть в KDE (`kreadconfig6`, `kwriteconfig6`, `plasma-apply-wallpaperimage`, `qdbus6`).
+- `kdeclarative` — элемент записи сочетания клавиш в настройках Quick Switch, `busctl` из systemd — связь с глобальными сочетаниями Plasma.
 - `wofi` — меню `theme-menu` / `wallpaper-picker`.
 - `imagemagick` (`magick`) — миниатюры обоев.
 - опционально: `kitty` (живой reload темы терминала), `dolphin` (кнопка «Открыть папку»), `ripgrep` (определение тем VS Code/Cursor в `status`).
@@ -364,8 +365,12 @@ kolira-quick-switch            # оверлей
 kolira-quick-switch --preview  # тот же интерфейс без применения темы
 ```
 
-По умолчанию открывается по `Meta+K` (назначается в Kolira → Настройки →
-Быстрое переключение). Оверлей — слой `zwlr_layer_shell_v1` поверх окон и
+Установщик в сессии Plasma включает Quick Switch и назначает `Meta+K` при
+первой настройке, если сочетание свободно. В Kolira → Настройки → Быстрое
+переключение нажмите кнопку сочетания и затем нужные клавиши. Кнопка рядом
+снимает сочетание, а отключение Quick Switch освобождает его до следующего
+включения. При конфликте Kolira показывает ошибку и сохраняет прежний выбор.
+Оверлей — слой `zwlr_layer_shell_v1` поверх окон и
 панелей; карусель показывается на мониторе под курсором, остальные мониторы
 только затемняются.
 

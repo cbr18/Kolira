@@ -2765,6 +2765,48 @@ def test_help_mentions_the_core_flag(capsys, monkeypatch) -> None:
     assert capsys.readouterr().out.strip() == f"kolira {version}"
 
 
+def test_quick_switch_binds_on_enable_and_keeps_previous_key_on_conflict(qtbot, monkeypatch) -> None:
+    from PySide6.QtGui import QKeySequence
+
+    from controllers import SettingsController
+    from core.protocol import AppSettings, CoreFactory
+
+    class ShortcutCore:
+        calls: list[tuple[str, int, bool]] = []
+
+        def get_defaults(self):
+            return AppSettings()
+
+        def quick_switch_get(self):
+            return {"enabled": False, "hotkey": "Meta+K"}
+
+        def quick_switch_set_hotkey(self, key, key_code, enabled):
+            self.calls.append((key, key_code, enabled))
+            if key == "Alt+F4":
+                raise RuntimeError("Shortcut Alt+F4 is already in use")
+
+    core = ShortcutCore()
+    monkeypatch.setattr(CoreFactory, "settings_core", lambda: core)
+    controller = SettingsController()
+    controller.quickSwitchEnabled = True
+    qtbot.waitUntil(lambda: not controller.quickSwitchShortcutBusy)
+    assert controller.quickSwitchEnabled
+    assert core.calls[-1] == ("Meta+K", QKeySequence("Meta+K")[0].toCombined(), True)
+
+    controller.recordQuickSwitchHotkey(QKeySequence("Ctrl+Shift+9"))
+    qtbot.waitUntil(lambda: not controller.quickSwitchShortcutBusy)
+    assert controller.quickSwitchHotkey == "Ctrl+Shift+9"
+    controller.recordQuickSwitchHotkey(QKeySequence("Alt+F4"))
+    qtbot.waitUntil(lambda: not controller.quickSwitchShortcutBusy)
+    assert controller.quickSwitchHotkey == "Ctrl+Shift+9"
+    assert "already in use" in controller.quickSwitchShortcutError
+
+    controller.quickSwitchEnabled = False
+    qtbot.waitUntil(lambda: not controller.quickSwitchShortcutBusy)
+    assert core.calls[-1] == ("Ctrl+Shift+9", 0, False)
+    assert not controller.quickSwitchEnabled
+
+
 def test_single_instance_second_launch_is_rejected() -> None:
     """Two running copies meant two tray icons; the second launch must hand
     over to the first and exit instead of spawning a duplicate."""

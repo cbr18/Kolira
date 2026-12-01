@@ -585,11 +585,9 @@ class CliSettingsCore(SettingsCore):
         data = core_request("quick_switch.set", settings=dict(values))
         return data if isinstance(data, dict) else {}
 
-    def quick_switch_set_hotkey(self, key: str) -> str:
-        """Write KDE's shortcut, then remember it in app-preferences.json."""
-        core_request("quick_switch.set_hotkey", hotkey=key)
-        self.quick_switch_set({"hotkey": key})
-        return key
+    def quick_switch_set_hotkey(self, key: str, key_code: int, enabled: bool) -> None:
+        core_request("quick_switch.set_hotkey", hotkey=key,
+                     key_code=key_code, enabled=enabled)
 
     # ── automation choices (owned by the Rust core: `kolira automation`)
 

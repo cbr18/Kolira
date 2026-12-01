@@ -359,6 +359,7 @@ pub fn request(method: &str, args: &Value) -> Result<Value> {
         "settings.defaults" => Ok(settings_defaults()),
         "settings.get" => Ok(settings()),
         "quick_switch.get" => Ok(crate::quick_switch::get()),
+        "quick_switch.install_shortcut" => crate::quick_switch::install_shortcut(),
         "quick_switch.cards" => crate::quick_switch::cards(),
         "quick_switch.prepare" => crate::preview::prepare(args),
         "quick_switch.thumbnail" => crate::quick_switch::thumbnail(str_arg(args, "name")?),
@@ -374,7 +375,16 @@ pub fn request(method: &str, args: &Value) -> Result<Value> {
                 .get("hotkey")
                 .and_then(Value::as_str)
                 .context("missing string hotkey")?;
-            crate::quick_switch::set_hotkey(key)
+            if let Some(enabled) = args.get("enabled") {
+                let enabled = enabled.as_bool().context("enabled must be a boolean")?;
+                let code = args["key_code"]
+                    .as_i64()
+                    .and_then(|code| i32::try_from(code).ok())
+                    .context("missing Qt key_code")?;
+                crate::quick_switch::configure_shortcut(key, code, enabled)
+            } else {
+                crate::quick_switch::set_hotkey(key)
+            }
         }
         "settings.set" => {
             let _lock = lock_file(&paths::theme_root().join("preferences.lock"))?;

@@ -4,6 +4,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami 2.20 as Kirigami
 import org.kde.kirigami.platform as Platform
+import org.kde.kquickcontrols as KQuickControls
 import Components 1.0
 
 Kirigami.ScrollablePage {
@@ -378,7 +379,9 @@ Kirigami.ScrollablePage {
 
                     Switch {
                         id: quickSwitchEnabled
+                        objectName: "quickSwitchEnabled"
                         Kirigami.FormData.label: qsTr("Enable Quick Switch")
+                        enabled: !settingsController.quickSwitchShortcutBusy
                         onToggled: settingsController.quickSwitchEnabled = checked
                         Binding {
                             target: quickSwitchEnabled
@@ -388,20 +391,28 @@ Kirigami.ScrollablePage {
                         }
                     }
 
-                    TextField {
+                    KQuickControls.KeySequenceItem {
                         id: quickSwitchHotkey
+                        objectName: "quickSwitchHotkey"
                         Kirigami.FormData.label: qsTr("Hotkey")
-                        text: settingsController.quickSwitchHotkey
-                        placeholderText: qsTr("e.g. Meta+K")
-                        onEditingFinished: settingsController.quickSwitchHotkey = text
-                        Binding {
-                            target: quickSwitchHotkey
-                            property: "text"
-                            value: settingsController.quickSwitchHotkey
-                            restoreMode: Binding.RestoreBindingOrValue
-                            when: !quickSwitchHotkey.activeFocus
+                        keySequence: settingsController.quickSwitchHotkey
+                        multiKeyShortcutsAllowed: false
+                        showCancelButton: true
+                        // Rust checks for a conflict without taking other apps' shortcuts.
+                        checkForConflictsAgainst: 0
+                        onKeySequenceModified: {
+                            settingsController.recordQuickSwitchHotkey(keySequence)
+                            keySequence = Qt.binding(() => settingsController.quickSwitchHotkey)
                         }
-                        enabled: quickSwitchEnabled.checked
+                        enabled: settingsController.quickSwitchEnabled
+                                 && !settingsController.quickSwitchShortcutBusy
+                    }
+
+                    Label {
+                        text: settingsController.quickSwitchShortcutError
+                        visible: text.length > 0
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
                     }
 
                     ComboBox {

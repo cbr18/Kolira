@@ -136,6 +136,8 @@ changes from KDE System Settings, the CLI, or the GUI reach the open window.
 ## Requirements
 
 - **KDE Plasma 6** (Wayland or X11)
+- **KDeclarative** (`org.kde.kquickcontrols` for shortcut recording) and
+  **busctl** for registering the Quick Switch shortcut with Plasma
 - **Python 3.11+**
 - **PySide6 6.7+**
 - **Rust CLI tools** — `kolira`, `theme-menu`, `wallpaper-picker/next/prev`
@@ -393,11 +395,13 @@ qml/quick-switch/
   (missing resources / dependencies); it never gates the apply. This removes
   the whole class of `PREVIEW_STALE` failures caused by a token that went stale
   while the user was browsing — the overlay applies the state at write time.
-- **Hotkey.** `~/.local/share/applications/kolira-quick-switch.desktop` carries
-  `X-KDE-GlobalAccel-CommandShortcut=true`; the key itself lives in
-  `[services][kolira-quick-switch.desktop]` in `~/.config/kglobalshortcutsrc` and
-  is written by `quick_switch.set_hotkey` through `kwriteconfig6` with a backup.
-  `Meta+K` is taken from `voxtype-toggle` once (moved to `Meta+Shift+K`).
+- **Hotkey.** A fresh install in Plasma registers `Meta+K` for
+  `kolira-quick-switch.desktop`. Record one key combination in Settings or
+  clear it there. Enabling registers the saved combination and disabling
+  releases it. Rust verifies the live KGlobalAccel result before saving
+  preferences and backs up `kglobalshortcutsrc` before changes. If VoxType alone
+  holds `Meta+K`, it moves to `Meta+Shift+K` when that key is free. Other
+  conflicts leave the existing shortcuts in place.
 
 > Note: `ScrollablePage` must contain a **single layout** child — its children are
 > only anchored left/right, never laid out, so bare cards collapse to zero height.

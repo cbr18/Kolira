@@ -10,8 +10,9 @@ import shutil
 import sys
 
 from PySide6.QtCore import (
-    QCoreApplication, QObject, Signal, Slot, Property, QTimer, QRunnable, QThreadPool, QUrl
+    QCoreApplication, QObject, Signal, Slot, Property, Qt, QTimer, QRunnable, QThreadPool, QUrl
 )
+from PySide6.QtGui import QKeySequence
 
 from core.core_messages import localize
 from core.protocol import (
@@ -1329,6 +1330,8 @@ class SettingsController(QObject):
         # Quick Switch preferences are cached: one core call per read is too
         # much for a settings page with ten controls.
         self._quick_switch_cache: Optional[dict] = None
+        self._quick_switch_shortcut_busy = False
+        self._quick_switch_shortcut_error = ""
         # Optional reference to the tracked-apps controller (wired by
         # MainController) so this cache never triggers its own detection.
         self._tracked_apps: Optional[QObject] = None
@@ -1398,8 +1401,8 @@ class SettingsController(QObject):
     def _store_quick_switch(self, values: dict) -> None:
         setter = getattr(self._core, "quick_switch_set", None)
         if callable(setter):
-            merged = {**self._quick_switch(), **{k: v for k, v in values.items()}}
-            self._quick_switch_cache = setter(merged) or merged
+            merged = {**self._quick_switch(), **values}
+            self._quick_switch_cache = setter(values) or merged
         self.quickSwitchChanged.emit()
 
     @Property(bool, notify=quickSwitchChanged)
@@ -1409,23 +1412,58 @@ class SettingsController(QObject):
     @quickSwitchEnabled.setter
     def quickSwitchEnabled(self, value: bool) -> None:
         if bool(value) != self.quickSwitchEnabled:
-            self._store_quick_switch({"enabled": bool(value)})
+            self._set_quick_switch_shortcut(self.quickSwitchHotkey, bool(value))
 
     @Property(str, notify=quickSwitchChanged)
     def quickSwitchHotkey(self) -> str:
-        return str(self._quick_switch().get("hotkey", "") or "")
+        key = str(self._quick_switch().get("hotkey", "") or "").strip()
+        return "" if key.lower() in {"none", "-"} else key
 
-    @quickSwitchHotkey.setter
-    def quickSwitchHotkey(self, value: str) -> None:
-        key = str(value).strip()
-        if key != self.quickSwitchHotkey:
-            setter = getattr(self._core, "quick_switch_set_hotkey", None)
-            if callable(setter):
-                try:
-                    setter(key)
-                except (ValueError, RuntimeError):
-                    pass
-            self._store_quick_switch({"hotkey": key})
+    @Property(bool, notify=quickSwitchChanged)
+    def quickSwitchShortcutBusy(self) -> bool:
+        return self._quick_switch_shortcut_busy
+
+    @Property(str, notify=quickSwitchChanged)
+    def quickSwitchShortcutError(self) -> str:
+        return self._quick_switch_shortcut_error
+
+    @Slot(QKeySequence)
+    def recordQuickSwitchHotkey(self, sequence: QKeySequence) -> None:
+        self._set_quick_switch_shortcut(
+            sequence.toString(QKeySequence.SequenceFormat.PortableText), self.quickSwitchEnabled
+        )
+
+    def _set_quick_switch_shortcut(self, key: str, enabled: bool) -> None:
+        if self._quick_switch_shortcut_busy:
+            return
+        if key.strip().lower() in {"none", "-"}:
+            key = ""
+        sequence = QKeySequence.fromString(key, QKeySequence.SequenceFormat.PortableText)
+        key_code = 0
+        if enabled and key:
+            if sequence.count() != 1 or sequence[0].key() == Qt.Key.Key_unknown:
+                self._quick_switch_shortcut_error = self.tr("Choose a valid shortcut.")
+                self.quickSwitchChanged.emit()
+                return
+            key_code = sequence[0].toCombined()
+
+        def apply() -> tuple[bool, str]:
+            self._core.quick_switch_set_hotkey(key, key_code, enabled)
+            return True, ""
+
+        def finished(success: bool, message: str) -> None:
+            if success:
+                self._quick_switch_cache = {
+                    **self._quick_switch(), "enabled": enabled, "hotkey": key
+                }
+            self._quick_switch_shortcut_busy = False
+            self._quick_switch_shortcut_error = "" if success else localize(message)
+            self.quickSwitchChanged.emit()
+
+        self._quick_switch_shortcut_busy = True
+        self._quick_switch_shortcut_error = ""
+        self.quickSwitchChanged.emit()
+        _run_async(self, apply, finished)
 
     @Property(str, notify=quickSwitchChanged)
     def quickSwitchCardShape(self) -> str:

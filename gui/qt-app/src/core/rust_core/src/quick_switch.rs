@@ -12,7 +12,7 @@
 //! snapshot and sends it back on every Save, so a key stored there can be
 //! clobbered by a stale copy from a second process.
 
-use std::{fs, path::Path, time::UNIX_EPOCH};
+use std::{fs, path::Path, process::Command, time::UNIX_EPOCH};
 
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Map, Value};
@@ -25,6 +25,8 @@ pub const HOTKEY_APP: &str = "kolira-quick-switch.desktop";
 /// Quick Switch enable.
 const VOXTYPE_APP: &str = "voxtype-toggle.desktop";
 const VOXTYPE_FALLBACK_HOTKEY: &str = "Meta+Shift+K";
+const META_K: [i32; 4] = [0x10000000 | b'K' as i32, 0, 0, 0];
+const META_SHIFT_K: [i32; 4] = [0x12000000 | b'K' as i32, 0, 0, 0];
 
 const SHAPES: &[&str] = &["rectangle", "rounded", "parallelogram"];
 const SPEEDS: &[&str] = &["fast", "standard", "smooth"];
@@ -106,19 +108,22 @@ pub fn valid_hotkey(key: &str) -> bool {
     if key.is_empty() || key.eq_ignore_ascii_case("none") || key == "-" {
         return true;
     }
-    let mut parts = key.split('+').map(str::trim);
-    let Some(last) = parts.next_back() else {
-        return false;
+    let (modifiers, main_key) = match key.strip_suffix("++") {
+        Some(modifiers) => (Some(modifiers), "+"),
+        None if key == "+" => (None, "+"),
+        None => key
+            .rsplit_once('+')
+            .map_or((None, key), |(modifiers, key)| (Some(modifiers), key)),
     };
-    if last.is_empty() {
-        return false;
-    }
-    parts.all(|modifier| {
-        matches!(
-            modifier.to_ascii_lowercase().as_str(),
-            "meta" | "alt" | "ctrl" | "control" | "shift"
-        )
-    })
+    !main_key.trim().is_empty()
+        && modifiers.is_none_or(|modifiers| {
+            modifiers.split('+').all(|modifier| {
+                matches!(
+                    modifier.trim().to_ascii_lowercase().as_str(),
+                    "meta" | "alt" | "ctrl" | "control" | "shift" | "num"
+                )
+            })
+        })
 }
 
 /// Validate and merge `update` into the stored object.
@@ -179,6 +184,11 @@ pub fn set(update: &Value) -> Result<Value> {
     validate(update)?;
 
     let _lock = crate::gui_api::lock_file(&crate::paths::theme_root().join("preferences.lock"))?;
+    store(update)
+}
+
+/// The caller holds preferences.lock.
+fn store(update: &Map<String, Value>) -> Result<Value> {
     let mut settings = read_settings();
     let mut current = settings
         .get("quick_switch")
@@ -483,18 +493,225 @@ fn back_up_shortcut_file() -> Result<()> {
     if !source.is_file() {
         return Ok(());
     }
-    let stamp = format!(
-        "{}",
-        fs::metadata(&source)?
-            .modified()?
-            .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_secs())
-            .unwrap_or_default()
-    );
     let dir = crate::paths::backups_dir().join("kglobalshortcutsrc");
     fs::create_dir_all(&dir)?;
-    fs::copy(&source, dir.join(format!("kglobalshortcutsrc.{stamp}")))?;
+    let mut backup = tempfile::Builder::new()
+        .prefix("kglobalshortcutsrc.")
+        .tempfile_in(dir)?;
+    std::io::copy(&mut fs::File::open(source)?, &mut backup)?;
+    backup.keep()?;
     Ok(())
+}
+
+type KeySequence = [i32; 4];
+
+fn accelerator(method: &str, signature: &str, args: &[String]) -> Result<Value> {
+    let output = Command::new("busctl")
+        .args([
+            "--user",
+            "--timeout=2s",
+            "--json=short",
+            "call",
+            "org.kde.kglobalaccel",
+            "/kglobalaccel",
+            "org.kde.KGlobalAccel",
+            method,
+            signature,
+        ])
+        .args(args)
+        .output()
+        .context("Cannot contact Plasma's global shortcuts service")?;
+    if !output.status.success() {
+        bail!(
+            "Plasma's global shortcuts service failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        );
+    }
+    if output.stdout.is_empty() {
+        return Ok(Value::Null);
+    }
+    let reply: Value = serde_json::from_slice(&output.stdout)?;
+    Ok(reply["data"][0].clone())
+}
+
+fn action(app: &str) -> Vec<String> {
+    ["4", app, "_launch", "", ""].map(str::to_owned).into()
+}
+
+fn shortcut_keys(app: &str) -> Result<Vec<KeySequence>> {
+    // busctl represents each D-Bus (ai) struct as a one-element array.
+    let keys: Vec<(KeySequence,)> =
+        serde_json::from_value(accelerator("shortcutKeys", "as", &action(app))?)?;
+    Ok(keys.into_iter().map(|(key,)| key).collect())
+}
+
+fn key_args(key: &KeySequence) -> Vec<String> {
+    std::iter::once("4".into())
+        .chain(key.iter().map(i32::to_string))
+        .collect()
+}
+
+fn shortcut_available(app: &str, key: &KeySequence) -> Result<bool> {
+    let mut args = key_args(key);
+    args.push(app.into());
+    accelerator("globalShortcutAvailable", "(ai)s", &args)?
+        .as_bool()
+        .context("Invalid shortcut availability reply from Plasma")
+}
+
+fn register_shortcut_action() -> Result<()> {
+    let register = || {
+        accelerator("doRegister", "as", &action(HOTKEY_APP))?;
+        accelerator("getComponent", "s", &[HOTKEY_APP.into()])?;
+        Ok(())
+    };
+    if register().is_ok() {
+        return Ok(());
+    }
+
+    // On a clean install KWin can still have its previous application cache.
+    let mut rebuild = Command::new("kbuildsycoca6");
+    rebuild
+        .arg("--noincremental")
+        .stderr(std::process::Stdio::null());
+    crate::paths::output_bounded_for(&mut rebuild, std::time::Duration::from_secs(5))
+        .filter(|(status, _)| status.success())
+        .context("Could not refresh Plasma's installed applications")?;
+    for _ in 0..10 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        if register().is_ok() {
+            return Ok(());
+        }
+    }
+    register()
+}
+
+fn assign_shortcut(app: &str, keys: &[KeySequence]) -> Result<()> {
+    let mut args = action(app);
+    args.push(keys.len().to_string());
+    args.extend(keys.iter().flat_map(key_args));
+    // 4 = NoAutoloading, so KDE uses our keys rather than the old assignment.
+    args.push("4".into());
+    let assigned: Vec<(KeySequence,)> =
+        serde_json::from_value(accelerator("setShortcutKeys", "asa(ai)u", &args)?)?;
+    let assigned: std::collections::BTreeSet<_> = assigned.into_iter().map(|(key,)| key).collect();
+    if !assigned
+        .iter()
+        .eq(keys.iter().collect::<std::collections::BTreeSet<_>>())
+    {
+        bail!("Plasma did not register the requested shortcut for {app}");
+    }
+    Ok(())
+}
+
+/// Apply and verify the live binding before publishing the new preferences.
+pub fn configure_shortcut(key: &str, code: i32, enabled: bool) -> Result<Value> {
+    if !valid_hotkey(key) || (enabled && (launch_key(key) == "none") != (code == 0)) || code < 0 {
+        bail!("Invalid shortcut {key:?}");
+    }
+    let key = if launch_key(key) == "none" {
+        ""
+    } else {
+        key.trim()
+    };
+    let update = Map::from_iter([
+        ("enabled".to_string(), json!(enabled)),
+        ("hotkey".to_string(), json!(key)),
+    ]);
+    let _lock = crate::gui_api::lock_file(&crate::paths::theme_root().join("preferences.lock"))?;
+    configure_shortcut_locked(key, code, enabled, &update, false)
+}
+
+/// First install in a Plasma session. Preserve explicit settings and any
+/// existing custom assignment made in KDE System Settings.
+pub fn install_shortcut() -> Result<Value> {
+    if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none()
+        || std::env::var("KTM_THEME_NO_APPLY").as_deref() == Ok("1")
+    {
+        return Ok(stored());
+    }
+    let _lock = crate::gui_api::lock_file(&crate::paths::theme_root().join("preferences.lock"))?;
+    let current = read_settings();
+    let shortcut = current.get("quick_switch").unwrap_or(&Value::Null);
+    if shortcut
+        .get("enabled")
+        .is_some_and(|value| value.as_bool() != Some(true))
+        || shortcut
+            .get("hotkey")
+            .is_some_and(|value| value.as_str() != Some(DEFAULT_HOTKEY))
+    {
+        return Ok(stored());
+    }
+    let update = Map::from_iter([
+        ("enabled".to_string(), json!(true)),
+        ("hotkey".to_string(), json!(DEFAULT_HOTKEY)),
+    ]);
+    configure_shortcut_locked(DEFAULT_HOTKEY, META_K[0], true, &update, true)
+}
+
+fn configure_shortcut_locked(
+    key: &str,
+    code: i32,
+    enabled: bool,
+    update: &Map<String, Value>,
+    preserve_custom: bool,
+) -> Result<Value> {
+    if std::env::var("KTM_THEME_NO_APPLY").as_deref() == Ok("1") {
+        return store(update);
+    }
+
+    let old = shortcut_keys(HOTKEY_APP)?;
+    let wanted: Vec<_> = (enabled && code != 0)
+        .then_some([code, 0, 0, 0])
+        .into_iter()
+        .collect();
+    if preserve_custom && !old.is_empty() && old != wanted {
+        return Ok(stored());
+    }
+    if old == wanted {
+        return store(update);
+    }
+
+    let mut move_voxtype = false;
+    if let Some(sequence) = wanted.first() {
+        if !shortcut_available(HOTKEY_APP, sequence)? {
+            move_voxtype = *sequence == META_K
+                && shortcut_keys(VOXTYPE_APP)? == [META_K]
+                && shortcut_available(VOXTYPE_APP, &META_SHIFT_K)?;
+            if !move_voxtype {
+                bail!("Shortcut {key} is already in use");
+            }
+        }
+        if !crate::paths::data_home()
+            .join("applications")
+            .join(HOTKEY_APP)
+            .is_file()
+        {
+            bail!("Install Kolira to register the Quick Switch shortcut");
+        }
+    }
+    back_up_shortcut_file()?;
+    register_shortcut_action()?;
+    let result = (|| {
+        if move_voxtype {
+            assign_shortcut(VOXTYPE_APP, &[META_SHIFT_K])?;
+        }
+        assign_shortcut(HOTKEY_APP, &wanted)?;
+        store(update)
+    })();
+    if let Err(error) = result {
+        let old_quick_switch = assign_shortcut(HOTKEY_APP, &old);
+        let old_voxtype = if move_voxtype {
+            assign_shortcut(VOXTYPE_APP, &[META_K])
+        } else {
+            Ok(())
+        };
+        if let Err(rollback) = old_quick_switch.and(old_voxtype) {
+            bail!("{error}; restoring the previous shortcut failed: {rollback}");
+        }
+        return Err(error);
+    }
+    result
 }
 
 /// Point KDE's global shortcut at `key` (empty/`none` unbinds).
@@ -502,6 +719,7 @@ pub fn set_hotkey(key: &str) -> Result<Value> {
     if !valid_hotkey(key) {
         bail!("Invalid shortcut {key:?}");
     }
+    let _lock = crate::gui_api::lock_file(&crate::paths::theme_root().join("preferences.lock"))?;
     back_up_shortcut_file()?;
     write_shortcut(HOTKEY_APP, &launch_key(key))?;
     // `Meta+K` used to belong to voxtype-toggle; move it aside once, only
@@ -520,7 +738,15 @@ mod tests {
 
     #[test]
     fn hotkeys_parse() {
-        for key in ["Meta+K", "Ctrl+Shift+T", "Alt+F4", "none", ""] {
+        for key in [
+            "Meta+K",
+            "Ctrl+Shift+T",
+            "Alt+F4",
+            "Ctrl++",
+            "Ctrl+Num+9",
+            "none",
+            "",
+        ] {
             assert!(valid_hotkey(key), "{key:?} must be valid");
         }
         for key in ["Meta+", "Meta+K+", "+K", "Meta+Hyper+K"] {

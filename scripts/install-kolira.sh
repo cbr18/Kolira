@@ -430,9 +430,8 @@ LAUNCHER
   handle_running_gui
 }
 
-# The registry and runtime probes belong to Rust; deployment only supplies
-# the interpreter selected above (the system Python or the installed venv).
-register_app_dependencies() {
+# Rust registers the selected interpreter and the first Quick Switch shortcut.
+register_gui() {
   local cli="$BINDIR/kolira" runtime_python
   [ -x "$cli" ] || return 0
   runtime_python="$(command -v python3)"
@@ -441,6 +440,9 @@ register_app_dependencies() {
   fi
   if ! "$cli" dependencies register-app "--python=$runtime_python" --json >/dev/null; then
     warn "Dependency registration failed; open Dependencies and check status after updating the CLI."
+  fi
+  if ! printf '%s\n' '{}' | "$cli" core quick_switch.install_shortcut >/dev/null; then
+    warn "Quick Switch shortcut setup failed. Check the shortcut in Kolira Settings."
   fi
 }
 
@@ -498,7 +500,7 @@ case "$MODE" in
     ;;
   gui)
     install_gui
-    register_app_dependencies
+    register_gui
     say "Skipped the CLI (--only-gui)."
     ;;
   *)
@@ -507,7 +509,7 @@ case "$MODE" in
     install_bundled_themes
     ask_automation
     install_gui
-    register_app_dependencies
+    register_gui
     ;;
 esac
 
