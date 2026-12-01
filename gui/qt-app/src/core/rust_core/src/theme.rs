@@ -1411,6 +1411,7 @@ pub(crate) fn save_palette_theme(
     );
     let live = fs::read_to_string(live_path(".config/kdeglobals"))?;
     let scheme = palette::kde_color_scheme(&expected);
+    let legacy_selection_negative = expected.slot(0x08).kde();
     anyhow::ensure!(
         field::ini_get(&live, "General", "ColorScheme").as_deref()
             == Some(palette::kde_scheme_id(&expected).as_str()),
@@ -1422,8 +1423,12 @@ pub(crate) fn save_palette_theme(
     {
         for line in &section.lines {
             if let Some((key, value)) = line.split_once('=') {
+                let actual = field::ini_get(&live, section.group(), key);
+                let legacy_selection = section.group() == "Colors:Selection"
+                    && key == "ForegroundNegative"
+                    && actual.as_deref() == Some(legacy_selection_negative.as_str());
                 anyhow::ensure!(
-                    field::ini_get(&live, section.group(), key).as_deref() == Some(value),
+                    actual.as_deref() == Some(value) || legacy_selection,
                     "Live KDE colors differ from the palette; apply it again before saving"
                 );
             }

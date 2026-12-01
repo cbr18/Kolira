@@ -355,10 +355,8 @@ fn palette_save_validates_live_colors_and_rejects_stale_gui_state() {
     assert_eq!(rejected["ok"], false);
     assert!(!h.path(".config/kolira/themes/saved").exists());
     let p: kolira_core::palette::Palette = serde_json::from_value(palette.clone()).unwrap();
-    h.write(
-        ".config/kdeglobals",
-        &kolira_core::palette::kde_color_scheme(&p),
-    );
+    let scheme = kolira_core::palette::kde_color_scheme(&p);
+    h.write(".config/kdeglobals", &scheme);
     let saved = h.rpc(
         "palette.save_theme",
         json!({"name":"saved", "palette":palette}),
@@ -369,9 +367,22 @@ fn palette_save_validates_live_colors_and_rejects_stale_gui_state() {
     )
     .unwrap();
     assert_eq!(manifest["palette"], palette);
-    let different = kolira_core::palette::kde_color_scheme(&p)
-        .replace("BackgroundNormal=46,52,64", "BackgroundNormal=1,2,3");
-    assert_ne!(different, kolira_core::palette::kde_color_scheme(&p));
+    let legacy = kolira_core::field::set_ini_text(
+        &scheme,
+        "Colors:Selection",
+        "ForegroundNegative",
+        &p.slot(0x08).kde(),
+    );
+    assert_ne!(legacy, scheme);
+    h.write(".config/kdeglobals", &legacy);
+    let saved = h.rpc(
+        "palette.save_theme",
+        json!({"name":"legacy", "palette":palette}),
+    );
+    assert_eq!(saved["ok"], true, "{saved}");
+
+    let different = legacy.replace("BackgroundNormal=46,52,64", "BackgroundNormal=1,2,3");
+    assert_ne!(different, legacy);
     h.write(".config/kdeglobals", &different);
     let rejected = h.rpc(
         "palette.save_theme",

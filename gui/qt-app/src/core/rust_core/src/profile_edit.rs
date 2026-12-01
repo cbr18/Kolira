@@ -1240,13 +1240,21 @@ fn refresh_kde_palette(
         .iter()
         .find(|a| a.kind == "color-scheme" && a.name == id && a.origin == "generated");
     let Some(asset) = asset else { return Ok(()) };
-    let before = palette::kde_color_scheme(previous);
-    if !read(dir, &asset.path)
-        .ok()
-        .flatten()
-        .is_some_and(|data| data == before.as_bytes())
-    {
+    let Some(data) = read(dir, &asset.path).ok().flatten() else {
         return Ok(());
+    };
+    let mut before = palette::kde_color_scheme(previous);
+    if data != before.as_bytes() {
+        // Older generated schemes always used base08 for negative selection text.
+        before = field::set_ini_text(
+            &before,
+            "Colors:Selection",
+            "ForegroundNegative",
+            &previous.slot(0x08).kde(),
+        );
+        if data != before.as_bytes() {
+            return Ok(());
+        }
     }
     let Some(data) = read(dir, KDEGLOBALS)? else {
         return Ok(());
