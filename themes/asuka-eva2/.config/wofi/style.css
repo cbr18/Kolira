@@ -1,14 +1,14 @@
 @import url("kolira.css");
-/* Main window — black, 80% opacity */
+/* Main window — opaque black */
 window {
     margin: 0;
     padding: 0;
 
-    background-color: rgba(15, 15, 18, 0.80);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: #0a0a0a;
+    border: 1px solid #292929;
     border-radius: 10px;
 
-    font-family: "Noto Sans";
+    font-family: "M PLUS 1";
     font-size: 12pt;
     color: #ebebf0;
 }
@@ -26,10 +26,10 @@ window {
     margin: 0 0 12px 0;
     padding: 11px 14px;
 
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: #141414;
     color: #ebebf0;
 
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border: 1px solid #252525;
     border-radius: 10px;
 
     outline: none;
@@ -37,7 +37,7 @@ window {
 }
 
 #input:focus {
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid #292929;
 }
 
 /* Results area */
@@ -66,11 +66,11 @@ window {
     border-radius: 10px;
 }
 
-/* Selected entry — black, 85% opacity */
+/* Selected entry — opaque dark gray */
 #entry:selected {
-    background-color: rgba(35, 35, 40, 0.85);
+    background-color: #1e1e1e;
 
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid #464646;
 
     outline: none;
 }

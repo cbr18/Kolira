@@ -825,10 +825,16 @@ gui_install() {
     bash "$SCRIPT_DIR/scripts/install-kolira.sh" --only-gui --no-venv
 }
 
-if gui_install >/dev/null 2>&1; then
+if gui_install_output="$(gui_install 2>&1)"; then
   ok "install --only-gui runs"
 else
   fail "install --only-gui failed"
+fi
+
+if [[ "$gui_install_output" == *"Запуск: $(printf '%q' "$FAKE_HOME/.local/bin/kolira-gui")"* ]]; then
+  ok "installer prints the path to the GUI launcher"
+else
+  fail "installer did not print the GUI launcher path"
 fi
 
 check_installed() { # path description
@@ -880,12 +886,19 @@ esac
 
 # A re-install must keep working (and back up the previous tree) without
 # dragging dev artifacts into the backup.
-mkdir -p "$FAKE_HOME/.local/share/kolira/.venv" \
+mkdir -p "$FAKE_HOME/.local/share/kolira/.venv/bin" \
   "$FAKE_HOME/.local/share/kolira/src/core/rust_core/target"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$FAKE_HOME/.local/share/kolira/.venv/bin/python"
+chmod +x "$FAKE_HOME/.local/share/kolira/.venv/bin/python"
 if gui_install >/dev/null 2>&1; then
   ok "re-install succeeds"
 else
   fail "re-install failed"
+fi
+if [ -e "$FAKE_HOME/.local/share/kolira/.venv" ]; then
+  fail "--no-venv left the previous venv available to the launcher"
+else
+  ok "--no-venv removes the previous installed venv"
 fi
 backup_dir="$(compgen -G "$FAKE_HOME/.config/kolira/backups/deploy-kolira-*" | tail -1)"
 if [ -n "$backup_dir" ] && [ -f "$backup_dir/app/src/__main__.py" ]; then

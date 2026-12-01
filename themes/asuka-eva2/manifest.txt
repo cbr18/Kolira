@@ -40,7 +40,7 @@ timestamp=2026-11-28T14:07:47+10:00
 .local/share/konsole/Theme Profile.profile
 .local/share/color-schemes/KoliraAsukaEva2.colors
 .config/kolira/palette.json
-.local/share/plasma/look-and-feel/glass
+.local/share/plasma/look-and-feel/kolira-asuka-eva2
 .config/nvim/kolira-palette.json
 .zen/kolira.default/user.js
 .mozilla/firefox/kolira.default/user.js

@@ -29,8 +29,10 @@ WobblynessLevel=3
 
 [Plugins]
 better_blur_dxEnabled=true
+blurplusEnabled=false
 blurEnabled=false
-contrastEnabled=true
+contrastEnabled=false
+translucencyEnabled=false
 cubeEnabled=true
 fadeEnabled=true
 krohnkiteEnabled=false

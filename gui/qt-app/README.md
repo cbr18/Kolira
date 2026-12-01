@@ -171,10 +171,39 @@ scripts/uninstall-kolira.sh --only-gui
 | backups of replaced files | `~/.config/kolira/backups/deploy-kolira-*/` |
 
 `~/.local/share` and `~/.local/bin` follow `XDG_DATA_HOME` / `XDG_BIN_HOME`.
-A venv is created inside the app copy **only** when the system Python cannot
-`import PySide6`; with the distro `pyside6` the copy is ~650 KB and runs on it
-directly. The launcher respects `KDE_THEME_MANAGER_DIR` if you keep the app
-somewhere else.
+By default the installer uses system PySide6 when available and creates a venv
+otherwise. If system PySide6 is selected, either automatically or with
+`--no-venv`, the installer clears any old venv inside the deployed app. Use
+`--with-venv` to select a venv explicitly. The launcher respects
+`KDE_THEME_MANAGER_DIR` if you keep the app somewhere else.
+
+### Qt platform plugin startup errors
+
+If Qt reports that it found `wayland` or `xcb` but could not initialize a
+platform plugin, run this in a terminal in the affected Plasma session:
+
+```bash
+env QT_DEBUG_PLUGINS=1 kolira-gui 2>&1 | tee /tmp/kolira-qt.log
+```
+
+Look for the plugin path and messages such as `Cannot load library`,
+`undefined symbol`, `incompatible Qt library`, or `could not connect to display`.
+An undefined `Qt_6_PRIVATE_API` symbol in a system plugin while running from
+`.venv` indicates that the plugin and the wheel use different Qt builds. The
+launcher relies on the selected Qt's plugin directory. The KDE QML import paths
+still point to the system modules, so system PySide6 is the preferred choice
+when the system and wheel Qt builds differ. With the distro `pyside6` installed,
+switch an existing installation from the updated checkout:
+
+```bash
+scripts/install-kolira.sh --only-gui --no-venv
+```
+
+On Arch, `xcb-util-cursor` provides `libxcb-cursor.so.0`. Check whether the
+package is installed with `pacman -Q xcb-util-cursor`. The generic Qt warning
+about `xcb-cursor0` also appears for other `xcb` initialization failures.
+
+### User data
 
 Where the data lives (never touched by install/update):
 

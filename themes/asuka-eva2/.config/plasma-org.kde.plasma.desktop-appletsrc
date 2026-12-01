@@ -1,0 +1,8 @@
+[Containments][1]
+plugin=org.kde.panel
+
+[Containments][1][Applets][2]
+plugin=luisbocanegra.panel.colorizer
+
+[Containments][1][Applets][2][Configuration][General]
+isEnabled=false

@@ -3,7 +3,7 @@
   "created_at": "2026-11-28T14:07:47+10:00",
   "tool_version": "0.9.6",
   "name": "asuka-eva2",
-  "description": "Asuka / Evangelion Unit-02: black-red Eva palette, M PLUS 1 + JetBrains Mono, Asuka wallpaper",
+  "description": "Asuka / Evangelion Unit-02: opaque black-red Eva palette, M PLUS 1 + JetBrains Mono, Asuka wallpaper",
   "wallpaper": "wallpaper/asuka-eva2-wall.png",
   "accent_from_wallpaper": false,
   "components": [
@@ -308,7 +308,7 @@
     {
       "id": "look_and_feel",
       "paths": [
-        ".local/share/plasma/look-and-feel/glass"
+        ".local/share/plasma/look-and-feel/kolira-asuka-eva2"
       ]
     },
     {

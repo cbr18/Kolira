@@ -336,13 +336,17 @@ install_gui() {
       python3 -c 'import PySide6' >/dev/null 2>&1
   }
 
-  if [ "$VENV_MODE" = "no" ]; then
-    say "Venv skipped (--no-venv)"
-    if ! py_has_pyside; then
-      warn "Warning: the system Python cannot import PySide6 either — run with --with-venv."
+  if [ "$VENV_MODE" = "no" ] || { [ "$VENV_MODE" = "auto" ] && py_has_pyside; }; then
+    # rsync preserves .venv on updates. The launcher would still prefer it.
+    rm -rf -- "${APPDIR:?}/.venv"
+    if [ "$VENV_MODE" = "no" ]; then
+      say "Venv skipped (--no-venv)"
+      if ! py_has_pyside; then
+        warn "Warning: the system Python cannot import PySide6 — install the distro package or run with --with-venv."
+      fi
+    else
+      say "System PySide6 found ($(python3 -c 'import PySide6; print(PySide6.__version__)' 2>/dev/null)) — no venv needed"
     fi
-  elif [ "$VENV_MODE" = "auto" ] && py_has_pyside; then
-    say "System PySide6 found ($(python3 -c 'import PySide6; print(PySide6.__version__)' 2>/dev/null)) — no venv needed"
   else
     say "Creating virtual environment in $APPDIR/.venv"
     if command -v uv >/dev/null 2>&1; then
@@ -419,7 +423,6 @@ LAUNCHER
   done
 
   say "Done."
-  say "Запуск: kolira  (или ярлык «kolira» в меню)"
   say "Данные профилей остались в $CONFIGDIR/kolira/"
   if [ -d "$GUI_BACKUP_DIR" ]; then
     say "Бэкап заменённых GUI-файлов: $GUI_BACKUP_DIR"
@@ -510,4 +513,8 @@ esac
 
 if [ "$WITH_DEPS" = "yes" ]; then
   install_theme_dependencies
+fi
+
+if [ "$MODE" != "cli" ]; then
+  say "Запуск: $(printf '%q' "$BINDIR/kolira-gui")  (или ярлык «kolira» в меню)"
 fi

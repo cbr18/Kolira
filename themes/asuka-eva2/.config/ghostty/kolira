@@ -1,3 +1,7 @@
+background-opacity = 1
+background-blur = false
+unfocused-split-opacity = 1
+
 # BEGIN kolira palette (generated)
 background = #0a0a0a
 foreground = #e6e6e6

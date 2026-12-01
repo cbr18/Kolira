@@ -11,7 +11,7 @@ group_toolbar_buttons=false
 toolbar_item_spacing=1
 toolbar_interior_spacing=3
 spread_progressbar=true
-composite=true
+composite=false
 menu_shadow_depth=7
 menu_separator_height=6
 tooltip_shadow_depth=6
@@ -80,11 +80,11 @@ progress.indicator.text.color=#ffffff
 
 tooltip.base.color=#141414
 [Hacks]
-transparent_ktitle_label=true
+transparent_ktitle_label=false
 transparent_dolphin_view=false
-transparent_pcmanfm_sidepane=true
+transparent_pcmanfm_sidepane=false
 blur_translucent=false
-transparent_menutitle=true
+transparent_menutitle=false
 respect_darkness=false
 force_size_grip=true
 iconless_pushbutton=true

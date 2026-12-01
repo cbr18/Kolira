@@ -223,21 +223,27 @@ The other original images are listed for reference.
 ## asuka-eva2
 
 Black-red Asuka / Evangelion Unit-02 theme based on `dracula`: near-black surfaces
-with an Eva-red accent (`#E2231A`), recoloured Kvantum, glass-style Better Blur DX,
-and M PLUS 1 + JetBrains Mono fonts. All application resources (terminals, Zed,
+with an Eva-red accent (`#E2231A`), recoloured Kvantum and M PLUS 1 + JetBrains Mono
+fonts. The theme uses opaque Breeze Dark panels and Kvantum surfaces, Klassy
+title bars at 100% opacity with radius 10, solid Wofi backgrounds, and opaque
+Kitty, Alacritty, Ghostty and Konsole backgrounds. Better Blur DX is enabled
+for surfaces that support blur, with strength 11 and radius 10. GTK 3 and GTK 4
+both use M PLUS 1.
+Application palettes (terminals, Zed,
 Konsole, btop, browsers, editors, launchers) are generated from the package palette;
 `kolira lint` reports no warnings.
 
 | Included asset | Licence and source |
 |---|---|
-| `KoliraAsukaEva2` KDE and Konsole colour schemes, `Kolira asuka-eva2` Zed theme, `glass` Look & Feel, `kolira` btop theme, generated app palettes | MIT, Kolira |
+| `KoliraAsukaEva2` KDE and Konsole colour schemes, `Kolira asuka-eva2` Zed theme, `kolira-asuka-eva2` Look & Feel, `kolira` btop theme, generated app palettes | MIT, Kolira |
 | `KoliraAsukaEva2` Kvantum style | GPL-3.0-or-later, recoloured from Kvantum's KvArc |
 | `asuka-eva2-wall.png` | Copyright, **not redistributable**. [Wallhaven w/lyg3ol](https://wallhaven.cc/w/lyg3ol). Withheld from `--public` export (local use only). |
 
-External dependencies (installed on request): YAMIS icons, Fluent-Dark GTK, Klassy
-decoration, Better Blur DX, Kvantum, oh-my-posh, and the `M PLUS 1` / `JetBrains Mono`
+External dependencies (installed on request) include Fluent-Dark GTK, Klassy
+decoration, Kvantum, Better Blur DX, oh-my-posh, and the `M PLUS 1` / `JetBrains Mono`
 fonts. Fonts fall back to the system font when not installed; font sizes stay the
-user's on apply.
+user's on apply. Foot, Fuzzel, WezTerm and browser integrations keep the user's own
+transparency settings.
 
 ## Application coverage
 

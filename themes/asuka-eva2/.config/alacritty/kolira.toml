@@ -1,3 +1,7 @@
+[window]
+opacity = 1.0
+blur = false
+
 [colors.primary]
 background = "#0a0a0a"
 foreground = "#e6e6e6"

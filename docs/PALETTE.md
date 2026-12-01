@@ -204,6 +204,7 @@ KvRoughGlass). Перекраска заново создаёт каталог �
 | Selection фон, DecorationFocus, ForegroundActive | `accent` | `accent` |
 | DecorationHover | `accent` + 25 % к `base05` | то же |
 | Текст на выделении | лучший по контрасту из `base00`/`base07`/`base05` | то же |
+| Negative на выделении | `base08` при контрасте от 4,5:1, иначе цвет текста на выделении | то же |
 
 Терминалы (kitty и Alacritty):
 

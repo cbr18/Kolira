@@ -2,13 +2,13 @@
 cursorTheme=Bibata-Modern-Classic
 
 [kdeglobals][General]
-ColorScheme=Breeze1
+ColorScheme=KoliraAsukaEva2
 
 [kdeglobals][Icons]
-Theme=YAMIS
+Theme=breeze
 
 [kdeglobals][KDE]
-widgetStyle=kvantum-dark
+widgetStyle=kvantum
 
 [kwinrc][DesktopSwitcher]
 LayoutName=org.kde.breeze.desktop
@@ -21,4 +21,4 @@ library=org.kde.klassy
 theme=Klassy
 
 [plasmarc][Theme]
-name=default
+name=breeze-dark

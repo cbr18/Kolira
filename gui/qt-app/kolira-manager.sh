@@ -12,7 +12,9 @@ cd "$SCRIPT_DIR"
 # System Qt6 QML modules (Kirigami, org.kde.desktop) — needed because
 # PySide6 bundles its own Qt that doesn't see system QML paths.
 export QML2_IMPORT_PATH="/usr/lib/qt6/qml:/usr/lib64/qt6/qml:${QML2_IMPORT_PATH:-}"
-export QT_PLUGIN_PATH="/usr/lib/qt6/plugins:/usr/lib64/qt6/plugins:${QT_PLUGIN_PATH:-}"
+
+# Qt already knows its plugin directory. System platform plugins can require
+# private symbols unavailable in the Qt bundled with a PySide6 wheel.
 
 # Ensure the KDE platform theme is used (icons, colors, etc.).
 export QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-KDE}"

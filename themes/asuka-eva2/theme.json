@@ -1,12 +1,14 @@
 {
   "schema": "kolira/theme@2",
   "name": "asuka-eva2",
-  "description": "Asuka / Evangelion Unit-02: black-red Eva palette, M PLUS 1 + JetBrains Mono, Asuka wallpaper",
+  "description": "Asuka / Evangelion Unit-02: opaque black-red Eva palette, M PLUS 1 + JetBrains Mono, Asuka wallpaper",
   "created": "2026-11-28T14:07:47+10:00",
   "generator": "kolira 0.9.6",
   "values": {
     "accent_color": "226,35,26",
     "accent_from_wallpaper": false,
+    "alacritty_blur": false,
+    "alacritty_opacity": 1.0,
     "animation_factor": 0.5,
     "blur_contrast": 80,
     "blur_decorations": true,
@@ -20,7 +22,7 @@
     "button_bg": "20,20,20",
     "color_scheme": "KoliraAsukaEva2",
     "contrast": 4,
-    "contrast_enabled": true,
+    "contrast_enabled": false,
     "cursor_ide_theme": "Default Dark Modern",
     "decoration_library": "org.kde.klassy",
     "decoration_theme": "Klassy",
@@ -32,8 +34,8 @@
     "gtk_theme": "Fluent-Dark",
     "header_bg": "8,8,8",
     "icon_theme": "breeze",
-    "kitty_blur": 30,
-    "kitty_opacity": 0.5,
+    "kitty_blur": 0,
+    "kitty_opacity": 1.0,
     "kvantum_blurring": false,
     "kvantum_popup_blurring": false,
     "kvantum_theme": "KoliraAsukaEva2",
@@ -41,12 +43,14 @@
     "kvantum_transparent_views": false,
     "legacy_blur": false,
     "link_color": "216,30,30",
-    "look_and_feel": "glass",
+    "look_and_feel": "kolira-asuka-eva2",
+    "plasma_theme": "breeze-dark",
     "selection_bg": "226,35,26",
     "selection_text": "255,255,255",
     "text_color": "230,230,230",
     "title_font": "M PLUS 1",
     "tooltip_bg": "20,20,20",
+    "translucency_enabled": false,
     "ui_font": "M PLUS 1",
     "view_bg": "8,8,8",
     "vscode_theme": "Default Dark Modern",
@@ -55,8 +59,8 @@
     "zed_dark": "Kolira asuka-eva2",
     "zed_light": "Kolira asuka-eva2",
     "zed_mode": "dark",
-    "zen_window_scheme": "0",
-    "zen_sites_scheme": "0"
+    "zen_sites_scheme": "0",
+    "zen_window_scheme": "0"
   },
   "palette": {
     "name": "Asuka Eva2",
@@ -95,9 +99,9 @@
     },
     {
       "kind": "look-and-feel",
-      "name": "glass",
-      "path": ".local/share/plasma/look-and-feel/glass",
-      "origin": "user",
+      "name": "kolira-asuka-eva2",
+      "path": ".local/share/plasma/look-and-feel/kolira-asuka-eva2",
+      "origin": "generated",
       "redistributable": true,
       "license": "MIT (kolira)"
     },
@@ -145,15 +149,6 @@
   "sources": {},
   "appearance_only": true,
   "dependencies": [
-    {
-      "exact": false,
-      "id": "2303161",
-      "kind": "icons",
-      "name": "YAMIS",
-      "source": "kde-store",
-      "title": "Yet Another Monochrome Icon Set For KDE Plasma",
-      "url": "https://store.kde.org/p/2303161"
-    },
     {
       "exact": true,
       "id": "fluent-gtk-theme",

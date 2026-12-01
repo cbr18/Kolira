@@ -434,6 +434,14 @@ pub fn kde_color_scheme(p: &Palette) -> String {
             ("ForegroundActive", on_accent),
             ("ForegroundInactive", on_accent.mix(r.accent, 0.35)),
             ("ForegroundLink", on_accent),
+            (
+                "ForegroundNegative",
+                if contrast(r.negative, r.accent) >= 4.5 {
+                    r.negative
+                } else {
+                    on_accent
+                },
+            ),
             ("ForegroundVisited", on_accent),
         ],
     );
@@ -1085,6 +1093,21 @@ mod tests {
         let general = group(&s, "General");
         assert!(general.contains("ColorScheme=KoliraEverforest"));
         assert!(general.contains("Name=Everforest"));
+    }
+
+    #[test]
+    fn kde_selection_negative_text_uses_readable_color_on_red_accent() {
+        let mut p = parse_base16(EVERFOREST, "t").unwrap();
+        let accent = p.base[0x08].clone();
+        p.set("accent", &accent).unwrap();
+        let scheme = kde_color_scheme(&p);
+        let roles = kde_roles(&p);
+        assert!(group(&scheme, "Colors:Selection").contains(&format!(
+            "ForegroundNegative={}\n",
+            roles.selection_text.kde()
+        )));
+        assert!(group(&scheme, "Colors:Window")
+            .contains(&format!("ForegroundNegative={}\n", roles.negative.kde())));
     }
 
     #[test]

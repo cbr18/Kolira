@@ -84,7 +84,7 @@ DecorationHover=227,84,77
 ForegroundActive=255,255,255
 ForegroundInactive=245,178,175
 ForegroundLink=255,255,255
-ForegroundNegative=226,35,26
+ForegroundNegative=255,255,255
 ForegroundNeutral=232,180,0
 ForegroundNormal=255,255,255
 ForegroundPositive=63,185,80
@@ -146,7 +146,7 @@ Theme=breeze
 
 [KDE]
 AnimationDurationFactor=0.5
-LookAndFeelPackage=glass
+LookAndFeelPackage=kolira-asuka-eva2
 contrast=4
 frameContrast=0.2
 widgetStyle=kvantum

@@ -1,6 +1,6 @@
 window {
-    background-color: rgba(15, 15, 18, 0.70);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: #0a0a0a;
+    border: 1px solid #292929;
     border-radius: 10px;
 }
 
@@ -12,17 +12,17 @@ window {
     margin: 0 0 10px 0;
     padding: 9px 12px;
 
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: #141414;
     color: #ebebf0;
 
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid #262626;
     border-radius: 10px;
 
     box-shadow: none;
 }
 
 #input:focus {
-    border-color: rgba(255, 255, 255, 0.14);
+    border-color: #353535;
 }
 
 #scroll {
@@ -48,10 +48,10 @@ window {
 
 #entry:selected,
 #entry:selected:focus {
-    background-color: rgba(35, 35, 40, 0.85);
+    background-color: #1e1e1e;
     background-image: none;
 
-    border: 1px solid rgba(255, 255, 255, 0.20);
+    border: 1px solid #4b4b4b;
     border-radius: 10px;
     outline: none;
     box-shadow: none;

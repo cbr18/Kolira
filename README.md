@@ -131,6 +131,16 @@ Installs the command line scripts **and** the GUI (app copy, launcher, desktop
 entry). Creates timestamped backups of every replaced file in
 `~/.config/kolira/backups/`.
 
+Open Kolira from the application menu or run the GUI launcher directly. If the
+window fails to open, the terminal shows the startup error.
+
+```bash
+"${XDG_BIN_HOME:-$HOME/.local/bin}/kolira-gui"
+```
+
+If Qt cannot initialize `wayland` or `xcb`, collect the plugin loader log from
+a terminal in the Plasma session. See [Qt startup troubleshooting](gui/qt-app/README.md#qt-platform-plugin-startup-errors).
+
 **Install theme dependencies in one pass.** Add `--with-deps` to also install
 every dependency of the bundled themes through the Rust CLI (KDE Store items,
 repo packages, AUR packages). Package/AUR dependencies open a terminal where you
@@ -193,9 +203,10 @@ installer detects a copy running from the installed app directory and warns;
 with `--restart` it stops it (SIGTERM — unapplied staged edits are lost) and
 starts the new version.
 
-A virtual environment is created inside the installed app only when the system
-Python cannot `import PySide6` (e.g. `pyside6` is not installed from the
-distro); with a system PySide6 the copy stays ~650 KB.
+By default, the installer uses system PySide6 when Python can import it and
+creates a virtual environment otherwise. Selecting system PySide6 automatically
+or with `--no-venv` clears any previous virtual environment inside the installed
+app. Use `--with-venv` to explicitly select the bundled PySide6 wheel.
 
 ### Returning to your own theme
 
