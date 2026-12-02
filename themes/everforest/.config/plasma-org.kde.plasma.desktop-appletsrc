@@ -6,7 +6,7 @@ plugin=org.kde.plasma.folder
 wallpaperplugin=org.kde.image
 
 [Containments][281][Wallpaper][org.kde.image][General]
-Image=file://$HOME/Изображения/Wallpaper/everforest-misty-pines.jpg
+Image=file://$HOME/Изображения/Wallpaper/les_derevia_mrachnyj_125841_2560x1440.jpg
 SlidePaths=$HOME/.local/share/wallpapers/,/usr/share/wallpapers/
 
 [Containments][282]
@@ -17,7 +17,7 @@ plugin=org.kde.plasma.folder
 wallpaperplugin=org.kde.image
 
 [Containments][282][Wallpaper][org.kde.image][General]
-Image=file://$HOME/Изображения/Wallpaper/everforest-misty-pines.jpg
+Image=file://$HOME/Изображения/Wallpaper/les_derevia_mrachnyj_125841_2560x1440.jpg
 
 [Containments][283]
 formfactor=3

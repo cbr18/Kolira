@@ -869,8 +869,8 @@
     </message>
     <message>
         <location filename="../src/quick_switch_controller.py" line="549" />
-        <source>Kolira не отвечает. Esc закроет оверлей.</source>
-        <translation>Kolira не отвечает. Esc закроет оверлей.</translation>
+        <source>Тема ещё применяется. Esc скроет оверлей.</source>
+        <translation>Тема ещё применяется. Esc скроет оверлей.</translation>
     </message>
 </context><context>
     <name>SystemTray</name>

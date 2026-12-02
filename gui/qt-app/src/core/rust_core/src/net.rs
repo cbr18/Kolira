@@ -100,3 +100,62 @@ pub fn http_get_bytes(url: &str, limit: u64) -> Result<Vec<u8>> {
 pub fn http_get(url: &str, limit: u64) -> Result<String> {
     String::from_utf8(http_get_bytes(url, limit)?).context("response is not UTF-8")
 }
+
+/// Check bytes from a GET, since many file servers reject HEAD or ignore Range.
+/// A full probe streams the response into a sink instead of saving a file.
+pub(crate) fn probe(url: &str, artifact: bool, full: bool) -> Result<(u16, u64)> {
+    ensure_allowed()?;
+    anyhow::ensure!(
+        url.starts_with("https://") || url.starts_with("http://"),
+        "expected an HTTP(S) URL"
+    );
+    let mut request = agent()
+        .get(url)
+        .timeout(Duration::from_secs(if full { 120 } else { 12 }))
+        .set("User-Agent", "kolira")
+        .set("Accept-Encoding", "identity");
+    if !full {
+        request = request.set("Range", "bytes=0-511");
+    }
+    let response = request.call()?;
+    let status = response.status();
+    anyhow::ensure!(
+        matches!(status, 200 | 206) && (!full || status == 200),
+        "unexpected HTTP {status}"
+    );
+    let content_type = response
+        .header("Content-Type")
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let content_length = response
+        .header("Content-Length")
+        .and_then(|s| s.parse::<u64>().ok());
+    let mut reader = response.into_reader();
+    let mut sample = Vec::new();
+    reader.by_ref().take(512).read_to_end(&mut sample)?;
+    anyhow::ensure!(!sample.is_empty(), "empty HTTP response");
+    if artifact {
+        let start = String::from_utf8_lossy(&sample)
+            .trim_start()
+            .to_ascii_lowercase();
+        anyhow::ensure!(
+            !content_type.starts_with("text/html")
+                && !content_type.starts_with("application/xhtml")
+                && !content_type.starts_with("application/json")
+                && !start.starts_with("<!doctype html")
+                && !start.starts_with("<html"),
+            "server returned a web page or API response in place of the file"
+        );
+    }
+    let mut size = sample.len() as u64;
+    if full {
+        const LIMIT: u64 = 512 << 20;
+        size += std::io::copy(&mut reader.take(LIMIT - size + 1), &mut std::io::sink())?;
+        anyhow::ensure!(size <= LIMIT, "download exceeds the 512 MiB limit");
+        anyhow::ensure!(
+            content_length.is_none_or(|expected| size == expected),
+            "incomplete download"
+        );
+    }
+    Ok((status, size))
+}

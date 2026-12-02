@@ -2615,7 +2615,9 @@ fi
 # --- A tool that hangs must not leave the user without a desktop ------------------
 HANG="$TMP_ROOT/hang-home"
 HANG_MOCK="$TMP_ROOT/hang-mock"
-mkdir -p "$HANG/.config/Kvantum/Present" "$HANG/.config" "$HANG_MOCK"
+mkdir -p "$HANG/.config/Kvantum/Family" "$HANG_MOCK"
+mkdir -m 700 "$HANG/runtime"
+printf '[General]\n' >"$HANG/.config/Kvantum/Family/Present.kvconfig"
 printf '#!/usr/bin/env bash\necho "$*" >>"%s/calls"\nsleep 300\n' "$HANG_MOCK" >"$HANG_MOCK/kvantummanager"
 chmod +x "$HANG_MOCK/kvantummanager"
 cat >"$HANG_MOCK/systemctl" <<'SYSTEMCTL_MOCK'
@@ -2632,7 +2634,12 @@ SYSTEMCTL_MOCK
 chmod +x "$HANG_MOCK/systemctl"
 printf '[KDE]\nwidgetStyle=kvantum\n' >"$HANG/.config/kdeglobals"
 printf '[General]\ntheme=Absent\n' >"$HANG/.config/Kvantum/kvantum.kvconfig"
-hang() { env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u WALLPAPER_DIR HOME="$HANG" PATH="$HANG_MOCK:$PATH" KTM_COMMAND_TIMEOUT=1 "$CLI_DIR/kolira" "$@"; }
+hang() {
+  # Exercise the live hooks against mocks without access to the host session.
+  env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u WALLPAPER_DIR -u DISPLAY -u WAYLAND_DISPLAY \
+    HOME="$HANG" XDG_RUNTIME_DIR="$HANG/runtime" DBUS_SESSION_BUS_ADDRESS="unix:path=$HANG/runtime/bus" \
+    PATH="$HANG_MOCK:$PATH" KTM_COMMAND_TIMEOUT=1 "$CLI_DIR/kolira" "$@"
+}
 KTM_THEME_NO_APPLY=1 hang save absent --no-wallpaper >/dev/null 2>&1
 : >"$HANG_MOCK/calls"
 hang apply absent >/dev/null 2>&1

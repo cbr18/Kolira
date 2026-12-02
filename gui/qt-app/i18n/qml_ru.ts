@@ -854,12 +854,22 @@
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DependenciesPage.qml" line="471"/>
+        <location filename="../qml/pages/DependenciesPage.qml" line="477"/>
+        <source>Copy link</source>
+        <translation>Копировать ссылку</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DependenciesPage.qml" line="477"/>
+        <source>Link copied</source>
+        <translation>Ссылка скопирована</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/DependenciesPage.qml" line="501"/>
         <source>Installed by the manager</source>
         <translation>Установлено менеджером</translation>
     </message>
     <message>
-        <location filename="../qml/pages/DependenciesPage.qml" line="471"/>
+        <location filename="../qml/pages/DependenciesPage.qml" line="501"/>
         <source>External resource</source>
         <translation>Внешний ресурс</translation>
     </message>

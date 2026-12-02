@@ -967,7 +967,7 @@ pub fn needs_root(d: &Dependency) -> bool {
     matches!(d.source.as_str(), "package" | "aur")
 }
 
-fn safe_package(name: &str) -> bool {
+pub(crate) fn safe_package(name: &str) -> bool {
     !name.is_empty()
         && name
             .chars()
@@ -1219,8 +1219,8 @@ fn unpack(archive: &Path, dest: &Path) -> Result<()> {
 }
 
 /// Download links of a KDE Store item, `(url, file name)`.
-fn store_files(id: &str) -> Result<Vec<(String, String)>> {
-    if !id.chars().all(|c| c.is_ascii_digit()) {
+pub(crate) fn store_files(id: &str) -> Result<Vec<(String, String)>> {
+    if id.is_empty() || !id.chars().all(|c| c.is_ascii_digit()) {
         bail!("invalid KDE Store id: {id}");
     }
     let xml = crate::net::http_get(&format!("{OCS}/{id}"), 4 << 20)?;

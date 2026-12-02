@@ -77,7 +77,7 @@ Light, flat and warm: Sandstone Kvantum, no transparency, watercolour wallpaper
 
 ## everforest
 
-Everforest Dark Medium: matte green palette, Breeze widgets/GTK, misty pine forest
+Everforest Dark Medium: matte green palette, Breeze widgets/GTK, and a dark forest wallpaper.
 
 **Included assets**
 
@@ -85,7 +85,7 @@ Everforest Dark Medium: matte green palette, Breeze widgets/GTK, misty pine fore
 |---|---|---|---|
 | color-scheme | Everforest | LGPL-2.0-or-later (derived from KDE Breeze) | [link](https://invent.kde.org/plasma/breeze) |
 | look-and-feel | glass | MIT (kolira) | — |
-| wallpaper | everforest-misty-pines.jpg | CC0-1.0 (Jaymantri, via Pexels) | [link](https://commons.wikimedia.org/wiki/File:Nature-forest-trees-fog.jpg) |
+| wallpaper | `les_derevia_mrachnyj_125841_2560x1440.jpg` | Redistribution unverified, excluded from `--public` exports | User-provided file |
 
 **Dependencies** (installed on request from their source)
 

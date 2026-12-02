@@ -2,7 +2,7 @@
 
 The overlay is its own process. Everything that changes the desktop goes
 through the Rust core, exactly like the main GUI: `quick_switch.cards` for the
-carousel, `quick_switch.prepare` for the confirmation token, `kolira apply`
+carousel, `quick_switch.prepare` for the pre-flight check, `kolira apply`
 for the transaction, `operation.list` for the real stages.
 
 There is no progress channel in the core. The stage scale is built from the
@@ -39,6 +39,7 @@ APPLYING = "applying"
 REVEALING = "revealing"
 ATTENTION = "attention"
 ERROR = "error"
+SLOW_APPLY_MS = 45_000
 
 # The record states the core actually writes, in the order they happen.
 STAGE_BY_STATE = {
@@ -103,6 +104,7 @@ class QuickSwitchController(QObject):
     statusChanged = Signal()
     preparedChanged = Signal()
     closed = Signal()
+    overlayVisibilityChanged = Signal(bool)
 
     def __init__(self, parent: Optional[QObject] = None, preview_only: bool = False) -> None:
         super().__init__(parent)
@@ -126,10 +128,16 @@ class QuickSwitchController(QObject):
         self._prepare_timer.setSingleShot(True)
         self._prepare_timer.timeout.connect(self._check_prepared)
         self._apply_process: Optional[QProcess] = None
-        self._hung = False
+        self._apply_hidden = False
+        self._slow_apply = QTimer(self)
+        self._slow_apply.setInterval(SLOW_APPLY_MS)
+        self._slow_apply.setSingleShot(True)
+        self._slow_apply.timeout.connect(self._show_slow_apply)
         self._poll = QTimer(self)
         self._poll.setInterval(700)
         self._poll.timeout.connect(self._poll_operation)
+        self._operation_query = core_cli_process(self, "operation.list", {"limit": 1})
+        self._operation_query.finished.connect(self._read_operation)
         self._preview_only = preview_only
 
     # ── properties ────────────────────────────────────────────────────────────
@@ -464,12 +472,26 @@ class QuickSwitchController(QObject):
         process.finished.connect(
             lambda code, status: self._apply_finished(code, status, process)
         )
+        process.errorOccurred.connect(self._apply_start_error)
         self._apply_process = process
+        self._slow_apply.start()
         self._poll.start()
         process.start()
 
-    def _apply_finished(self, code: int, status: QProcess.ExitStatus, process: QProcess) -> None:
+    def _apply_start_error(self, error: QProcess.ProcessError) -> None:
+        if error == QProcess.FailedToStart and self._apply_process is not None:
+            process = self._apply_process
+            self._finish_apply_process(process)
+            self._fail(self.tr("Не удалось запустить kolira: {error}").format(error=process.errorString()))
+
+    def _finish_apply_process(self, process: QProcess) -> None:
+        self._slow_apply.stop()
         self._poll.stop()
+        self._apply_process = None
+        process.deleteLater()
+
+    def _apply_finished(self, code: int, status: QProcess.ExitStatus, process: QProcess) -> None:
+        self._finish_apply_process(process)
         raw = bytes(process.readAllStandardOutput()).decode("utf-8", "replace").strip()
         errors = bytes(process.readAllStandardError()).decode("utf-8", "replace").strip()
         self._log(
@@ -480,55 +502,51 @@ class QuickSwitchController(QObject):
             error=errors[:400],
             stdout=raw[:400],
         )
-        if status == QProcess.CrashExit and code == 0:
-            # The process could not be started at all (missing binary, ENOENT).
-            self._fail(self.tr("Не удалось запустить kolira: {error}").format(error=process.errorString()))
-            return
-        if code != 0:
+        if code != 0 or status == QProcess.CrashExit:
             self._fail(errors or raw or self.tr("Применение не удалось"))
             return
         try:
-            report = json.loads(raw)
+            json.loads(raw)
         except ValueError:
             self._fail(raw or self.tr("Ядро вернуло не JSON"))
             return
         self._set_stage(2)
         self._set_status(self.tr("Готово"))
         self._set_phase(REVEALING)
+        if self._apply_hidden:
+            self.closed.emit()
 
     def _poll_operation(self) -> None:
         """Real stage from the durable operation record."""
-        name = self._name_at(self._index)
-        if not name:
-            return
-        process = core_cli_process(self, "operation.list", {})
-        process.finished.connect(
-            lambda _code, _status, p=process, name=name: self._read_operation(p, name)
-        )
-        process.start()
+        if self._operation_query.state() == QProcess.NotRunning:
+            self._operation_query.start()
 
-    def _read_operation(self, process: QProcess, name: str) -> None:
-        raw = bytes(process.readAllStandardOutput()).decode("utf-8", "replace")
+    def _read_operation(self, code: int, status: QProcess.ExitStatus) -> None:
+        raw = bytes(self._operation_query.readAllStandardOutput()).decode("utf-8", "replace")
+        self._operation_query.readAllStandardError()
+        if self._phase != APPLYING or code != 0 or status != QProcess.NormalExit:
+            return
         try:
             payload = json.loads(raw)
         except ValueError:
             return
         operations = (payload.get("data") or {}).get("operations") or []
         for record in operations:
-            if record.get("profile") != name:
+            if record.get("profile") != self._name_at(self._index):
                 continue
             state = record.get("state") or ""
             stage = STAGE_BY_STATE.get(state)
             if stage is not None:
                 self._set_stage(stage)
-            if state == "succeeded":
-                self._set_status(self.tr("Готово"))
             return
 
     def _fail(self, message: str) -> None:
         self._attention = []
         self._message = message
         self._set_phase(ERROR)
+        if self._apply_hidden:
+            self._apply_hidden = False
+            self.overlayVisibilityChanged.emit(True)
 
     @Slot()
     def retry(self) -> None:
@@ -551,19 +569,26 @@ class QuickSwitchController(QObject):
     @Slot()
     def dismiss(self) -> None:
         """Close without touching the desktop."""
-        if self._phase == APPLYING and not self._hung:
-            # Esc must not abort a running transaction (Q9).
+        if self._phase == APPLYING:
+            if not self._slow_apply.isActive():
+                self._hide_during_apply()
             return
         self.closed.emit()
 
     @Slot()
-    def watchdog(self) -> None:
-        """The core stopped answering; let the user out of the black screen."""
-        if self._phase != APPLYING:
-            return
-        self._hung = True
-        self._message = self.tr("Kolira не отвечает. Esc закроет оверлей.")
-        self._set_status(self._message)
+    def windowsClosed(self) -> None:
+        if self._phase == APPLYING:
+            self._hide_during_apply()
+        else:
+            self.closed.emit()
+
+    def _hide_during_apply(self) -> None:
+        if not self._apply_hidden:
+            self._apply_hidden = True
+            self.overlayVisibilityChanged.emit(False)
+
+    def _show_slow_apply(self) -> None:
+        self._set_status(self.tr("Тема ещё применяется. Esc скроет оверлей."))
 
     @Slot()
     def finishReveal(self) -> None:

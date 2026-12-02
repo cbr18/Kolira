@@ -336,9 +336,15 @@ avoids the confusing "could not apply" failure that used to happen when the hotk
 was pressed mid-transaction. The probe fails open — an unreachable core never
 blocks the overlay.
 
+The automatic close timer uses the same guard as the hotkey. If applying
+takes 45 seconds, the overlay offers to hide with Esc while the Rust process
+finishes. The overlay exits on success and reappears on error. Progress uses
+one outstanding paged `operation.list` request at a time, which skips
+verification of backup contents.
+
 ```
 src/
-├── quick_switch_app.py         # QGuiApplication, one surface per monitor, watchdog, toggle
+├── quick_switch_app.py         # QGuiApplication, one surface per monitor, visibility, toggle
 ├── quick_switch_controller.py  # phases, pre-flight, apply, real stages
 └── qml_runtime.py              # system QML import paths (shared with __main__.py)
 

@@ -31,9 +31,7 @@ HOST_SURFACE = QML_DIR / "quick-switch" / "HostSurface.qml"
 # the running overlay to close instead of opening another window.
 SINGLE_INSTANCE_SOCKET = "kolira-quick-switch"
 
-# Absolute safety net: the overlay never outlives the transaction it shows.
-HARD_STOP_MS = 60_000
-WATCHDOG_MS = 45_000
+IDLE_CLOSE_MS = 60_000
 
 
 def _ask_running_instance_to_close(name: str) -> bool:
@@ -113,6 +111,7 @@ def main(argv: list[str] | None = None) -> int:
         QSurfaceFormat.setDefaultFormat(surface_format)
 
     app = QGuiApplication(arguments)
+    app.setQuitOnLastWindowClosed(False)
     app.setApplicationName("kolira-quick-switch")
     app.setOrganizationName("cbr")
 
@@ -180,10 +179,14 @@ def main(argv: list[str] | None = None) -> int:
 
     controller.initialize()
     controller.closed.connect(app.quit)
+    app.lastWindowClosed.connect(controller.windowsClosed)
 
-    # If the user is stuck, the overlay says so and Esc closes it.
-    QTimer.singleShot(WATCHDOG_MS, controller.watchdog)
-    QTimer.singleShot(HARD_STOP_MS, app.quit)
+    def set_overlay_visible(visible: bool) -> None:
+        for surface in surfaces:
+            surface.setProperty("visible", visible)
+
+    controller.overlayVisibilityChanged.connect(set_overlay_visible)
+    QTimer.singleShot(IDLE_CLOSE_MS, controller, controller.requestToggle)
 
     return app.exec()
 

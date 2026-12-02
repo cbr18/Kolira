@@ -20,12 +20,10 @@
     },
     {
       "kind": "wallpaper",
-      "license": "CC0-1.0 (Jaymantri, via Pexels)",
-      "name": "everforest-misty-pines.jpg",
+      "name": "les_derevia_mrachnyj_125841_2560x1440.jpg",
       "origin": "user",
-      "path": "wallpaper/everforest-misty-pines.jpg",
-      "redistributable": true,
-      "source": "https://commons.wikimedia.org/wiki/File:Nature-forest-trees-fog.jpg"
+      "path": "wallpaper/les_derevia_mrachnyj_125841_2560x1440.jpg",
+      "redistributable": false
     },
     {
       "kind": "color-scheme",
@@ -195,7 +193,7 @@
     "zen_window_scheme": "0",
     "zen_sites_scheme": "0"
   },
-  "wallpaper": "wallpaper/everforest-misty-pines.jpg",
+  "wallpaper": "wallpaper/les_derevia_mrachnyj_125841_2560x1440.jpg",
   "app_targets": [
     "neovim",
     "obsidian",

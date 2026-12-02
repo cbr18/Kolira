@@ -393,16 +393,7 @@ pub(crate) fn install_unrecorded(app: &str, id: &str) -> Result<InstallReport> {
     }
     match store_for(app)? {
         Store::Zed => {
-            if !valid_zed_id(id) {
-                return Err(anyhow!("invalid Zed extension id {id:?}"));
-            }
-            let archive = http_get_bytes(
-                &format!(
-                    "{ZED_DOWNLOAD}/{id}/download?min_schema_version=0&max_schema_version=1\
-                     &min_wasm_api_version=0.0.0&max_wasm_api_version=0.9.0"
-                ),
-                MAX_ARCHIVE,
-            )?;
+            let archive = http_get_bytes(&zed_download_url(id)?, MAX_ARCHIVE)?;
             let out = crate::paths::config_home().join("zed").join("themes");
             let themes = install_zed_archive(&archive, id, &out)?;
             Ok(InstallReport {
@@ -474,11 +465,8 @@ pub fn editor_cache_subdir(editor: &str, store_id: &str) -> PathBuf {
         .join(store_id)
 }
 
-/// Download a VS Code / Open VSX extension (.vsix) to `dst_dir`, returning
-/// the path to the downloaded file. The URL is the Open VSX latest download
-/// endpoint (`https://open-vsx.org/api/{namespace}/{name}/latest`) or a
-/// direct VS Code Marketplace vspackage URL.
-pub fn download_vsix(url: &str, dst_dir: &Path) -> Result<PathBuf> {
+/// Resolve an Open VSX metadata URL or a direct Marketplace package URL.
+pub(crate) fn vsix_artifact_url(url: &str) -> Result<String> {
     // Open VSX's latest endpoint is metadata, not a VSIX archive.
     let url = if url.starts_with("https://open-vsx.org/api/") && url.ends_with("/latest") {
         let metadata: serde_json::Value = serde_json::from_str(&http_get(url, MAX_INDEX)?)?;
@@ -494,11 +482,25 @@ pub fn download_vsix(url: &str, dst_dir: &Path) -> Result<PathBuf> {
         url.starts_with("https://"),
         "editor theme URL must use HTTPS"
     );
+    Ok(url)
+}
+
+/// Download a VS Code / Open VSX extension (.vsix) to `dst_dir`.
+pub fn download_vsix(url: &str, dst_dir: &Path) -> Result<PathBuf> {
+    let url = vsix_artifact_url(url)?;
     let bytes = http_get_bytes(&url, MAX_ARCHIVE)?;
     std::fs::create_dir_all(dst_dir)?;
     let dst = dst_dir.join("extension.vsix");
     crate::gui_api::write_bytes(&dst, &bytes, None)?;
     Ok(dst)
+}
+
+pub(crate) fn zed_download_url(id: &str) -> Result<String> {
+    anyhow::ensure!(valid_zed_id(id), "invalid Zed extension id {id:?}");
+    Ok(format!(
+        "{ZED_DOWNLOAD}/{id}/download?min_schema_version=0&max_schema_version=1\
+         &min_wasm_api_version=0.0.0&max_wasm_api_version=0.9.0"
+    ))
 }
 
 /// Extract into a fresh staging directory; preserve nested names and cap the

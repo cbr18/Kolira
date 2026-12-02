@@ -55,7 +55,7 @@
     ".config/nvim/kolira-palette.json": "63cdaf8eaea748472566613339af1988c47e211e4a8e8488da2856211d8d2fed",
     ".config/oh-my-posh/kolira.omp.json": "780ad132651f079084cb83e1c139f7d603fecc3e89fcbd0fe2aa09c334387d7a",
     ".config/opencode/cli.json": "4c7ce99a4378de46efc549c6f8e80c53862ea41d1c2cdc68d1980d1c661d915e",
-    ".config/plasma-org.kde.plasma.desktop-appletsrc": "e1fb59afeb19ba04afd26bdb2290b8a09193ea54f051ef9bb80ff5954a68a8b2",
+    ".config/plasma-org.kde.plasma.desktop-appletsrc": "a0a6a8050a6434279c386a3996671220e7b712b77d794447f764638902385ec4",
     ".config/plasmarc": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     ".config/plasmashellrc": "0d2631c02c848f1692dd16c7f4619683ec959a498da0f46feafd5d6e61d393a8",
     ".config/rofi/themes/kolira.rasi": "2c45e75ad4c494e01631c55786de4bb61fd3bd4822953b725b4c9b46ad575991",
@@ -85,8 +85,8 @@
     "manifest.json": "1b2ebce393bebf968998694f65be20f2b1d5c275aabe07afb4bb167e93add91f",
     "manifest.txt": "4db32fc12f7a97d9e8ec3ceef4d8ee7fad622f7258b3ddef13da010dd4222701",
     "obsidian/vault/.obsidian/appearance.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "theme.json": "f919eb16278e6b79f6530f66a565d412b620aa93b73206fad6749b519df9a09d",
-    "wallpaper/everforest-misty-pines.jpg": "eaa504fb6526ae9d04e7a647944ecb9ea2ca867a3241064b66467fda288e4958",
-    "wallpaper/source": "90437a63f17675e4ed75072ee076622b2c650787a8f4336b3f9d4057f7445a5a"
+    "theme.json": "264056c0c416378ac785130f1b3e664553652fe4af9eaa10f89c111a23c04021",
+    "wallpaper/les_derevia_mrachnyj_125841_2560x1440.jpg": "4c16f4b4943462780bad7b800c668e02e28cd1619f9286195d6aaab5f654d3c7",
+    "wallpaper/source": "4b1f50f8210dd2797a236581a1e382829b0cdf8ca35ec048fe74154dd7303b06"
   }
 }

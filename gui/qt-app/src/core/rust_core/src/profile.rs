@@ -1168,10 +1168,7 @@ fn reapply_widget_style(source: &Path) {
         return;
     }
     // Without the theme the tool waits on a dialog; the report lists it as missing.
-    if !["/usr/share/Kvantum".into(), live_path(".config/Kvantum")]
-        .iter()
-        .any(|root: &PathBuf| root.join(&theme).is_dir())
-    {
+    if crate::deps::locate("kvantum", &theme).is_none() {
         eprintln!("Warning: Kvantum theme {theme} is not installed");
         return;
     }

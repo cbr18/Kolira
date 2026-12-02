@@ -114,6 +114,10 @@ pub fn lock(name: &str) -> Result<File> {
 }
 
 fn read() -> Result<Registry> {
+    read_registry(true)
+}
+
+fn read_registry(migrate: bool) -> Result<Registry> {
     let p = path();
     let bytes = match fs::read(&p) {
         Ok(b) => b,
@@ -136,7 +140,7 @@ fn read() -> Result<Registry> {
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect();
     let backup = p.with_extension("json.pre-v2");
-    if !backup.exists() {
+    if migrate && !backup.exists() {
         let mut file = tempfile::NamedTempFile::new_in(p.parent().context("registry parent")?)?;
         file.as_file()
             .set_permissions(fs::metadata(&p)?.permissions())?;
@@ -307,7 +311,7 @@ fn add_requirement(reg: &mut Registry, d: &Dependency, theme: Option<&str>, app:
     r.application |= app;
 }
 
-fn is_installed(d: &Dependency) -> bool {
+pub(crate) fn is_installed(d: &Dependency) -> bool {
     if d.source == "runtime" {
         return match d.kind.as_str() {
             "python" => crate::paths::output_bounded(std::process::Command::new(&d.id).args(["-c", "import sys; assert sys.version_info >= (3,11)"])).is_some_and(|(s,_)| s.success()),
@@ -466,6 +470,98 @@ fn known_version(resource: &Resource) -> Option<String> {
     })
 }
 
+pub(crate) fn theme_requirements(root: &Path) -> Result<Vec<(String, Dependency)>> {
+    let mut requirements = Vec::new();
+    if root.is_dir() {
+        for entry in fs::read_dir(root)?.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !entry.path().join(crate::theme::MANIFEST).is_file() {
+                continue;
+            }
+            let package =
+                crate::theme::load(&entry.path()).with_context(|| format!("theme {name}"))?;
+            requirements.extend(package.dependencies.into_iter().map(|d| (name.clone(), d)));
+        }
+    }
+    Ok(requirements)
+}
+
+fn app_requirements(python: &str) -> Vec<Dependency> {
+    let mut requirements = Vec::new();
+    for (kind, name) in [("python", "Python"), ("pyside6", "PySide6")] {
+        let d = Dependency {
+            kind: kind.into(),
+            name: name.into(),
+            source: "runtime".into(),
+            id: python.into(),
+            title: name.into(),
+            exact: true,
+            ..Dependency::default()
+        };
+        requirements.push(d);
+    }
+    for name in [
+        "qdbus6",
+        "kreadconfig6",
+        "kwriteconfig6",
+        "plasma-apply-wallpaperimage",
+        "kpackagetool6",
+        "magick",
+    ] {
+        let d = Dependency {
+            kind: "command".into(),
+            name: name.into(),
+            source: "runtime".into(),
+            id: name.into(),
+            title: name.into(),
+            exact: true,
+            ..Dependency::default()
+        };
+        requirements.push(d);
+    }
+    for name in ["org.kde.kirigami", "org.kde.desktop"] {
+        let d = Dependency {
+            kind: "qml-module".into(),
+            name: name.into(),
+            source: "runtime".into(),
+            id: name.into(),
+            title: name.into(),
+            exact: true,
+            ..Dependency::default()
+        };
+        requirements.push(d);
+    }
+    requirements
+}
+
+pub(crate) fn audit_app_requirements() -> Result<Vec<Dependency>> {
+    let reg = read_registry(false)?;
+    let python = if reg.python.is_empty() {
+        "python3"
+    } else {
+        &reg.python
+    };
+    let mut requirements = app_requirements(python);
+    requirements.extend(
+        [
+            ("command", "cargo"),
+            ("command", "wofi"),
+            ("command", "busctl"),
+            ("qml-module", "org.kde.layershell"),
+            ("qml-module", "org.kde.private.kquickcontrols"),
+        ]
+        .map(|(kind, name)| Dependency {
+            kind: kind.into(),
+            name: name.into(),
+            id: name.into(),
+            source: "runtime".into(),
+            exact: true,
+            ..Dependency::default()
+        }),
+    );
+    Ok(requirements)
+}
+
 pub fn refresh(python: Option<&str>) -> Result<Vec<Resource>> {
     crate::dependency_jobs::recover()?;
     let _guard = lock("registry")?;
@@ -478,62 +574,11 @@ pub fn refresh(python: Option<&str>) -> Result<Vec<Resource>> {
         r.application = false;
         r.requirements.clear();
     }
-    let root = paths::profiles_dir();
-    if root.is_dir() {
-        for entry in fs::read_dir(root)?.flatten() {
-            let name = entry.file_name().to_string_lossy().to_string();
-            if !entry.path().join(crate::theme::MANIFEST).is_file() {
-                continue;
-            }
-            let package =
-                crate::theme::load(&entry.path()).with_context(|| format!("theme {name}"))?;
-            for d in &package.dependencies {
-                add_requirement(&mut reg, d, Some(&name), false);
-            }
-        }
+    for (name, d) in theme_requirements(&paths::profiles_dir())? {
+        add_requirement(&mut reg, &d, Some(&name), false);
     }
     if !reg.python.is_empty() {
-        for (kind, name) in [("python", "Python"), ("pyside6", "PySide6")] {
-            let d = Dependency {
-                kind: kind.into(),
-                name: name.into(),
-                source: "runtime".into(),
-                id: reg.python.clone(),
-                title: name.into(),
-                exact: true,
-                ..Dependency::default()
-            };
-            add_requirement(&mut reg, &d, None, true);
-        }
-        for name in [
-            "qdbus6",
-            "kreadconfig6",
-            "kwriteconfig6",
-            "plasma-apply-wallpaperimage",
-            "kpackagetool6",
-            "magick",
-        ] {
-            let d = Dependency {
-                kind: "command".into(),
-                name: name.into(),
-                source: "runtime".into(),
-                id: name.into(),
-                title: name.into(),
-                exact: true,
-                ..Dependency::default()
-            };
-            add_requirement(&mut reg, &d, None, true);
-        }
-        for name in ["org.kde.kirigami", "org.kde.desktop"] {
-            let d = Dependency {
-                kind: "qml-module".into(),
-                name: name.into(),
-                source: "runtime".into(),
-                id: name.into(),
-                title: name.into(),
-                exact: true,
-                ..Dependency::default()
-            };
+        for d in app_requirements(&reg.python) {
             add_requirement(&mut reg, &d, None, true);
         }
     }

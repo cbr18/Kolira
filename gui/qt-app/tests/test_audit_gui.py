@@ -262,6 +262,34 @@ def test_long_dependency_log_keeps_table_visible_and_scrolls(qml_page, qtbot):
     assert log.property("contentHeight") > log.height()
 
 
+def test_dependency_details_copies_the_source_url(qml_page, qtbot):
+    from PySide6.QtCore import QMetaObject
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQuick import QQuickItem
+
+    _, load = qml_page
+    page = load("DependenciesPage.qml")
+    details = page.findChild(QObject, "dependencyDetails")
+    assert details is not None
+    button = details.findChild(QQuickItem, "copyDependencyLink")
+    assert button is not None
+
+    resource = {"dependency": {"name": "Demo", "kind": "icons", "source": "kde-store"},
+                "instances": []}
+    details.setProperty("resource", resource)
+    assert QMetaObject.invokeMethod(details, "open")
+    qtbot.waitUntil(lambda: details.property("opened"))
+    assert not button.isVisible()
+
+    url = "https://store.kde.org/p/1458909?source=a&view=b"
+    resource["dependency"]["url"] = url
+    details.setProperty("resource", resource)
+    qtbot.waitUntil(button.isVisible)
+    assert QMetaObject.invokeMethod(button, "clicked")
+    assert QGuiApplication.clipboard().text() == url
+    assert details.property("linkCopied")
+
+
 def test_wallpapers_page_shows_error_without_spinner(qml_page, tmp_path):
     """Load the actual application in a separate isolated Qt process."""
     import os

@@ -143,6 +143,8 @@ UI_TRANSLATIONS["DependenciesPage"].update({
     "Common dependencies": "Общие зависимости",
     "Unused dependencies": "Неиспользуемые зависимости",
     "No dependencies to show.": "Зависимости не найдены.",
+    "Copy link": "Копировать ссылку",
+    "Link copied": "Ссылка скопирована",
 })
 UI_TRANSLATIONS.setdefault("SavedThemeDetails", {}).update({
     "More actions": "Другие действия",
@@ -314,5 +316,5 @@ UI_TRANSLATIONS.setdefault("QuickSwitchController", {}).update({
     "Применение не удалось": "Применение не удалось",
     "Ядро вернуло не JSON": "Ядро вернуло не JSON",
     "Готово": "Готово",
-    "Kolira не отвечает. Esc закроет оверлей.": "Kolira не отвечает. Esc закроет оверлей.",
+    "Тема ещё применяется. Esc скроет оверлей.": "Тема ещё применяется. Esc скроет оверлей.",
 })

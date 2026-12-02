@@ -121,17 +121,89 @@ def test_blocking_lines_cover_missing_and_dependencies_only() -> None:
     assert qs.QuickSwitchController._blocking_lines({}) == []
 
 
-def test_escape_is_ignored_while_a_transaction_runs(controller) -> None:
+@pytest.mark.parametrize("exit_code", [0, 1])
+def test_slow_apply_survives_hiding_the_overlay(
+    controller, monkeypatch, tmp_path, qtbot, exit_code
+) -> None:
+    from PySide6.QtCore import QProcess
+
+    stub = tmp_path / "kolira"
+    complete = tmp_path / "complete"
+    stub.write_text(
+        "#!/bin/sh\n"
+        'while [ ! -f "$KOLIRA_TEST_COMPLETE" ]; do sleep .05; done\n'
+        "echo '{}'\n"
+        f"exit {exit_code}\n"
+    )
+    stub.chmod(0o755)
+    monkeypatch.setenv("KOLIRA_TEST_COMPLETE", str(complete))
+    monkeypatch.setattr(qs, "resolve_cli_bin", lambda: str(stub))
+    controller._poll.setInterval(10_000)
     controller.initialize()
     closed = []
+    visibility = []
     controller.closed.connect(lambda: closed.append(True))
-    controller._set_phase(qs.APPLYING)
+    controller.overlayVisibilityChanged.connect(visibility.append)
+    assert not controller._slow_apply.isActive()
+    controller._start_apply("b")
+    assert controller._slow_apply.isActive()
+    process = controller._apply_process
+    qtbot.waitUntil(lambda: process.state() == QProcess.Running)
+    controller.requestToggle()
     controller.dismiss()
     assert closed == []
-    controller.watchdog()  # the core stopped answering
-    assert "не отвечает" in controller.status
+    assert visibility == []
+    controller._slow_apply.stop()
+    controller._show_slow_apply()
+    assert "ещё применяется" in controller.status
     controller.dismiss()
-    assert closed == [True]
+    assert visibility == [False]
+    assert closed == []
+    assert process.state() == QProcess.Running
+    complete.touch()
+    qtbot.waitUntil(lambda: controller.phase != qs.APPLYING)
+    assert controller._apply_process is None
+    if exit_code == 0:
+        assert controller.phase == qs.REVEALING
+        assert closed == [True]
+    else:
+        assert controller.phase == qs.ERROR
+        assert visibility == [False, True]
+        assert closed == []
+
+
+def test_apply_start_error_leaves_the_applying_screen(controller, monkeypatch, tmp_path, qtbot) -> None:
+    monkeypatch.setattr(qs, "resolve_cli_bin", lambda: str(tmp_path / "missing"))
+    controller.initialize()
+    controller._start_apply("b")
+    qtbot.waitUntil(lambda: controller.phase == qs.ERROR)
+    assert controller._apply_process is None
+    assert not controller._poll.isActive()
+    assert not controller._slow_apply.isActive()
+
+
+def test_progress_reuses_one_lightweight_query(controller, monkeypatch, tmp_path, qtbot) -> None:
+    from PySide6.QtCore import QProcess
+
+    stub = tmp_path / "kolira"
+    request = tmp_path / "request"
+    complete = tmp_path / "complete"
+    stub.write_text(
+        "#!/bin/sh\n"
+        'printf "%s %s " "$1" "$2" >> "$KOLIRA_TEST_REQUEST"\n'
+        'cat >> "$KOLIRA_TEST_REQUEST"\n'
+        'while [ ! -f "$KOLIRA_TEST_COMPLETE" ]; do sleep .05; done\n'
+    )
+    stub.chmod(0o755)
+    monkeypatch.setenv("KOLIRA_TEST_REQUEST", str(request))
+    monkeypatch.setenv("KOLIRA_TEST_COMPLETE", str(complete))
+    controller._operation_query.setProgram(str(stub))
+    controller._poll_operation()
+    qtbot.waitUntil(lambda: request.exists() and request.read_text().endswith("}"))
+    controller._poll_operation()
+    assert request.read_text() == 'core operation.list {"limit": 1}'
+    complete.touch()
+    qtbot.waitUntil(lambda: controller._operation_query.state() == QProcess.NotRunning)
 
 
 def test_preview_mode_never_starts_a_transaction(controller) -> None:

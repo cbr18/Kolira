@@ -400,6 +400,7 @@ pub fn cli(args: &[String]) -> ExitCode {
     let result = (|| -> Result<bool> {
         let sub = args.first().map(String::as_str).unwrap_or("list");
         match sub {
+            "audit" => crate::dependency_audit::cli(&args[1..]),
             "list"|"refresh"|"register-app" => {
                 let python = args.iter().find_map(|a| a.strip_prefix("--python="));
                 if sub == "register-app" && python.is_none() { bail!("register-app requires --python=PATH"); }
@@ -458,7 +459,7 @@ pub fn cli(args: &[String]) -> ExitCode {
                 }
                 Ok(true)
             }
-            _ => bail!("Usage: dependencies list|refresh|register-app|install|remove|reinstall|cancel|operation|orphaned"),
+            _ => bail!("Usage: dependencies list|audit|refresh|register-app|install|remove|reinstall|cancel|operation|orphaned"),
         }
     })();
     match result {

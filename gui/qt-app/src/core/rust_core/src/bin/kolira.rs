@@ -42,7 +42,8 @@ Usage:
   kolira check NAME [--json]           (what applying NAME would miss; text output adds lint warnings)
   kolira lint NAME [--json]            (icon shadowing, scheme/Kvantum/GTK/terminal contrast)
   kolira prune NAME|--all              (drop what is not part of the theme; backup first)
-  kolira dependencies list|refresh|register-app|install|remove|reinstall|cancel|operation|orphaned
+  kolira dependencies list|audit|refresh|register-app|install|remove|reinstall|cancel|operation|orphaned
+  kolira dependencies audit [--theme=NAME|--app] [--themes-dir=PATH] [--full] [--json]
                                (registry of what themes need; orphaned lists installed-but-unused)
   kolira deps NAME [--refresh] [--install[=all|0,2]] [--json]
                               (what the theme needs and where from; install from official sources)

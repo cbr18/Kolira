@@ -14,6 +14,7 @@ pub mod browser_appearance;
 pub mod config_parser;
 pub mod constructor;
 pub mod custom_components;
+mod dependency_audit;
 pub mod dependency_jobs;
 pub mod dependency_registry;
 pub mod deps;

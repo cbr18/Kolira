@@ -110,6 +110,120 @@ dest.mkdir(parents=True,exist_ok=True)
 }
 
 #[test]
+fn dependency_audit_respects_offline_mode_and_does_not_refresh_registry() {
+    let home = Home::new();
+    home.theme("two", "Managed Light");
+    let path = home.p("config/kolira/installed-assets.json");
+    fs::write(&path, "{}").unwrap();
+
+    let report = home
+        .cmd(&["dependencies", "audit", "--theme", "one", "--json"])
+        .env("KTM_OFFLINE", "1")
+        .output()
+        .unwrap();
+    assert_eq!(report.status.code(), Some(2));
+    let report: Value = serde_json::from_slice(&report.stdout).unwrap();
+    assert_eq!(report["total"], 1);
+    assert_eq!(report["items"][0]["themes"], json!(["one"]));
+    assert_eq!(report["items"][0]["checks"][0]["status"], "unverified");
+    assert_eq!(
+        report["items"][0]["checks"][0]["detail"],
+        "network disabled"
+    );
+    assert_eq!(fs::read_to_string(&path).unwrap(), "{}");
+    assert!(!path.with_extension("json.pre-v2").exists());
+
+    let missing = home.run(&["dependencies", "audit", "--theme=unknown"]);
+    assert_eq!(missing.status.code(), Some(1));
+}
+
+#[test]
+fn dependency_audit_checks_downloads_separately_from_the_listing() {
+    use std::{net::TcpListener, os::unix::fs::PermissionsExt, thread};
+
+    let home = Home::new();
+    let server = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", server.local_addr().unwrap());
+    let manifest = home.p("config/kolira/themes/one/theme.json");
+    fs::write(
+        manifest,
+        json!({
+            "schema": "kolira/theme@2",
+            "name": "one",
+            "dependencies": [{
+                "kind": "command", "name": "example", "source": "package",
+                "id": "example", "url": format!("{base}/page"),
+            }, {
+                "kind": "command", "name": "wrong", "source": "package",
+                "id": "wrong", "url": format!("{base}/gone"),
+            }],
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let pacman = home.p("bin/pacman");
+    fs::write(
+        &pacman,
+        format!(
+            "#!/bin/sh\nfor arg; do id=$arg; done\nprintf '%s %s/%s\\n' \"$id\" '{base}' \"$id\"\n"
+        ),
+    )
+    .unwrap();
+    fs::set_permissions(pacman, fs::Permissions::from_mode(0o755)).unwrap();
+
+    let replies = thread::spawn(move || {
+        for _ in 0..4 {
+            let (stream, _) = server.accept().unwrap();
+            stream
+                .set_read_timeout(Some(Duration::from_secs(3)))
+                .unwrap();
+            let mut stream = BufReader::new(stream);
+            let mut first = String::new();
+            stream.read_line(&mut first).unwrap();
+            let target = first.split_whitespace().nth(1).unwrap();
+            let mut range = false;
+            loop {
+                let mut line = String::new();
+                stream.read_line(&mut line).unwrap();
+                if line == "\r\n" || line.is_empty() {
+                    break;
+                }
+                range |= line.to_ascii_lowercase().starts_with("range: bytes=0-511");
+            }
+            assert_eq!(range, matches!(target, "/page" | "/gone"));
+            let file = vec![0x42; 1024];
+            let (status, content_type, body): (_, _, &[u8]) = match target {
+                "/page" | "/wrong" => ("200 OK", "text/html", b"<html>listing</html>"),
+                "/example" => ("200 OK", "application/octet-stream", &file),
+                "/gone" => ("404 Not Found", "text/html", b"gone"),
+                _ => unreachable!(),
+            };
+            let stream = stream.get_mut();
+            write!(stream, "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).unwrap();
+            stream.write_all(body).unwrap();
+        }
+    });
+
+    let out = home.run(&["dependencies", "audit", "--theme=one", "--full", "--json"]);
+    assert_eq!(
+        out.status.code(),
+        Some(2),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let report: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(report["total"], 2);
+    assert_eq!(report["available"], 1);
+    assert_eq!(
+        report["items"][0]["checks"][1]["detail"],
+        "HTTP 200, 1024 bytes read"
+    );
+    assert_eq!(report["items"][1]["checks"][0]["status"], "missing");
+    assert_eq!(report["items"][1]["checks"][1]["status"], "unverified");
+    replies.join().unwrap();
+}
+
+#[test]
 fn shared_resource_full_install_remove_reinstall_cycle() {
     let h = Home::new();
     h.theme("two", "Managed Light");

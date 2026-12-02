@@ -437,12 +437,16 @@ Kirigami.Page {
 
     AppDialog {
         id: details
+        objectName: "dependencyDetails"
 
         property var resource: null
+        readonly property string sourceUrl: resource ? (resource.dependency.url || "").trim() : ""
+        property bool linkCopied: false
 
         title: resource ? resource.dependency.name : ""
         preferredWidth: 560
         standardButtons: Kirigami.Dialog.Close
+        onOpened: linkCopied = false
 
         ColumnLayout {
             Label {
@@ -453,6 +457,32 @@ Kirigami.Page {
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
             }
+
+            TextArea {
+                id: sourceLink
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                visible: /^https?:\/\/\S+$/i.test(details.sourceUrl)
+                readOnly: true
+                selectByMouse: true
+                wrapMode: TextEdit.WrapAnywhere
+                textFormat: TextEdit.PlainText
+                text: details.sourceUrl
+            }
+
+            Button {
+                objectName: "copyDependencyLink"
+                visible: sourceLink.visible
+                icon.name: "edit-copy"
+                text: details.linkCopied ? qsTr("Link copied") : qsTr("Copy link")
+                onClicked: {
+                    sourceLink.selectAll();
+                    sourceLink.copy();
+                    sourceLink.deselect();
+                    details.linkCopied = true;
+                }
+            }
+
             Label {
                 Layout.fillWidth: true
                 visible: text !== ""
