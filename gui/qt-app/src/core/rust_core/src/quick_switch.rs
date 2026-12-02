@@ -21,6 +21,8 @@ use serde_json::{json, Map, Value};
 pub const DEFAULT_HOTKEY: &str = "Meta+K";
 /// The desktop entry whose `[services][…]` group holds the shortcut.
 pub const HOTKEY_APP: &str = "kolira-quick-switch.desktop";
+const WALLPAPER_HOTKEY_APP: &str = "kolira-wallpaper-quick-switch.desktop";
+const WALLPAPER_DEFAULT_HOTKEY: &str = "Meta+Shift+K";
 /// `voxtype-toggle` currently owns `Meta+K`; it moves aside on the first
 /// Quick Switch enable.
 const VOXTYPE_APP: &str = "voxtype-toggle.desktop";
@@ -36,6 +38,8 @@ pub fn defaults() -> Value {
     json!({
         "enabled": false,
         "hotkey": DEFAULT_HOTKEY,
+        "wallpaper_hotkey": "",
+        "wallpaper_shortcut_conflict": false,
         "card_shape": "rounded",
         "card_scale": 1.0,
         "dim": 0.72,
@@ -130,12 +134,12 @@ pub fn valid_hotkey(key: &str) -> bool {
 fn validate(update: &Map<String, Value>) -> Result<()> {
     for (key, value) in update {
         match key.as_str() {
-            "enabled" | "glow" | "apply_animation" => {
+            "enabled" | "glow" | "apply_animation" | "wallpaper_shortcut_conflict" => {
                 if !value.is_boolean() {
                     bail!("Invalid quick_switch.{key}: expected bool");
                 }
             }
-            "hotkey" => {
+            "hotkey" | "wallpaper_hotkey" => {
                 let Some(key_text) = value.as_str() else {
                     bail!("Invalid quick_switch.{key}: expected string");
                 };
@@ -506,18 +510,37 @@ fn back_up_shortcut_file() -> Result<()> {
 type KeySequence = [i32; 4];
 
 fn accelerator(method: &str, signature: &str, args: &[String]) -> Result<Value> {
-    let output = Command::new("busctl")
-        .args([
-            "--user",
-            "--timeout=2s",
-            "--json=short",
-            "call",
-            "org.kde.kglobalaccel",
-            "/kglobalaccel",
-            "org.kde.KGlobalAccel",
-            method,
-            signature,
-        ])
+    accelerator_call(
+        "/kglobalaccel",
+        "org.kde.KGlobalAccel",
+        method,
+        signature,
+        args,
+    )
+}
+
+fn accelerator_call(
+    path: &str,
+    interface: &str,
+    method: &str,
+    signature: &str,
+    args: &[String],
+) -> Result<Value> {
+    let mut command = Command::new("busctl");
+    command.args([
+        "--user",
+        "--timeout=2s",
+        "--json=short",
+        "call",
+        "org.kde.kglobalaccel",
+        path,
+        interface,
+        method,
+    ]);
+    if !signature.is_empty() {
+        command.arg(signature);
+    }
+    let output = command
         .args(args)
         .output()
         .context("Cannot contact Plasma's global shortcuts service")?;
@@ -559,10 +582,10 @@ fn shortcut_available(app: &str, key: &KeySequence) -> Result<bool> {
         .context("Invalid shortcut availability reply from Plasma")
 }
 
-fn register_shortcut_action() -> Result<()> {
+fn register_shortcut_action(app: &str) -> Result<()> {
     let register = || {
-        accelerator("doRegister", "as", &action(HOTKEY_APP))?;
-        accelerator("getComponent", "s", &[HOTKEY_APP.into()])?;
+        accelerator("doRegister", "as", &action(app))?;
+        accelerator("getComponent", "s", &[app.into()])?;
         Ok(())
     };
     if register().is_ok() {
@@ -590,8 +613,10 @@ fn assign_shortcut(app: &str, keys: &[KeySequence]) -> Result<()> {
     let mut args = action(app);
     args.push(keys.len().to_string());
     args.extend(keys.iter().flat_map(key_args));
-    // 4 = NoAutoloading, so KDE uses our keys rather than the old assignment.
-    args.push("4".into());
+    // Use NoAutoloading to assign the exact keys and SetPresent to activate
+    // Kolira's desktop actions on their first registration in this session.
+    let activates = matches!(app, HOTKEY_APP | WALLPAPER_HOTKEY_APP) && !keys.is_empty();
+    args.push(if activates { "6" } else { "4" }.into());
     let assigned: Vec<(KeySequence,)> =
         serde_json::from_value(accelerator("setShortcutKeys", "asa(ai)u", &args)?)?;
     let assigned: std::collections::BTreeSet<_> = assigned.into_iter().map(|(key,)| key).collect();
@@ -600,6 +625,26 @@ fn assign_shortcut(app: &str, keys: &[KeySequence]) -> Result<()> {
         .eq(keys.iter().collect::<std::collections::BTreeSet<_>>())
     {
         bail!("Plasma did not register the requested shortcut for {app}");
+    }
+    if activates && !shortcut_is_active(app)? {
+        bail!("Plasma saved the shortcut but did not activate it for {app}");
+    }
+    Ok(())
+}
+
+fn shortcut_is_active(app: &str) -> Result<bool> {
+    let component = accelerator("getComponent", "s", &[app.into()])?;
+    let path = component
+        .as_str()
+        .context("Invalid Plasma shortcut component")?;
+    accelerator_call(path, "org.kde.kglobalaccel.Component", "isActive", "", &[])?
+        .as_bool()
+        .context("Invalid Plasma shortcut activation response")
+}
+
+fn ensure_shortcut_active(app: &str, keys: &[KeySequence]) -> Result<()> {
+    if !keys.is_empty() && !shortcut_is_active(app)? {
+        assign_shortcut(app, keys)?;
     }
     Ok(())
 }
@@ -666,9 +711,11 @@ fn configure_shortcut_locked(
         .into_iter()
         .collect();
     if preserve_custom && !old.is_empty() && old != wanted {
+        ensure_shortcut_active(HOTKEY_APP, &old)?;
         return Ok(stored());
     }
     if old == wanted {
+        ensure_shortcut_active(HOTKEY_APP, &old)?;
         return store(update);
     }
 
@@ -691,7 +738,7 @@ fn configure_shortcut_locked(
         }
     }
     back_up_shortcut_file()?;
-    register_shortcut_action()?;
+    register_shortcut_action(HOTKEY_APP)?;
     let result = (|| {
         if move_voxtype {
             assign_shortcut(VOXTYPE_APP, &[META_SHIFT_K])?;
@@ -708,6 +755,79 @@ fn configure_shortcut_locked(
         };
         if let Err(rollback) = old_quick_switch.and(old_voxtype) {
             bail!("{error}; restoring the previous shortcut failed: {rollback}");
+        }
+        return Err(error);
+    }
+    result
+}
+
+pub fn configure_wallpaper_shortcut(key: &str, code: i32) -> Result<Value> {
+    if !valid_hotkey(key) || (launch_key(key) == "none") != (code == 0) || code < 0 {
+        bail!("Invalid shortcut {key:?}");
+    }
+    let key = if code == 0 { "" } else { key.trim() };
+    let _lock = crate::gui_api::lock_file(&crate::paths::theme_root().join("preferences.lock"))?;
+    configure_wallpaper_locked(key, code, false)
+}
+
+pub fn install_wallpaper_shortcut() -> Result<Value> {
+    if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none() || crate::field::no_apply() {
+        return Ok(stored());
+    }
+    let _lock = crate::gui_api::lock_file(&crate::paths::theme_root().join("preferences.lock"))?;
+    if read_settings()
+        .get("quick_switch")
+        .and_then(|settings| settings.get("wallpaper_hotkey"))
+        .is_some()
+    {
+        ensure_shortcut_active(WALLPAPER_HOTKEY_APP, &shortcut_keys(WALLPAPER_HOTKEY_APP)?)?;
+        return Ok(stored());
+    }
+    configure_wallpaper_locked(WALLPAPER_DEFAULT_HOTKEY, META_SHIFT_K[0], true)
+}
+
+fn configure_wallpaper_locked(key: &str, code: i32, automatic: bool) -> Result<Value> {
+    let update = Map::from_iter([
+        ("wallpaper_hotkey".into(), json!(key)),
+        ("wallpaper_shortcut_conflict".into(), json!(false)),
+    ]);
+    if crate::field::no_apply() {
+        return store(&update);
+    }
+    let old = shortcut_keys(WALLPAPER_HOTKEY_APP)?;
+    let wanted: Vec<_> = (code != 0).then_some([code, 0, 0, 0]).into_iter().collect();
+    if automatic && !old.is_empty() && old != wanted {
+        ensure_shortcut_active(WALLPAPER_HOTKEY_APP, &old)?;
+        return Ok(stored());
+    }
+    if old == wanted {
+        ensure_shortcut_active(WALLPAPER_HOTKEY_APP, &old)?;
+        return store(&update);
+    }
+    if let Some(sequence) = wanted.first() {
+        if !shortcut_available(WALLPAPER_HOTKEY_APP, sequence)? {
+            if automatic {
+                return store(&Map::from_iter([(
+                    "wallpaper_shortcut_conflict".into(),
+                    json!(true),
+                )]));
+            }
+            bail!("Shortcut {key} is already in use");
+        }
+    }
+    if !crate::paths::data_home()
+        .join("applications")
+        .join(WALLPAPER_HOTKEY_APP)
+        .is_file()
+    {
+        bail!("Install Kolira to register the Wallpaper Quick Switch shortcut");
+    }
+    back_up_shortcut_file()?;
+    register_shortcut_action(WALLPAPER_HOTKEY_APP)?;
+    let result = assign_shortcut(WALLPAPER_HOTKEY_APP, &wanted).and_then(|()| store(&update));
+    if let Err(error) = result {
+        if let Err(restore) = assign_shortcut(WALLPAPER_HOTKEY_APP, &old) {
+            bail!("{error}; restoring the previous shortcut failed: {restore}");
         }
         return Err(error);
     }

@@ -121,6 +121,15 @@ pub(crate) fn roots(kind: &str) -> Vec<PathBuf> {
             data.join("plasma/plasmoids"),
             "/usr/share/plasma/plasmoids".into(),
         ],
+        "wallpaper-plugin" => std::iter::once(data)
+            .chain(
+                std::env::var_os("XDG_DATA_DIRS")
+                    .filter(|value| !value.is_empty())
+                    .map(|value| std::env::split_paths(&value).collect::<Vec<_>>())
+                    .unwrap_or_else(|| vec!["/usr/local/share".into(), "/usr/share".into()]),
+            )
+            .map(|path| path.join("plasma/wallpapers"))
+            .collect(),
         "font" => vec![
             data.join("fonts"),
             home.join(".fonts"),

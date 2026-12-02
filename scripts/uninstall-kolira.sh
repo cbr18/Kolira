@@ -79,6 +79,7 @@ remove_gui() {
   say "Removing desktop entries and icon"
   rm -f "$APPSDIR/kolira.desktop"
   rm -f "$APPSDIR/kolira-quick-switch.desktop"
+  rm -f "$APPSDIR/kolira-wallpaper-quick-switch.desktop"
   rm -f "$ICON"
   rm -f "$LEGACY_ICON"
 

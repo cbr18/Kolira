@@ -48,7 +48,7 @@ pub fn cancel(id: &str) -> Result<()> {
     fs::write(dir.join("cancel"), b"cancel")?;
     Ok(())
 }
-fn process_identity(pid: u32) -> Option<String> {
+pub(crate) fn process_identity(pid: u32) -> Option<String> {
     fs::read_to_string(format!("/proc/{pid}/stat"))
         .ok()?
         .rsplit_once(") ")?

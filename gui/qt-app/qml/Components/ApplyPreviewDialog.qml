@@ -13,6 +13,7 @@ AppDialog {
     readonly property bool working: profileController.previewBusy || profileController.busy
     readonly property bool ready: !working && !!report.token
     readonly property bool glassMode: themeController.isGlass
+    readonly property var wallpaperSelection: report.wallpaper_selection || ({})
     property bool showTechnicalDiff: false
 
     signal dependenciesRequested(var report)
@@ -105,6 +106,23 @@ AppDialog {
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     color: ThemeColors.negative()
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    color: ThemeColors.fgColor(dialog.glassMode)
+                    text: {
+                        const wallpaper = dialog.wallpaperSelection
+                        switch (wallpaper.reason) {
+                        case "media_unavailable": return qsTr("The preferred wallpaper file is unavailable.")
+                        case "provider_unavailable": return qsTr("The preferred wallpaper needs an installed provider.")
+                        case "video_requires_confirmation": return qsTr("Choose the video explicitly in Wallpapers to play it.")
+                        }
+                        return wallpaper.selected ? qsTr("Wallpaper: %1").arg(wallpaper.selected.title) : ""
+                    }
                 }
 
                 Label {

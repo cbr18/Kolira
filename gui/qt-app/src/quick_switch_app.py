@@ -34,29 +34,31 @@ SINGLE_INSTANCE_SOCKET = "kolira-quick-switch"
 IDLE_CLOSE_MS = 60_000
 
 
-def _ask_running_instance_to_close(name: str) -> bool:
+def _ask_running_instance_to_close(name: str, wallpaper_mode: bool = False) -> bool:
     """Ask a live overlay to close (toggle); False when nobody answers."""
     sock = QLocalSocket()
     sock.connectToServer(name)
     if not sock.waitForConnected(400):
         # Nobody is listening: do not touch an unconnected socket.
         return False
-    sock.write(b"toggle")
+    sock.write(b"wallpapers\n" if wallpaper_mode else b"themes\n")
     sock.flush()
+    if sock.bytesToWrite():
+        sock.waitForBytesWritten(400)
     sock.disconnectFromServer()
     return True
 
 
-def _acquire_single_instance(name: str, server: QLocalServer) -> bool:
+def _acquire_single_instance(name: str, server: QLocalServer, wallpaper_mode: bool = False) -> bool:
     """Own the socket (True) or hand over to the running overlay (False)."""
-    if _ask_running_instance_to_close(name):
+    if _ask_running_instance_to_close(name, wallpaper_mode):
         return False
     QLocalServer.removeServer(name)  # stale socket from a crashed run
     if server.listen(name):
         return True
     # Lost a race only if someone answers now; otherwise the socket is broken
     # (e.g. a long $TMPDIR) and we simply run without the lock.
-    return not _ask_running_instance_to_close(name)
+    return not _ask_running_instance_to_close(name, wallpaper_mode)
 
 
 def _notify_busy() -> None:
@@ -96,10 +98,11 @@ def _primary_screen_index(app: QGuiApplication) -> int:
 def main(argv: list[str] | None = None) -> int:
     arguments = list(sys.argv if argv is None else argv)
     preview_only = "--preview" in arguments[1:]
+    wallpaper_mode = "--wallpapers" in arguments[1:]
     arguments = [
         argument
         for argument in arguments
-        if argument not in ("--preview", "--quick-switch")
+        if argument not in ("--preview", "--quick-switch", "--wallpapers")
     ]
 
     # Multisample the overlay surface: the card outlines (rounded corners,
@@ -117,8 +120,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Toggle, not stack: a second launch closes the open overlay.
     single_instance = QLocalServer(app)
-    if not _acquire_single_instance(SINGLE_INSTANCE_SOCKET, single_instance):
-        print("kolira-quick-switch: closing the open overlay", file=sys.stderr)
+    if not _acquire_single_instance(SINGLE_INSTANCE_SOCKET, single_instance, wallpaper_mode):
         return 0
     app.aboutToQuit.connect(single_instance.close)
 
@@ -140,15 +142,21 @@ def main(argv: list[str] | None = None) -> int:
     # Parent the controller to the engine: it must outlive the QML bindings,
     # otherwise interpreter shutdown destroys it first and every binding
     # re-evaluation logs "Cannot read property ... of null".
-    controller = QuickSwitchController(engine, preview_only=preview_only)
+    controller = QuickSwitchController(engine, preview_only=preview_only, wallpaper_mode=wallpaper_mode)
     engine.rootContext().setContextProperty("quickSwitch", controller)
 
     def _on_second_launch() -> None:
-        # Accept and forget: the socket closes when the process quits right
-        # after this. Closing it here would race the second process' flush.
+        def read_mode(socket):
+            if socket.canReadLine():
+                command = bytes(socket.readLine()).strip()
+                if command in (b"themes", b"wallpapers"):
+                    controller.requestMode(command == b"wallpapers")
+
         while single_instance.hasPendingConnections():
-            single_instance.nextPendingConnection()
-        controller.requestToggle()
+            socket = single_instance.nextPendingConnection()
+            socket.readyRead.connect(lambda sock=socket: read_mode(sock))
+            socket.disconnected.connect(socket.deleteLater)
+            read_mode(socket)
 
     single_instance.newConnection.connect(_on_second_launch)
 

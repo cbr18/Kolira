@@ -96,7 +96,8 @@ Kirigami.ScrollablePage {
                         color: ThemeColors.fgColor(page.glassMode)
                         Layout.fillWidth: true
                         text: entry.modelData.restored_operation ? qsTr("Restore appearance")
-                            : entry.modelData.report?.kind === "live" ? qsTr("Apply Live draft")
+                            : entry.modelData.report && entry.modelData.report.wallpaper_id ? qsTr("Change wallpaper")
+                            : entry.modelData.report && entry.modelData.report.kind === "live" ? qsTr("Apply Live draft")
                             : (entry.modelData.previous_profile || qsTr("Unknown")) + " → " + entry.modelData.profile
                         font.bold: true
                         wrapMode: Text.Wrap

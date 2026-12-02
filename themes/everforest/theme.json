@@ -194,6 +194,119 @@
     "zen_sites_scheme": "0"
   },
   "wallpaper": "wallpaper/les_derevia_mrachnyj_125841_2560x1440.jpg",
+  "wallpaper_collection": {
+    "items": [
+      {
+        "id": "clouds-transformation",
+        "title": "Clouds transformation",
+        "type": "video",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Clouds_transformation.webm",
+          "size": 478343,
+          "sha256": "e05df6f8fb46ade2961f88fbb1c105c26c8152513ef3370bf81c91d31dc94bb9"
+        },
+        "preview": "wallpaper-collection/clouds.jpg",
+        "metadata": {
+          "author": "Igor da Bari",
+          "license": "CC-BY-4.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Clouds_transformation.webm",
+          "attribution": "Poster is a resized frame from Clouds transformation by Igor da Bari, licensed CC BY 4.0.",
+          "width": 1920,
+          "height": 1080,
+          "duration_ms": 17066,
+          "redistributable": true,
+          "preview_redistributable": true
+        }
+      },
+      {
+        "id": "rainbow-murchison-falls",
+        "title": "Rainbow over Murchison Falls",
+        "type": "video",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/V8.webm",
+          "size": 3145371,
+          "sha256": "c6a21a3a7619ca7fbcbc1b4d012d7098d18f599f0200f735d31cae15a4772dd1"
+        },
+        "preview": "wallpaper-collection/rainbow.jpg",
+        "metadata": {
+          "author": "BMKME",
+          "license": "CC0-1.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:V8.webm",
+          "attribution": "Poster is a resized frame from V8 by BMKME, dedicated to the public domain under CC0 1.0.",
+          "width": 1920,
+          "height": 1080,
+          "duration_ms": 6400,
+          "redistributable": true,
+          "preview_redistributable": true
+        }
+      },
+      {
+        "id": "everforest-wall-1",
+        "title": "Misty coniferous forest on a slope (Unsplash).jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Misty_coniferous_forest_on_a_slope_%28Unsplash%29.jpg/3840px-Misty_coniferous_forest_on_a_slope_%28Unsplash%29.jpg",
+          "size": 2785378,
+          "sha256": "65e50a3e8e2078b0e93c0540792b716fb1cfbe9d4ef02e277bfdd5a690003a88"
+        },
+        "metadata": {
+          "author": "Jon Flobrant jonflobrant",
+          "license": "CC0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Misty_coniferous_forest_on_a_slope_(Unsplash).jpg",
+          "attribution": "\"Misty coniferous forest on a slope (Unsplash).jpg\" by Jon Flobrant jonflobrant, CC0.",
+          "width": 5472,
+          "height": 3648,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "everforest-wall-2",
+        "title": "Misty shroud over a forest (Unsplash).jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Misty_shroud_over_a_forest_%28Unsplash%29.jpg",
+          "size": 2659783,
+          "sha256": "fecd2a682664c4d641043b99de0faf99d0effd3495e3221ee4ed709e5da57350"
+        },
+        "metadata": {
+          "author": "Jay Mantri jaymantri",
+          "license": "CC0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Misty_shroud_over_a_forest_(Unsplash).jpg",
+          "attribution": "\"Misty shroud over a forest (Unsplash).jpg\" by Jay Mantri jaymantri, CC0.",
+          "width": 2200,
+          "height": 1467,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "everforest-wall-3",
+        "title": "Green moss forest (52930618402).jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Green_moss_forest_%2852930618402%29.jpg/3840px-Green_moss_forest_%2852930618402%29.jpg",
+          "size": 5181544,
+          "sha256": "ba74cee69d4bfc22ab37c2a309fd1509d34cbd34a0095f04338ff731d296c030"
+        },
+        "metadata": {
+          "author": "Raita Futo from Tokyo, Japan",
+          "license": "CC BY 2.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Green_moss_forest_(52930618402).jpg",
+          "attribution": "\"Green moss forest (52930618402).jpg\" by Raita Futo from Tokyo, Japan, CC BY 2.0.",
+          "width": 6763,
+          "height": 4509,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      }
+    ]
+  },
   "app_targets": [
     "neovim",
     "obsidian",

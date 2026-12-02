@@ -250,5 +250,72 @@
   ],
   "editor_themes": [],
   "app_coverage_revision": 5,
-  "app_coverage_omp_palette": "b44d02c02f383e57b5df6530ae3301360e146698fc599326e898878ad13ef48e"
+  "app_coverage_omp_palette": "b44d02c02f383e57b5df6530ae3301360e146698fc599326e898878ad13ef48e",
+  "wallpaper_collection": {
+    "items": [
+      {
+        "id": "Paper-wall-1",
+        "title": "Colorful landscape painting in watercolor art on paper - North East Netherlands by Dutch painter Fons Heijnsbroek.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Colorful_landscape_painting_in_watercolor_art_on_paper_-_North_East_Netherlands_by_Dutch_painter_Fons_Heijnsbroek.jpg",
+          "size": 7228317,
+          "sha256": "457e6099d019a92b5085451aee79fa9ff62423064779d101f81126137ee7d45d"
+        },
+        "metadata": {
+          "author": "Fons Heijnsbroek",
+          "license": "CC BY-SA 4.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Colorful_landscape_painting_in_watercolor_art_on_paper_-_North_East_Netherlands_by_Dutch_painter_Fons_Heijnsbroek.jpg",
+          "attribution": "\"Colorful landscape painting in watercolor art on paper - North East Netherlands by Dutch painter Fons Heijnsbroek.jpg\" by Fons Heijnsbroek, CC BY-SA 4.0.",
+          "width": 2835,
+          "height": 3661,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "Paper-wall-2",
+        "title": "Landscape 1. - abstract colorful watercolor painting on paper - artist Fons Heijnsbroek.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Landscape_1._-_abstract_colorful_watercolor_painting_on_paper_-_artist_Fons_Heijnsbroek.jpg/3840px-Landscape_1._-_abstract_colorful_watercolor_painting_on_paper_-_artist_Fons_Heijnsbroek.jpg",
+          "size": 820741,
+          "sha256": "7b75a683eb7474a59fb16476742085c3b4b7beb5487cd22c0ae0ca0555441ee7"
+        },
+        "metadata": {
+          "author": "Fons Heijnsbroek",
+          "license": "CC0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Landscape_1._-_abstract_colorful_watercolor_painting_on_paper_-_artist_Fons_Heijnsbroek.jpg",
+          "attribution": "\"Landscape 1. - abstract colorful watercolor painting on paper - artist Fons Heijnsbroek.jpg\" by Fons Heijnsbroek, CC0.",
+          "width": 7069,
+          "height": 5315,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "Paper-wall-3",
+        "title": "Haymaking - Impressionist Watercolor, Figures in Landscape by Henri Duhem c1920.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Haymaking_-_Impressionist_Watercolor%2C_Figures_in_Landscape_by_Henri_Duhem_c1920.jpg",
+          "size": 453407,
+          "sha256": "fd264e7eb6c00884357fdc310b9bbbbcd09e3ca7dd5fcdcbeb79c56d3db9b02a"
+        },
+        "metadata": {
+          "author": "Henri Duhem (1860 - 1941, French)",
+          "license": "Public domain",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Haymaking_-_Impressionist_Watercolor,_Figures_in_Landscape_by_Henri_Duhem_c1920.jpg",
+          "attribution": "\"Haymaking - Impressionist Watercolor, Figures in Landscape by Henri Duhem c1920.jpg\" by Henri Duhem (1860 - 1941, French), Public domain.",
+          "width": 1998,
+          "height": 1554,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      }
+    ]
+  }
 }

@@ -22,6 +22,68 @@ use kolira_core::stores;
 use kolira_core::theme;
 use kolira_core::wallpaper::{plasma_wallpaper_from, wallpaper_dir};
 
+fn wallpaper_catalog_cmd(args: &[String]) -> ExitCode {
+    use serde_json::json;
+
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let (method, request) =
+        match args.as_slice() {
+            ["list"] => ("wallpaper.catalog", json!({})),
+            ["list", name] => ("wallpaper.catalog", json!({"theme": name})),
+            ["download", name, id] => ("wallpaper.download", json!({"theme": name, "id": id})),
+            ["cancel", id] => ("wallpaper.cancel", json!({"id": id})),
+            ["jobs"] => ("wallpaper.jobs", json!({})),
+            ["cache", "list"] => ("wallpaper.cache.list", json!({})),
+            ["cache", "remove", id] => ("wallpaper.cache.remove", json!({"id": id})),
+            ["providers"] => ("wallpaper.providers", json!({})),
+            ["prefetch"] => ("wallpaper.prefetch", json!({})),
+            ["prefetch", name] => ("wallpaper.prefetch", json!({"theme": name})),
+            ["current", "--json"] => ("wallpaper.current_state", json!({})),
+            ["apply", name, id] => ("wallpaper.apply", json!({"theme": name, "id": id})),
+            ["apply", name, id, scaling] if scaling.starts_with("--scaling=") => (
+                "wallpaper.apply",
+                json!({"theme": name, "id": id, "scaling": &scaling[10..]}),
+            ),
+            ["__download", id] => {
+                return match kolira_core::wallpaper::download::worker(id) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(error) => fail(error),
+                }
+            }
+            ["add", name, kind, title, location] => {
+                let source = if location.contains("://") {
+                    json!({"kind": "remote", "url": location})
+                } else {
+                    json!({"kind": "local", "path": location})
+                };
+                (
+                    "wallpaper.catalog.add",
+                    json!({"theme": name, "type": kind, "title": title, "source": source}),
+                )
+            }
+            ["remove", name, id] => ("wallpaper.catalog.remove", json!({"theme": name, "id": id})),
+            [action @ ("hide" | "show"), name, id] => (
+                "wallpaper.catalog.hide",
+                json!({"theme": name, "id": id, "hidden": *action == "hide"}),
+            ),
+            ["default", name] => ("wallpaper.catalog.default", json!({"theme": name})),
+            ["default", name, id] => (
+                "wallpaper.catalog.default",
+                json!({"theme": name, "id": id}),
+            ),
+            _ => return fail(
+                "Usage error: wallpaper <list|add|remove|hide|show|default|download|prefetch|cancel|jobs>",
+            ),
+        };
+    match kolira_core::gui_api::request(method, &request) {
+        Ok(result) => {
+            println!("{result}");
+            ExitCode::SUCCESS
+        }
+        Err(error) => fail(error),
+    }
+}
+
 const USAGE: &str = "\
 Usage:
   kolira core METHOD                   (JSON arguments on stdin; API v1 response)
@@ -66,7 +128,18 @@ Usage:
   kolira delete NAME
   kolira describe NAME [--set=...]
   kolira components <list|add|edit|remove> [json_or_id]
-  kolira wallpaper <dir|current>
+  kolira wallpaper <dir|current|library-dir>
+  kolira wallpaper list [THEME]
+  kolira wallpaper add THEME <image|video> TITLE FILE_OR_URL
+  kolira wallpaper <remove|hide|show> THEME ID
+  kolira wallpaper default THEME [ID]
+  kolira wallpaper download THEME ID
+  kolira wallpaper cancel JOB_ID
+  kolira wallpaper jobs
+  kolira wallpaper cache <list|remove JOB_ID>
+  kolira wallpaper providers
+  kolira wallpaper current --json
+  kolira wallpaper apply THEME ID [--scaling=MODE]
   kolira field list
   kolira field get [ID...] [--profile=NAME] [--json]
   kolira field set ID=VALUE ...        (write keys + live command/hook)
@@ -770,7 +843,7 @@ fn dispatch() -> ExitCode {
                 println!("{}", wallpaper_dir().display());
                 ExitCode::SUCCESS
             }
-            Some("current") => {
+            Some("current") if args.len() == 2 => {
                 let appletsrc = std::env::var_os("PLASMA_APPLETSRC")
                     .map(std::path::PathBuf::from)
                     .unwrap_or_else(|| {
@@ -784,9 +857,17 @@ fn dispatch() -> ExitCode {
                     None => fail("No org.kde.image wallpaper found"),
                 }
             }
+            Some("library-dir") => {
+                println!(
+                    "{}",
+                    kolira_core::wallpaper::catalog::library_dir().display()
+                );
+                ExitCode::SUCCESS
+            }
+            Some(_) => wallpaper_catalog_cmd(&args[1..]),
             _ => {
                 eprint!("{USAGE}");
-                fail("Usage error: wallpaper <dir|current>")
+                fail("Usage error: wallpaper requires a subcommand")
             }
         },
         "save" => {

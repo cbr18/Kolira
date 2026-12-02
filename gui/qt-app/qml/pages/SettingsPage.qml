@@ -415,6 +415,26 @@ Kirigami.ScrollablePage {
                         wrapMode: Text.Wrap
                     }
 
+                    KQuickControls.KeySequenceItem {
+                        id: wallpaperShortcut
+                        Kirigami.FormData.label: qsTr("Wallpaper Quick Switch")
+                        keySequence: settingsController.wallpaperQuickSwitchHotkey
+                        multiKeyShortcutsAllowed: false
+                        showCancelButton: true
+                        checkForConflictsAgainst: 0
+                        enabled: !settingsController.quickSwitchShortcutBusy
+                        onKeySequenceModified: {
+                            settingsController.recordWallpaperQuickSwitchHotkey(keySequence)
+                            keySequence = Qt.binding(() => settingsController.wallpaperQuickSwitchHotkey)
+                        }
+                    }
+                    Label {
+                        visible: settingsController.wallpaperQuickSwitchConflict
+                        text: qsTr("Meta+Shift+K is in use. Choose a shortcut for Wallpaper Quick Switch.")
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                    }
+
                     ComboBox {
                         id: quickSwitchShape
                         Kirigami.FormData.label: qsTr("Card shape")

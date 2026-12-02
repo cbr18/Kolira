@@ -7,6 +7,10 @@
 
 ## Текущие задачи
 
+- [Wallpaper Manager v1](WALLPAPER_MANAGER.md) реализован в feature-ветке.
+  Plasma Image и Smart Video Wallpaper Reborn проверены в изолированной
+  Plasma Wayland с двумя виртуальными экранами.
+
 - [Starship, tmux, Foot, WezTerm](../tasks/2026_11_16_four-terminal-apps.md),
   DONE: код и восемь тем готовы; повторный native Starship/Foot/WezTerm прогон
   восьми пакетов PASS. CLI/GUI и восемь локальных тем обновлены 2026-11-17 с

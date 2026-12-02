@@ -233,3 +233,10 @@ AUR-пакета (`paru-bin`). Установка подтверждается �
 Журнал имеет ограниченную высоту и отдельную прокрутку. Известные этапы и
 сообщения ядра переводятся, имена/пути и неизвестный внешний вывод сохраняются.
 Ошибки доступны на активном экране, диалоги используют общие поля и каналы полос.
+## Wallpaper providers
+
+Plasma Image is supplied by Plasma. Smart Video Wallpaper Reborn is an optional
+Kolira application dependency. Its AUR package is
+`plasma6-wallpapers-smart-video-wallpaper-reborn`. Install through
+**Dependencies** with confirmation. Kolira can still browse and download video
+entries while the provider is unavailable. See [Wallpaper Manager](WALLPAPER_MANAGER.md).

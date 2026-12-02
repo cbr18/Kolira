@@ -7,16 +7,33 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+pub mod catalog;
+pub mod download;
+pub mod manager;
+pub mod provider;
+
 const THUMB_WIDTH: &str = "420";
 const THUMB_HEIGHT: &str = "260";
 const THUMB_RADIUS: u32 = 18;
 const THUMB_VERSION: &str = "rounded-v1";
 pub(crate) const IMAGE_PLUGIN: &str = "org.kde.image";
+pub(crate) const VIDEO_PLUGIN: &str = "luisbocanegra.smart.video.wallpaper.reborn";
+
+fn storage_dir() -> PathBuf {
+    // The installer replaces $XDG_DATA_HOME/kolira, which contains the GUI.
+    crate::paths::data_home().join("kolira-wallpapers")
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub(crate) struct DesktopWallpaper {
     pub plugin: String,
     pub image: Option<String>,
+    #[serde(default)]
+    pub fill_mode: Option<i32>,
+    #[serde(default)]
+    pub video_urls: Option<String>,
+    #[serde(default)]
+    pub screen: Option<u32>,
 }
 
 pub(crate) type DesktopWallpapers = BTreeMap<String, DesktopWallpaper>;
@@ -24,6 +41,20 @@ pub(crate) type DesktopWallpapers = BTreeMap<String, DesktopWallpaper>;
 impl DesktopWallpaper {
     fn image_path(&self) -> Option<String> {
         self.image.as_deref().map(image_path)
+    }
+
+    pub(crate) fn settings(&self) -> Vec<(&'static str, String)> {
+        let mut settings = Vec::new();
+        if let Some(image) = &self.image {
+            settings.push(("Image", image.clone()));
+        }
+        if let Some(mode) = self.fill_mode {
+            settings.push(("FillMode", mode.to_string()));
+        }
+        if let Some(urls) = &self.video_urls {
+            settings.push(("VideoUrls", urls.clone()));
+        }
+        settings
     }
 }
 
@@ -105,11 +136,26 @@ pub(crate) fn observe_draft() -> Result<DesktopWallpapers> {
         let output = plasma_script(
             r#"
             const result = {};
+            const screens = {};
+            for (let index = 0; index < screenCount; index++) {
+                const desktop = desktopForScreen(index);
+                if (desktop) screens[String(desktop.id)] = index;
+            }
             for (const desktop of desktops()) {
                 const plugin = desktop.wallpaperPlugin || "org.kde.image";
-                desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+                desktop.currentConfigGroup = ["Wallpaper", plugin, "General"];
                 const image = plugin === "org.kde.image" ? desktop.readConfig("Image", "") : "";
-                result[String(desktop.id)] = { plugin: plugin, image: image || null };
+                const fill_mode = plugin === "org.kde.image" || plugin === "luisbocanegra.smart.video.wallpaper.reborn"
+                    ? desktop.readConfig("FillMode", 2) : null;
+                const video_urls = plugin === "luisbocanegra.smart.video.wallpaper.reborn"
+                    ? desktop.readConfig("VideoUrls", "[]") : null;
+                result[String(desktop.id)] = {
+                    plugin: plugin,
+                    image: image || null,
+                    fill_mode: fill_mode === null ? null : Number(fill_mode),
+                    video_urls: video_urls,
+                    screen: screens[String(desktop.id)] ?? null
+                };
             }
             print(JSON.stringify(result));
         "#,
@@ -133,10 +179,17 @@ pub(crate) fn matches_image(wallpapers: &DesktopWallpapers, path: &str) -> bool 
 pub(crate) fn same_wallpapers(left: &DesktopWallpapers, right: &DesktopWallpapers) -> bool {
     left.len() == right.len()
         && left.iter().all(|(id, wallpaper)| {
-            right.get(id).is_some_and(|other| {
-                wallpaper.plugin == other.plugin && wallpaper.image_path() == other.image_path()
-            })
+            right
+                .get(id)
+                .is_some_and(|other| same_wallpaper(wallpaper, other))
         })
+}
+
+fn same_wallpaper(left: &DesktopWallpaper, right: &DesktopWallpaper) -> bool {
+    left.plugin == right.plugin
+        && left.image_path() == right.image_path()
+        && left.fill_mode.unwrap_or(2) == right.fill_mode.unwrap_or(2)
+        && left.video_urls.as_deref().unwrap_or("[]") == right.video_urls.as_deref().unwrap_or("[]")
 }
 
 pub(crate) fn describe_wallpapers(wallpapers: &DesktopWallpapers) -> String {
@@ -163,21 +216,90 @@ pub(crate) fn wait_for_wallpaper_config(path: &Path, expected: &DesktopWallpaper
     // Plasma coalesces configuration sync requests for up to ten seconds.
     let deadline = Instant::now() + Duration::from_secs(12);
     loop {
-        if stored_wallpapers(path).is_ok_and(|stored| {
-            expected.iter().all(|(id, wanted)| {
-                stored.get(id).is_some_and(|actual| {
-                    wanted.plugin == actual.plugin && wanted.image_path() == actual.image_path()
-                })
-            })
-        }) {
-            return Ok(());
+        let stored = stored_wallpapers(path);
+        if let Ok(stored) = &stored {
+            if expected.iter().all(|(id, wanted)| {
+                stored
+                    .get(id)
+                    .is_some_and(|actual| same_wallpaper(wanted, actual))
+            }) {
+                return Ok(());
+            }
         }
-        anyhow::ensure!(
-            Instant::now() < deadline,
-            "Plasma did not save the wallpaper change"
-        );
+        if Instant::now() >= deadline {
+            let stored =
+                stored.context("Could not read the saved Plasma wallpaper configuration")?;
+            let missing: Vec<_> = expected
+                .iter()
+                .filter_map(|(id, wanted)| {
+                    let actual = stored.get(id);
+                    if actual.is_some_and(|actual| same_wallpaper(wanted, actual)) {
+                        return None;
+                    }
+                    Some(format!(
+                        "{id} wanted {} (scaling {:?}, image {:?}), saved {} (scaling {:?}, image {:?})",
+                        wanted.plugin,
+                        wanted.fill_mode,
+                        wanted.image,
+                        actual.map_or("no desktop", |current| current.plugin.as_str()),
+                        actual.and_then(|current| current.fill_mode),
+                        actual.and_then(|current| current.image.as_deref())
+                    ))
+                })
+                .collect();
+            anyhow::bail!(
+                "Plasma did not save the wallpaper change: {}",
+                missing.join("; ")
+            );
+        }
         std::thread::sleep(Duration::from_millis(100));
     }
+}
+
+/// After a Plasma hotplug or a restore, the shell may return the right live
+/// values but skip flushing a property it already held in memory. Sync only
+/// the confirmed provider keys through KConfig, which merges disk settings.
+pub(crate) fn persist_confirmed_wallpaper(path: &Path, expected: &DesktopWallpapers) -> Result<()> {
+    if crate::field::no_apply() {
+        return Ok(());
+    }
+    let saved = stored_wallpapers(path)?;
+    for (id, desired) in expected {
+        let Some(current) = saved
+            .get(id)
+            .filter(|current| current.plugin == desired.plugin)
+        else {
+            // Plasma still owns persistence of the provider selector.
+            continue;
+        };
+        if same_wallpaper(desired, current) {
+            continue;
+        }
+        for (key, value) in desired.settings() {
+            let status = crate::paths::status_bounded(
+                Command::new("kwriteconfig6").arg("--file").arg(path).args([
+                    "--group",
+                    "Containments",
+                    "--group",
+                    id,
+                    "--group",
+                    "Wallpaper",
+                    "--group",
+                    &desired.plugin,
+                    "--group",
+                    "General",
+                    "--key",
+                    key,
+                    &value,
+                ]),
+            );
+            anyhow::ensure!(
+                status.is_some_and(|status| status.success()),
+                "Could not save wallpaper settings for Plasma desktop {id}"
+            );
+        }
+    }
+    Ok(())
 }
 
 fn update_runtime(wallpapers: &DesktopWallpapers) -> Result<()> {
@@ -194,6 +316,7 @@ fn update_runtime(wallpapers: &DesktopWallpapers) -> Result<()> {
             if (next.plugin === "org.kde.image") {{
                 desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
                 desktop.writeConfig("Image", next.image || "");
+                if (next.fill_mode !== null) desktop.writeConfig("FillMode", next.fill_mode);
             }}
             applied.push(id);
         }}
@@ -220,13 +343,16 @@ pub(crate) fn apply_draft_image(
         crate::gui_api::write_bytes(path, text.as_bytes(), None)?;
     } else {
         let desired = desktops
-            .keys()
-            .map(|id| {
+            .iter()
+            .map(|(id, current)| {
                 (
                     id.clone(),
                     DesktopWallpaper {
                         plugin: IMAGE_PLUGIN.into(),
                         image: Some(url.clone()),
+                        fill_mode: current.fill_mode,
+                        video_urls: None,
+                        screen: current.screen,
                     },
                 )
             })
@@ -249,7 +375,26 @@ pub(crate) fn refresh_after_restore() -> Result<()> {
     let mut restored = stored_wallpapers(&path)?;
     restored.retain(|id, _| current.contains_key(id));
     if !restored.is_empty() {
-        update_runtime(&restored)?;
+        for (id, desired) in &mut restored {
+            desired.screen = current[id].screen;
+        }
+        let (video, other): (DesktopWallpapers, DesktopWallpapers) = restored
+            .clone()
+            .into_iter()
+            .partition(|(_, wallpaper)| wallpaper.plugin == VIDEO_PLUGIN);
+        if !other.is_empty() {
+            update_runtime(&other)?;
+        }
+        for (id, wallpaper) in video {
+            if let Some(screen) = wallpaper.screen {
+                provider::set_wallpaper(screen, &wallpaper)?;
+            } else {
+                anyhow::ensure!(
+                    same_wallpaper(&wallpaper, &current[&id]),
+                    "Cannot restore video on an unavailable screen"
+                );
+            }
+        }
         let mut observed = observe_draft()?;
         observed.retain(|id, _| restored.contains_key(id));
         anyhow::ensure!(

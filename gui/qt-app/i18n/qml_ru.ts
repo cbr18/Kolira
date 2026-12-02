@@ -177,182 +177,202 @@
 <context>
     <name>ApplyPreviewDialog</name>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="20"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="21"/>
         <source>Review theme changes</source>
         <translation>Изменения перед применением</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="31"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="32"/>
         <source>Apply without installing</source>
         <translation>Применить без установки</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="31"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="32"/>
         <source>Apply</source>
         <translation>Применить</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="77"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="78"/>
         <source>Theme: %1</source>
         <translation>Тема: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="94"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="95"/>
         <source>Calculating changes…</source>
         <translation>Расчёт изменений…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="94"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="95"/>
         <source>%n files will change</source>
         <translation><numerusform>Изменится %n файл</numerusform><numerusform>Изменятся %n файла</numerusform><numerusform>Изменятся %n файлов</numerusform></translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="113"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="120"/>
+        <source>The preferred wallpaper file is unavailable.</source>
+        <translation>Файл выбранных обоев недоступен.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="121"/>
+        <source>The preferred wallpaper needs an installed provider.</source>
+        <translation>Для выбранных обоев требуется установленный провайдер.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="122"/>
+        <source>Choose the video explicitly in Wallpapers to play it.</source>
+        <translation>Для воспроизведения выберите видео в разделе «Обои».</translation>
+    </message>
+    <message>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="124"/>
+        <source>Wallpaper: %1</source>
+        <translation>Обои: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="131"/>
         <source>Personal settings in supported apps, the launcher and desktop layout are preserved. Plasma will restart; a recovery backup is created first.</source>
         <translation>Личные настройки поддерживаемых приложений, меню запуска и расположение рабочего стола сохраняются. Plasma перезапустится; перед этим будет создана резервная копия.</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="122"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="140"/>
         <source>Settings changed. Review this updated preview before applying.</source>
         <translation>Настройки изменились. Проверьте обновлённые изменения перед применением.</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="131"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="149"/>
         <source>Custom components restore whole files: %1</source>
         <translation>Пользовательские компоненты восстанавливают файлы целиком: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="138"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="156"/>
         <source>Keep the current wallpaper</source>
         <translation>Сохранить текущие обои</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="148"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="166"/>
         <source>Skip generated app themes and editor installs</source>
         <translation>Пропустить генерацию тем приложений и установку тем редакторов</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="160"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="178"/>
         <source>Saved application settings still restore. Skip additional palette generation and cached editor installation.</source>
         <translation>Сохранённые настройки приложений будут восстановлены. Пропустить дополнительную генерацию из палитры и установку кэша редакторов.</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="165"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="183"/>
         <source>Show technical diff</source>
         <translation>Показать технические изменения</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="187"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="205"/>
         <source>Show changes for %1</source>
         <translation>Показать изменения %1</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="201"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="219"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="201"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="219"/>
         <source>Create</source>
         <translation>Создать</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="201"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="219"/>
         <source>Modify</source>
         <translation>Изменить</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="211"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="229"/>
         <source>Includes resetting settings from the previous theme</source>
         <translation>Включает сброс настроек предыдущей темы</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="218"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="236"/>
         <source>Permissions: %1 → %2</source>
         <translation>Права: %1 → %2</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="234"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="252"/>
         <source>Link target: %1 → %2</source>
         <translation>Назначение ссылки: %1 → %2</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="234"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="252"/>
         <source>File content is unchanged.</source>
         <translation>Содержимое файла не меняется.</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="234"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="252"/>
         <source>Binary or large file: %1 → %2 bytes</source>
         <translation>Двоичный или большой файл: %1 → %2 байт</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="242"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="260"/>
         <source>Preview shortened; the confirmation covers the complete file.</source>
         <translation>Просмотр сокращён; подтверждение относится ко всему файлу.</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="259"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="277"/>
         <source>Unavailable components keep their current appearance where supported:</source>
         <translation>Недоступные компоненты по возможности сохраняют текущее оформление:</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="275"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="293"/>
         <source>Missing dependencies: %1</source>
         <translation>Недостающих зависимостей: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="282"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="300"/>
         <source>Dependencies…</source>
         <translation>Зависимости…</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="297"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="315"/>
         <source>Follow-up actions:</source>
         <translation>Действия после применения:</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="310"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="328"/>
         <source>Desktop settings:</source>
         <translation>Настройки рабочего стола:</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="312"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="330"/>
         <source>GTK theme</source>
         <translation>Тема GTK</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="313"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="331"/>
         <source>Colour preference</source>
         <translation>Светлое или тёмное оформление</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="314"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="332"/>
         <source>Icon theme</source>
         <translation>Тема значков</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="315"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="333"/>
         <source>Cursor theme</source>
         <translation>Тема курсора</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="317"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="335"/>
         <source>Unknown</source>
         <translation>Неизвестно</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="333"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="351"/>
         <source>Name for the current appearance</source>
         <translation>Имя для текущего оформления</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="338"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="356"/>
         <source>Save current first</source>
         <translation>Сначала сохранить текущее</translation>
     </message>
     <message>
-        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="350"/>
+        <location filename="../qml/Components/ApplyPreviewDialog.qml" line="368"/>
         <source>Current appearance saved as %1</source>
         <translation>Текущее оформление сохранено как %1</translation>
     </message>
@@ -360,206 +380,168 @@
 <context>
     <name>AuditPage</name>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="20"/>
         <source>Theme change history</source>
-        <translation>История смены тем</translation>
+        <translation type="vanished">История смены тем</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="44"/>
         <source>Refresh</source>
-        <translation>Обновить</translation>
+        <translation type="vanished">Обновить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="76"/>
         <source>No theme changes recorded</source>
-        <translation>Смены тем ещё не записаны</translation>
+        <translation type="vanished">Смены тем ещё не записаны</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="24"/>
         <source>Before Live changes</source>
-        <translation>До правок Live</translation>
+        <translation type="vanished">До правок Live</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="38"/>
         <source>Applications</source>
-        <translation>Применения</translation>
+        <translation type="vanished">Применения</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="39"/>
         <source>Restore points</source>
-        <translation>Точки восстановления</translation>
+        <translation type="vanished">Точки восстановления</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="52"/>
         <source>Create restore point…</source>
-        <translation>Создать точку восстановления…</translation>
+        <translation type="vanished">Создать точку восстановления…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="98"/>
         <source>Restore appearance</source>
-        <translation>Восстановление оформления</translation>
+        <translation type="vanished">Восстановление оформления</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="99"/>
+        <source>Change wallpaper</source>
+        <translation type="vanished">Смена обоев</translation>
+    </message>
+    <message>
         <source>Apply Live draft</source>
-        <translation>Применение черновика Live</translation>
+        <translation type="vanished">Применение черновика Live</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="100"/>
         <source>Unknown</source>
-        <translation>Неизвестно</translation>
+        <translation type="vanished">Неизвестно</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="117"/>
         <source>An automatic restore point could not be saved.</source>
-        <translation>Автоматическую точку сохранить не удалось.</translation>
+        <translation type="vanished">Автоматическую точку сохранить не удалось.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="131"/>
         <source>Details</source>
-        <translation>Подробнее</translation>
+        <translation type="vanished">Подробнее</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="142"/>
         <source>Operation: %1</source>
-        <translation>Операция: %1</translation>
+        <translation type="vanished">Операция: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="150"/>
         <source>Backup: %1</source>
-        <translation>Резервная копия: %1</translation>
+        <translation type="vanished">Резервная копия: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="150"/>
         <source>Not created</source>
-        <translation>Не создана</translation>
+        <translation type="vanished">Не создана</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="171"/>
         <source>Operation details</source>
-        <translation>Подробности операции</translation>
+        <translation type="vanished">Подробности операции</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="179"/>
         <source>Re-apply</source>
-        <translation>Применить заново</translation>
+        <translation type="vanished">Применить заново</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="189"/>
         <source>Open backup</source>
-        <translation>Открыть резервную копию</translation>
+        <translation type="vanished">Открыть резервную копию</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="195"/>
-        <location filename="../qml/pages/AuditPage.qml" line="276"/>
         <source>Restore…</source>
-        <translation>Восстановить…</translation>
+        <translation type="vanished">Восстановить…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="224"/>
         <source>Load older operations</source>
-        <translation>Загрузить более ранние операции</translation>
+        <translation type="vanished">Загрузить более ранние операции</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="232"/>
         <source>No restore points yet</source>
-        <translation>Точек восстановления пока нет</translation>
+        <translation type="vanished">Точек восстановления пока нет</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="247"/>
         <source>Manual points</source>
-        <translation>Ручные точки</translation>
+        <translation type="vanished">Ручные точки</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="247"/>
         <source>Automatic points</source>
-        <translation>Автоматические точки</translation>
+        <translation type="vanished">Автоматические точки</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="271"/>
         <source>Pinned</source>
-        <translation>Закреплена</translation>
+        <translation type="vanished">Закреплена</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="281"/>
         <source>Unpin</source>
-        <translation>Открепить</translation>
+        <translation type="vanished">Открепить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="281"/>
         <source>Pin</source>
-        <translation>Закрепить</translation>
+        <translation type="vanished">Закрепить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="286"/>
         <source>More actions</source>
-        <translation>Другие действия</translation>
+        <translation type="vanished">Другие действия</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="292"/>
         <source>Rename…</source>
-        <translation>Переименовать…</translation>
+        <translation type="vanished">Переименовать…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="297"/>
         <source>Delete…</source>
-        <translation>Удалить…</translation>
+        <translation type="vanished">Удалить…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="317"/>
         <source>Rename restore point</source>
-        <translation>Переименование точки восстановления</translation>
+        <translation type="vanished">Переименование точки восстановления</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="317"/>
         <source>Create restore point</source>
-        <translation>Создание точки восстановления</translation>
+        <translation type="vanished">Создание точки восстановления</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="328"/>
         <source>Name</source>
-        <translation>Название</translation>
+        <translation type="vanished">Название</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="334"/>
         <source>Save</source>
-        <translation>Сохранить</translation>
+        <translation type="vanished">Сохранить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="347"/>
         <source>Restore appearance?</source>
-        <translation>Восстановить оформление?</translation>
+        <translation type="vanished">Восстановить оформление?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="347"/>
         <source>Delete restore point?</source>
-        <translation>Удалить точку восстановления?</translation>
+        <translation type="vanished">Удалить точку восстановления?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="363"/>
         <source>Delete</source>
-        <translation>Удалить</translation>
+        <translation type="vanished">Удалить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="378"/>
         <source>Restore previous appearance?</source>
-        <translation>Восстановить предыдущее оформление?</translation>
+        <translation type="vanished">Восстановить предыдущее оформление?</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="384"/>
         <source>Recover the interrupted operation. Files changed after interruption are protected; conflicts are reported without overwriting them.</source>
-        <translation>Восстановить прерванную операцию. Файлы, изменённые после прерывания, защищены: конфликты будут показаны без перезаписи.</translation>
+        <translation type="vanished">Восстановить прерванную операцию. Файлы, изменённые после прерывания, защищены: конфликты будут показаны без перезаписи.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="384"/>
         <source>Replace current appearance with the state before this operation. A safety backup of the current state will be created first.</source>
-        <translation>Заменить текущее оформление состоянием до этой операции. Сначала будет создана резервная копия текущего состояния.</translation>
+        <translation type="vanished">Заменить текущее оформление состоянием до этой операции. Сначала будет создана резервная копия текущего состояния.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/AuditPage.qml" line="363"/>
-        <location filename="../qml/pages/AuditPage.qml" line="389"/>
         <source>Restore</source>
-        <translation>Восстановить</translation>
+        <translation type="vanished">Восстановить</translation>
     </message>
 </context>
 <context>
@@ -2049,52 +2031,137 @@
 <context>
     <name>QuickSwitchContent</name>
     <message>
-        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="175"/>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="65"/>
+        <source>Images</source>
+        <translation>Изображения</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="66"/>
+        <source>Videos</source>
+        <translation>Видео</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="71"/>
+        <source>No wallpapers of this type</source>
+        <translation>Нет обоев этого типа</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="72"/>
+        <source>Active</source>
+        <translation>Активно</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="73"/>
+        <source>Downloading</source>
+        <translation>Загрузка</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="74"/>
+        <source>Source unavailable</source>
+        <translation>Источник недоступен</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="75"/>
+        <source>Download failed</source>
+        <translation>Ошибка загрузки</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="76"/>
+        <source>Requires a wallpaper plugin</source>
+        <translation>Нужен плагин обоев</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="77"/>
+        <source>Ready</source>
+        <translation>Готово к применению</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="78"/>
+        <source>Not downloaded</source>
+        <translation>Не загружено</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="78"/>
+        <source>File unavailable</source>
+        <translation>Файл недоступен</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="212"/>
         <source>Поиск: %1</source>
         <translation>Поиск: %1</translation>
     </message>
     <message>
-        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="183"/>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="234"/>
+        <source>Download progress</source>
+        <translation>Ход загрузки</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="241"/>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="241"/>
+        <source>Apply</source>
+        <translation>Применить</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="242"/>
+        <source>Retry</source>
+        <translation>Повторить</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="242"/>
+        <source>Download</source>
+        <translation>Загрузить</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="248"/>
+        <source>← → select · Tab change type · Enter confirm · Esc close</source>
+        <translation>← → выбор · Tab сменить тип · Enter подтвердить · Esc закрыть</translation>
+    </message>
+    <message>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="250"/>
         <source>Предпросмотр — тема не применяется</source>
         <translation>Предпросмотр — тема не применяется</translation>
     </message>
     <message>
-        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="184"/>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="251"/>
         <source>← → выбор · Enter применить · Esc закрыть · печатайте для поиска</source>
         <translation>← → выбор · Enter применить · Esc закрыть · печатайте для поиска</translation>
     </message>
     <message>
-        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="231"/>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="314"/>
         <source>Подготовка…</source>
         <translation>Подготовка…</translation>
     </message>
     <message>
-        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="232"/>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="315"/>
         <source>Применение…</source>
         <translation>Применение…</translation>
     </message>
     <message>
-        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="233"/>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="316"/>
         <source>Готово</source>
         <translation>Готово</translation>
     </message>
     <message>
-        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="256"/>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="339"/>
         <source>Не удалось применить</source>
         <translation>Не удалось применить</translation>
     </message>
     <message>
-        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="256"/>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="339"/>
         <source>Тема требует внимания</source>
         <translation>Тема требует внимания</translation>
     </message>
     <message>
-        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="293"/>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="376"/>
         <source>Закрыть</source>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="307"/>
+        <location filename="../qml/quick-switch/QuickSwitchContent.qml" line="390"/>
         <source>Открыть Kolira</source>
         <translation>Открыть Kolira</translation>
     </message>
@@ -2407,268 +2474,278 @@
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="13"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="14"/>
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="19"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="174"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="20"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="175"/>
         <source>Choose wallpaper directory</source>
         <translation>Выбрать папку обоев</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="51"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="52"/>
         <source>Profile Apply Mode</source>
         <translation>Режим применения профилей</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="60"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="61"/>
         <source>Only for legacy snapshot profiles. Themes (theme packages) always apply exactly what they define; convert old profiles with &quot;kolira migrate --all&quot;.</source>
         <translation>Только для старых профилей-снимков. Темы (пакеты) всегда применяют ровно то, что в них задано; старые профили переводятся командой «kolira migrate --all».</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="67"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="68"/>
         <source>Mode</source>
         <translation>Режим</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="72"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="73"/>
         <source>Apply ALL components (default)</source>
         <translation>Применять ВСЕ компоненты (по умолчанию)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="75"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="76"/>
         <source>Apply all tracked components when switching profiles</source>
         <translation>Применять все отслеживаемые компоненты при переключении профилей</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="88"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="89"/>
         <source>Apply SELECTED components only</source>
         <translation>Применять только ВЫБРАННЫЕ компоненты</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="91"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="92"/>
         <source>Choose which components to apply per profile</source>
         <translation>Выбирать компоненты для каждого профиля</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="119"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="120"/>
         <source>Select components to include when applying/saving profiles:</source>
         <translation>Выберите компоненты для применения/сохранения профилей:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="155"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="156"/>
         <source>Wallpaper</source>
         <translation>Обои</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="163"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="164"/>
         <source>Wallpaper directory</source>
         <translation>Папка обоев</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="168"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="169"/>
         <source>Automatic: XDG Pictures/Wallpaper</source>
         <translation>Автоматически: XDG «Изображения»/Wallpaper</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="175"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="176"/>
         <source>Choose a directory…</source>
         <translation>Выбрать папку…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="200"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="201"/>
         <source>Application</source>
         <translation>Приложение</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="212"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="213"/>
         <source>Core</source>
         <translation>Ядро</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="213"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="214"/>
         <source>Rust core</source>
         <translation>Ядро Rust</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="213"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="214"/>
         <source>Automatic</source>
         <translation>Автоматически</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="230"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="231"/>
         <source>Running: %1 — restart the app to apply.</source>
         <translation>Работает: %1 — перезапустите приложение для применения.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="255"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="256"/>
         <source>Automation</source>
         <translation>Автоматизация</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="262"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="263"/>
         <source>What applying a theme may do by itself. Ask — offer it each time; Always — just do it; Never — skip it.</source>
         <translation>Что применение темы может делать само. Спрашивать — предлагать каждый раз; Всегда — просто делать; Никогда — пропускать.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="289"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="290"/>
         <source>Behavior</source>
         <translation>Поведение</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="298"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="299"/>
         <source>Auto-apply last profile on startup</source>
         <translation>Применять последний профиль при запуске</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="310"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="311"/>
         <source>Online features</source>
         <translation>Сетевые функции</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="311"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="312"/>
         <source>Palette catalogue and editor theme stores</source>
         <translation>Каталог палитр и магазины тем редакторов</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="323"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="324"/>
         <source>Minimize to system tray</source>
         <translation>Сворачивать в системный трей</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="335"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="336"/>
         <source>Show notification on success</source>
         <translation>Показывать уведомление об успехе</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="365"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="366"/>
         <source>Quick Switch</source>
         <translation>Быстрое переключение</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="371"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="372"/>
         <source>Fullscreen theme switcher: a fast overlay with its own hotkey.</source>
         <translation>Полноэкранный переключатель тем: быстрый оверлей с горячей клавишей.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="381"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="383"/>
         <source>Enable Quick Switch</source>
         <translation>Включить быстрое переключение</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="393"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="397"/>
         <source>Hotkey</source>
         <translation>Горячая клавиша</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="409"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="420"/>
+        <source>Wallpaper Quick Switch</source>
+        <translation>Быстрое переключение обоев</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="433"/>
+        <source>Meta+Shift+K is in use. Choose a shortcut for Wallpaper Quick Switch.</source>
+        <translation>Meta+Shift+K уже занято. Выберите сочетание для переключения обоев.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="440"/>
         <source>Card shape</source>
         <translation>Форма карточек</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="411"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="442"/>
         <source>Rectangle</source>
         <translation>Прямоугольник</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="412"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="443"/>
         <source>Rounded rectangle</source>
         <translation>Скруглённый прямоугольник</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="413"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="444"/>
         <source>Parallelogram</source>
         <translation>Параллелограмм</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="423"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="454"/>
         <source>Card size</source>
         <translation>Размер карточек</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="424"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="455"/>
         <source>Small</source>
         <translation>Маленький</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="424"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="455"/>
         <source>Normal</source>
         <translation>Обычный</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="424"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="455"/>
         <source>Large</source>
         <translation>Большой</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="445"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="476"/>
         <source>Background dimming</source>
         <translation>Затемнение фона</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="450"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="481"/>
         <source>Border glow</source>
         <translation>Свечение рамок</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="462"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="493"/>
         <source>Animation speed</source>
         <translation>Скорость анимаций</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="463"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="494"/>
         <source>Fast</source>
         <translation>Быстро</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="463"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="494"/>
         <source>Standard</source>
         <translation>Стандартно</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="463"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="494"/>
         <source>Smooth</source>
         <translation>Плавно</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="472"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="503"/>
         <source>Apply animation</source>
         <translation>Анимация применения</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="484"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="515"/>
         <source>Reduced motion</source>
         <translation>Уменьшенное движение</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="485"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="516"/>
         <source>Follow system</source>
         <translation>Как в системе</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="485"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="516"/>
         <source>On</source>
         <translation>Включено</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="485"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="516"/>
         <source>Off</source>
         <translation>Выключено</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="496"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="527"/>
         <source>Preview</source>
         <translation>Предпросмотр</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="519"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="550"/>
         <source>Save Settings</source>
         <translation>Сохранить настройки</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="527"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="558"/>
         <source>Reset to Defaults</source>
         <translation>Сбросить настройки</translation>
     </message>
@@ -3352,46 +3429,242 @@
     </message>
 </context>
 <context>
+    <name>WallpaperVideoPreview</name>
+    <message>
+        <location filename="../qml/pages/WallpaperVideoPreview.qml" line="25"/>
+        <source>Video preview unavailable</source>
+        <translation>Предпросмотр видео недоступен</translation>
+    </message>
+</context>
+<context>
     <name>WallpapersPage</name>
     <message>
-        <location filename="../qml/pages/WallpapersPage.qml" line="11"/>
         <source>Wallpapers</source>
-        <translation>Обои</translation>
+        <translation type="vanished">Обои</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WallpapersPage.qml" line="31"/>
+        <source>Images</source>
+        <translation type="vanished">Изображения</translation>
+    </message>
+    <message>
+        <source>Videos</source>
+        <translation type="vanished">Видео</translation>
+    </message>
+    <message>
+        <source>Active</source>
+        <translation type="vanished">Активно</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation type="vanished">Скрыто</translation>
+    </message>
+    <message>
+        <source>Downloading</source>
+        <translation type="vanished">Загрузка</translation>
+    </message>
+    <message>
+        <source>Source unavailable</source>
+        <translation type="vanished">Источник недоступен</translation>
+    </message>
+    <message>
+        <source>Download failed</source>
+        <translation type="vanished">Ошибка загрузки</translation>
+    </message>
+    <message>
+        <source>Requires a wallpaper plugin</source>
+        <translation type="vanished">Нужен плагин обоев</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation type="vanished">Готово к применению</translation>
+    </message>
+    <message>
+        <source>Not downloaded</source>
+        <translation type="vanished">Не загружено</translation>
+    </message>
+    <message>
+        <source>File unavailable</source>
+        <translation type="vanished">Файл недоступен</translation>
+    </message>
+    <message>
+        <source>Theme collection</source>
+        <translation type="vanished">Коллекция темы</translation>
+    </message>
+    <message>
+        <source>Add file…</source>
+        <translation type="vanished">Добавить файл…</translation>
+    </message>
+    <message>
+        <source>Add link…</source>
+        <translation type="vanished">Добавить ссылку…</translation>
+    </message>
+    <message>
+        <source>Show hidden</source>
+        <translation type="vanished">Показать скрытые</translation>
+    </message>
+    <message>
+        <source>Keep scaling</source>
+        <translation type="vanished">Сохранить масштабирование</translation>
+    </message>
+    <message>
+        <source>Crop</source>
+        <translation type="vanished">Обрезать</translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="vanished">Вписать</translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation type="vanished">Растянуть</translation>
+    </message>
+    <message>
+        <source>Tile</source>
+        <translation type="vanished">Замостить</translation>
+    </message>
+    <message>
+        <source>Tile vertically</source>
+        <translation type="vanished">Замостить по вертикали</translation>
+    </message>
+    <message>
+        <source>Tile horizontally</source>
+        <translation type="vanished">Замостить по горизонтали</translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <translation type="vanished">По центру</translation>
+    </message>
+    <message>
+        <source>Wallpaper scaling</source>
+        <translation type="vanished">Масштабирование обоев</translation>
+    </message>
+    <message>
+        <source>Download progress</source>
+        <translation type="vanished">Ход загрузки</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="vanished">Отмена</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="vanished">Применить</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation type="vanished">Повторить</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation type="vanished">Загрузить</translation>
+    </message>
+    <message>
+        <source>Preview video</source>
+        <translation type="vanished">Предпросмотр видео</translation>
+    </message>
+    <message>
+        <source>Wallpaper options</source>
+        <translation type="vanished">Действия с обоями</translation>
+    </message>
+    <message>
+        <source>Set as default</source>
+        <translation type="vanished">Сделать обоями по умолчанию</translation>
+    </message>
+    <message>
+        <source>Show in collection</source>
+        <translation type="vanished">Показать в коллекции</translation>
+    </message>
+    <message>
+        <source>Hide from collection</source>
+        <translation type="vanished">Скрыть из коллекции</translation>
+    </message>
+    <message>
+        <source>Remove from collection</source>
+        <translation type="vanished">Удалить из коллекции</translation>
+    </message>
+    <message>
+        <source>Remove downloaded copy</source>
+        <translation type="vanished">Удалить загруженную копию</translation>
+    </message>
+    <message>
+        <source>Source and attribution</source>
+        <translation type="vanished">Источник и авторство</translation>
+    </message>
+    <message>
+        <source>No wallpapers of this type in the collection.</source>
+        <translation type="vanished">В коллекции нет обоев этого типа.</translation>
+    </message>
+    <message>
+        <source>Manage video provider</source>
+        <translation type="vanished">Управление видеопровайдером</translation>
+    </message>
+    <message>
         <source>Previous</source>
-        <translation>Предыдущие</translation>
+        <translation type="vanished">Предыдущие</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WallpapersPage.qml" line="37"/>
         <source>Pick Wallpaper…</source>
-        <translation>Выбрать обои…</translation>
+        <translation type="vanished">Выбрать обои…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WallpapersPage.qml" line="44"/>
         <source>Next</source>
-        <translation>Следующие</translation>
+        <translation type="vanished">Следующие</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WallpapersPage.qml" line="50"/>
         <source>Refresh</source>
-        <translation>Обновить</translation>
+        <translation type="vanished">Обновить</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WallpapersPage.qml" line="83"/>
         <source>Current wallpaper</source>
-        <translation>Текущие обои</translation>
+        <translation type="vanished">Текущие обои</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WallpapersPage.qml" line="96"/>
         <source>Wallpaper unavailable</source>
-        <translation>Обои недоступны</translation>
+        <translation type="vanished">Обои недоступны</translation>
     </message>
     <message>
-        <location filename="../qml/pages/WallpapersPage.qml" line="105"/>
         <source>No wallpaper information available.</source>
-        <translation>Нет сведений о текущих обоях.</translation>
+        <translation type="vanished">Нет сведений о текущих обоях.</translation>
+    </message>
+    <message>
+        <source>Add local wallpaper</source>
+        <translation type="vanished">Добавить локальные обои</translation>
+    </message>
+    <message>
+        <source>Videos (*.mp4 *.webm *.mkv *.mov)</source>
+        <translation type="vanished">Видео (*.mp4 *.webm *.mkv *.mov)</translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.webp *.bmp)</source>
+        <translation type="vanished">Изображения (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
+    </message>
+    <message>
+        <source>Add wallpaper link</source>
+        <translation type="vanished">Добавить ссылку на обои</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="vanished">Добавить</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="vanished">Название</translation>
+    </message>
+    <message>
+        <source>HTTPS URL</source>
+        <translation type="vanished">HTTPS-адрес</translation>
+    </message>
+    <message>
+        <source>Video preview</source>
+        <translation type="vanished">Предпросмотр видео</translation>
+    </message>
+    <message>
+        <source>Video preview unavailable</source>
+        <translation type="vanished">Предпросмотр видео недоступен</translation>
+    </message>
+    <message>
+        <source>Open original source</source>
+        <translation type="vanished">Открыть первоисточник</translation>
     </message>
 </context>
 </TS>

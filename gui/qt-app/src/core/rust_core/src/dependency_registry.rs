@@ -531,6 +531,7 @@ fn app_requirements(python: &str) -> Vec<Dependency> {
         };
         requirements.push(d);
     }
+    requirements.push(crate::wallpaper::provider::video_dependency());
     requirements
 }
 

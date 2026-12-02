@@ -245,5 +245,72 @@
   ],
   "editor_themes": [],
   "app_coverage_revision": 5,
-  "app_coverage_omp_palette": "67f8b3499aba4bef53272bacb6ea0745c7c07908cd61bbbf0e3c52fc8091c8b5"
+  "app_coverage_omp_palette": "67f8b3499aba4bef53272bacb6ea0745c7c07908cd61bbbf0e3c52fc8091c8b5",
+  "wallpaper_collection": {
+    "items": [
+      {
+        "id": "dracula-wall-1",
+        "title": "Euclid’s view of the Horsehead Nebula ESA25170866.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Euclid%E2%80%99s_view_of_the_Horsehead_Nebula_ESA25170866.jpg/3840px-Euclid%E2%80%99s_view_of_the_Horsehead_Nebula_ESA25170866.jpg",
+          "size": 2828283,
+          "sha256": "4be745553a9d27189e4649fab0580781573aef89eaf60d3abc8c1268cb44ef4c"
+        },
+        "metadata": {
+          "author": "ESA/Euclid/Euclid Consortium/NASA image processing by J.-C. Cuillandre (CEA Paris-Saclay) G. Anselmi",
+          "license": "CC BY-SA 3.0 igo",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Euclid%E2%80%99s_view_of_the_Horsehead_Nebula_ESA25170866.jpg",
+          "attribution": "\"Euclid’s view of the Horsehead Nebula ESA25170866.jpg\" by ESA/Euclid/Euclid Consortium/NASA image processing by J.-C. Cuillandre (CEA Paris-Saclay) G. Anselmi, CC BY-SA 3.0 igo.",
+          "width": 8200,
+          "height": 8200,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "dracula-wall-2",
+        "title": "Orion Nebula in NIRCam long-wavelength channel.png",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Orion_Nebula_in_NIRCam_long-wavelength_channel.png/3840px-Orion_Nebula_in_NIRCam_long-wavelength_channel.png",
+          "size": 9134900,
+          "sha256": "7213c59df6cd1a6d7b1a72ad194b7eb4a3a18b30eba8808e7f700fb81bc4c9f5"
+        },
+        "metadata": {
+          "author": "(c) NASA, ESA, CSA / Science leads and image processing: M. McCaughrean, S. Pearson, CC BY-SA 3.0 IGO",
+          "license": "CC BY-SA 3.0 igo",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Orion_Nebula_in_NIRCam_long-wavelength_channel.png",
+          "attribution": "\"Orion Nebula in NIRCam long-wavelength channel.png\" by (c) NASA, ESA, CSA / Science leads and image processing: M. McCaughrean, S. Pearson, CC BY-SA 3.0 IGO, CC BY-SA 3.0 igo.",
+          "width": 10446,
+          "height": 7109,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "dracula-wall-3",
+        "title": "Rosette Nebula (heic2505f).jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Rosette_Nebula_%28heic2505f%29.jpg/3840px-Rosette_Nebula_%28heic2505f%29.jpg",
+          "size": 4711894,
+          "sha256": "0f1562ca43d1c1945684a7ef4db93cd22c64144f4106c46103d407a0028653ec"
+        },
+        "metadata": {
+          "author": "NASA, ESA, STScI",
+          "license": "CC BY 4.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Rosette_Nebula_(heic2505f).jpg",
+          "attribution": "\"Rosette Nebula (heic2505f).jpg\" by NASA, ESA, STScI, CC BY 4.0.",
+          "width": 4073,
+          "height": 3994,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      }
+    ]
+  }
 }

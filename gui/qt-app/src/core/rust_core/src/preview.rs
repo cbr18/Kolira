@@ -5,9 +5,11 @@ use crate::{
 };
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use std::{
     fs,
-    io::Write,
+    io::{Read, Write},
+    os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
     process::Command,
 };
@@ -96,6 +98,7 @@ pub fn prepare(args: &Value) -> Result<Value> {
         "keptFields": report["kept_fields"],
         "runtimeChanges": report["runtime_changes"],
         "preserveWallpaper": report["keep_wallpaper"],
+        "wallpaperSelection": report["wallpaper_selection"],
     }))
 }
 fn build_impl(args: &Value, include_text_diff: bool) -> Result<Value> {
@@ -133,7 +136,6 @@ fn build_impl(args: &Value, include_text_diff: bool) -> Result<Value> {
     let selection = selected.clone();
     let mut rels = profile::resolve_cli_paths(selected)?;
     let mut plan = Plan::default();
-    plan.track_tree(&source)?;
     plan.read(&paths::settings_file())?;
     plan.read(&paths::theme_root().join("components.json"))?;
     let mut missing = json!([]);
@@ -169,14 +171,17 @@ fn build_impl(args: &Value, include_text_diff: bool) -> Result<Value> {
             .collect();
         missing = json!(absent);
     }
-    let keep_wallpaper = args["keep_wallpaper"].as_bool().unwrap_or(false);
+    let requested_keep = args["keep_wallpaper"].as_bool().unwrap_or(false);
+    let wallpaper_selection = if profile::tracks_desktop_layout(&rels) {
+        crate::wallpaper::manager::resolve_theme(name, requested_keep)?
+    } else {
+        Default::default()
+    };
+    let keep_wallpaper = requested_keep || wallpaper_selection.keep_current;
     let mut old_layout = plan.text(&paths::live_path(crate::wallpaper::APPLETSRC_REL))?;
     let kept_values = profile::live_values(&kept);
     let kept_wallpapers: Vec<PathBuf> = if keep_wallpaper {
-        crate::wallpaper::plasma_wallpaper_from(&paths::live_path(crate::wallpaper::APPLETSRC_REL))
-            .map(PathBuf::from)
-            .into_iter()
-            .collect()
+        crate::wallpaper::manager::live_references()?
     } else {
         Vec::new()
     };
@@ -188,7 +193,9 @@ fn build_impl(args: &Value, include_text_diff: bool) -> Result<Value> {
     profile::plan_post_restore(
         &source,
         &rels,
-        keep_wallpaper,
+        keep_wallpaper
+            || wallpaper_selection.picked.is_some()
+            || wallpaper_selection.suppress_legacy,
         &kept_values,
         old_layout.as_deref(),
         &mut plan,
@@ -319,10 +326,11 @@ fn build_impl(args: &Value, include_text_diff: bool) -> Result<Value> {
             file
         })
         .collect();
-    let canonical = json!({"name":name,"components":selection,"keep_wallpaper":args["keep_wallpaper"].as_bool().unwrap_or(false),"without_sync":args["without_sync"].as_bool().unwrap_or(false),"inputs":plan.inputs,"changes":fingerprints,"runtime_state":runtime_state,"runtime_changes":runtime_changes,"missing":missing,"dependencies":dependencies,"actions":actions,"kept":kept});
+    let wallpaper_selection = wallpaper_selection.report();
+    let canonical = json!({"name":name,"source_digest":source_digest,"components":selection,"keep_wallpaper":requested_keep,"wallpaper_selection":wallpaper_selection,"without_sync":args["without_sync"].as_bool().unwrap_or(false),"inputs":plan.inputs,"changes":fingerprints,"runtime_state":runtime_state,"runtime_changes":runtime_changes,"missing":missing,"dependencies":dependencies,"actions":actions,"kept":kept});
     let token = hash(&serde_json::to_vec(&canonical)?);
     Ok(
-        json!({"name":name,"token":token,"source_digest":source_digest,"keep_wallpaper":args["keep_wallpaper"].as_bool().unwrap_or(false),"without_sync":args["without_sync"].as_bool().unwrap_or(false),"components":selection,"files":files,"file_count":files.len(),"missing":missing,"dependencies":dependencies,"actions":actions,"kept_fields":kept,"runtime_changes":runtime_changes,"restart_plasma":true,"preserves_personal_settings":true,"custom_components":custom_components}),
+        json!({"name":name,"token":token,"source_digest":source_digest,"keep_wallpaper":requested_keep,"wallpaper_selection":wallpaper_selection,"without_sync":args["without_sync"].as_bool().unwrap_or(false),"components":selection,"files":files,"file_count":files.len(),"missing":missing,"dependencies":dependencies,"actions":actions,"kept_fields":kept,"runtime_changes":runtime_changes,"restart_plasma":true,"preserves_personal_settings":true,"custom_components":custom_components}),
     )
 }
 
@@ -374,13 +382,25 @@ pub(crate) fn source_signature(root: &Path) -> Result<String> {
         path: &Path,
         values: &mut std::collections::BTreeMap<PathBuf, String>,
     ) -> Result<()> {
-        let entry = crate::change_plan::entry(path)?;
-        let value = match &entry {
-            Entry::File { bytes, mode } => format!("file:{mode}:{}", hash(bytes)),
-            _ => serde_json::to_string(&entry)?,
+        let metadata = fs::symlink_metadata(path)?;
+        let value = if metadata.is_file() {
+            let mode = metadata.permissions().mode() & 0o7777;
+            let mut file = fs::File::open(path)?;
+            let mut hash = Sha256::new();
+            let mut chunk = [0; 65536];
+            loop {
+                let read = file.read(&mut chunk)?;
+                if read == 0 {
+                    break;
+                }
+                hash.update(&chunk[..read]);
+            }
+            format!("file:{mode}:{:x}", hash.finalize())
+        } else {
+            serde_json::to_string(&crate::change_plan::entry(path)?)?
         };
         values.insert(path.strip_prefix(root)?.to_path_buf(), value);
-        if matches!(entry, Entry::Directory { .. }) {
+        if metadata.is_dir() {
             for child in fs::read_dir(path)? {
                 visit(root, &child?.path(), values)?;
             }

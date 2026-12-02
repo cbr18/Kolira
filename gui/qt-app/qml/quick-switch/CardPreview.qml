@@ -45,6 +45,7 @@ Item {
 
     // Cached, downscaled wallpaper when we have one; the original otherwise.
     readonly property string previewSource: {
+        if (root.theme && root.theme.poster) return root.theme.poster
         if (root.theme && root.theme.thumbPath) return "file://" + root.theme.thumbPath
         if (root.theme && root.theme.preview && root.theme.preview.path)
             return "file://" + root.theme.preview.path + "?rev=" + root.theme.preview.revision
@@ -100,6 +101,7 @@ Item {
 
     // ── mock window ──────────────────────────────────────────────────────────
     Item {
+        visible: !quickSwitch.wallpaperMode
         id: mock
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -189,6 +191,7 @@ Item {
 
     // ── name and palette ─────────────────────────────────────────────────────
     Column {
+        visible: !quickSwitch.wallpaperMode
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom

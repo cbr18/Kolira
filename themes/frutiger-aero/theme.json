@@ -266,5 +266,72 @@
   ],
   "editor_themes": [],
   "app_coverage_revision": 5,
-  "app_coverage_omp_palette": "52d5003f48d929f8545af9368b526766857ff1da99902594fe0ed36f6b47ae65"
+  "app_coverage_omp_palette": "52d5003f48d929f8545af9368b526766857ff1da99902594fe0ed36f6b47ae65",
+  "wallpaper_collection": {
+    "items": [
+      {
+        "id": "frutiger-aero-wall-1",
+        "title": "Bubble Ring in Sunlight.JPG",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Bubble_Ring_in_Sunlight.JPG",
+          "size": 631675,
+          "sha256": "7454beecef887a9f75faf562fd0860757fb09202c66e11b186e617e5d18125f0"
+        },
+        "metadata": {
+          "author": "Joe Burch",
+          "license": "CC BY-SA 3.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Bubble_Ring_in_Sunlight.JPG",
+          "attribution": "\"Bubble Ring in Sunlight.JPG\" by Joe Burch, CC BY-SA 3.0.",
+          "width": 2048,
+          "height": 1536,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "frutiger-aero-wall-2",
+        "title": "Coral Reef and surfer, Kauai, Hawaii. (8539141325).jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Coral_Reef_and_surfer%2C_Kauai%2C_Hawaii._%288539141325%29.jpg",
+          "size": 956579,
+          "sha256": "20d1ce91ae512cc2dfd4816527d0c55f8e5de9b211b44a39c91aafc5b1783721"
+        },
+        "metadata": {
+          "author": "U.S. Geological Survey from Reston, VA, USA",
+          "license": "CC BY 2.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Coral_Reef_and_surfer,_Kauai,_Hawaii._(8539141325).jpg",
+          "attribution": "\"Coral Reef and surfer, Kauai, Hawaii. (8539141325).jpg\" by U.S. Geological Survey from Reston, VA, USA, CC BY 2.0.",
+          "width": 2048,
+          "height": 1362,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "frutiger-aero-wall-3",
+        "title": "Shade Of Light Blue (256494965).jpeg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Shade_Of_Light_Blue_%28256494965%29.jpeg",
+          "size": 656490,
+          "sha256": "46165b332c6fdf81a8b5356d6d319bd21eec38be1db81b1b822b545e34c1395f"
+        },
+        "metadata": {
+          "author": "Oliver Albergo",
+          "license": "CC0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Shade_Of_Light_Blue_(256494965).jpeg",
+          "attribution": "\"Shade Of Light Blue (256494965).jpeg\" by Oliver Albergo, CC0.",
+          "width": 2048,
+          "height": 1365,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      }
+    ]
+  }
 }

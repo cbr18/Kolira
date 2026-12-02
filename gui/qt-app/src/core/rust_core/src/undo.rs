@@ -607,6 +607,78 @@ pub fn record(mut j: Journal, before: &Baseline) -> Result<()> {
     save(&j)
 }
 
+pub(crate) fn record_wallpaper(before: &str, relative: &str) -> Result<()> {
+    let path = live_path(relative);
+    let Entry::File { bytes, mode } = crate::change_plan::entry(&path)? else {
+        anyhow::bail!("Missing Plasma wallpaper configuration");
+    };
+    let after = std::str::from_utf8(&bytes)?;
+    let journal_path = dir().join("journal.json");
+    let mut journal = match fs::read(&journal_path) {
+        Ok(bytes) => serde_json::from_slice::<Journal>(&bytes)?,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Journal::default(),
+        Err(error) => return Err(error.into()),
+    };
+    let mut plan = Plan::default();
+    let to_text = |entry: Entry| -> Result<String> {
+        match entry {
+            Entry::Missing => Ok(String::new()),
+            Entry::File { bytes, .. } => Ok(String::from_utf8(bytes)?),
+            _ => anyhow::bail!("Invalid Plasma layout in apply journal"),
+        }
+    };
+    let (baseline, recorded) = match journal.changes.get(relative) {
+        Some(change) => (
+            to_text(change.before.read(&mut plan)?)?,
+            to_text(change.after.read(&mut plan)?)?,
+        ),
+        None => (before.into(), before.into()),
+    };
+    let (baseline, recorded) =
+        crate::layout::journal_wallpaper(&baseline, &recorded, before, after);
+    if baseline != recorded {
+        let saved = |text: String| -> Result<Saved> {
+            if text.is_empty() {
+                return Ok(Saved::Missing);
+            }
+            Saved::store(&Entry::File {
+                bytes: text.into_bytes(),
+                mode,
+            })
+        };
+        journal.changes.insert(
+            relative.into(),
+            Change {
+                before: saved(baseline)?,
+                after: saved(recorded)?,
+            },
+        );
+    } else {
+        journal.changes.remove(relative);
+    }
+    save(&journal)
+}
+
+pub(crate) fn wallpaper_cache_pinned(id: &str) -> Result<bool> {
+    let journal: Journal = match fs::read(dir().join("journal.json")) {
+        Ok(bytes) => serde_json::from_slice(&bytes)?,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(error) => return Err(error.into()),
+    };
+    let Some(change) = journal.changes.get(crate::wallpaper::APPLETSRC_REL) else {
+        return Ok(false);
+    };
+    let mut plan = Plan::default();
+    for entry in [&change.before, &change.after] {
+        if let Entry::File { bytes, .. } = entry.read(&mut plan)? {
+            if std::str::from_utf8(&bytes)?.contains(id) {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
 fn record_prefs(j: &mut Journal, rels: &[String]) -> Result<()> {
     let mut plan = crate::change_plan::Plan::default();
     plan_record_prefs(j, rels, &mut plan)?;

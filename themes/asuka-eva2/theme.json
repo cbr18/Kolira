@@ -255,5 +255,72 @@
     "walker"
   ],
   "app_coverage_omp_palette": "d8ac266e722f0121641635bb0140790678098071ccd6722d6032e150d8042084",
-  "app_coverage_revision": 5
+  "app_coverage_revision": 5,
+  "wallpaper_collection": {
+    "items": [
+      {
+        "id": "asuka-eva2-wall-1",
+        "title": "Witchcraft Blood Red Abstract Magical Fabric Deep Dark Background 03.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Witchcraft_Blood_Red_Abstract_Magical_Fabric_Deep_Dark_Background_03.jpg",
+          "size": 637445,
+          "sha256": "df1c5f6b3a9036341d65b164b5fef87beee4d908b2a2c6d831995bb77904b87c"
+        },
+        "metadata": {
+          "author": "Gregory A Brightwell",
+          "license": "CC BY-SA 4.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Witchcraft_Blood_Red_Abstract_Magical_Fabric_Deep_Dark_Background_03.jpg",
+          "attribution": "\"Witchcraft Blood Red Abstract Magical Fabric Deep Dark Background 03.jpg\" by Gregory A Brightwell, CC BY-SA 4.0.",
+          "width": 1920,
+          "height": 1080,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "asuka-eva2-wall-2",
+        "title": "Red Shaped on Dark Background - panoramio.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Red_Shaped_on_Dark_Background_-_panoramio.jpg",
+          "size": 3880534,
+          "sha256": "881cdafbfa5ddc76a712aae456739f225bfef8e18db2702af1b84ba3f993faf0"
+        },
+        "metadata": {
+          "author": "agracier - NO VIEWS",
+          "license": "CC BY-SA 3.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Red_Shaped_on_Dark_Background_-_panoramio.jpg",
+          "attribution": "\"Red Shaped on Dark Background - panoramio.jpg\" by agracier - NO VIEWS, CC BY-SA 3.0.",
+          "width": 3794,
+          "height": 3826,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "asuka-eva2-wall-3",
+        "title": "Abstract-Artwork- 1232.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Abstract-Artwork-_1232.jpg/3840px-Abstract-Artwork-_1232.jpg",
+          "size": 657197,
+          "sha256": "260160f7598b53d5a7c0e27340b549b061c94bbd41dc3c782ad1f8a255abae76"
+        },
+        "metadata": {
+          "author": "Anthony Ross",
+          "license": "CC0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Abstract-Artwork-_1232.jpg",
+          "attribution": "\"Abstract-Artwork- 1232.jpg\" by Anthony Ross, CC0.",
+          "width": 4000,
+          "height": 2250,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      }
+    ]
+  }
 }

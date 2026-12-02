@@ -1848,6 +1848,15 @@ fn apply_with_paths_keeping_inner(
     if !dir.is_dir() {
         return Err(anyhow!("Profile not found: {profile}"));
     }
+    let wallpaper_selection = if tracks_desktop_layout(rel_paths) {
+        crate::wallpaper::manager::resolve_theme(profile, keep_wallpaper)?
+    } else {
+        Default::default()
+    };
+    let keep_wallpaper = keep_wallpaper || wallpaper_selection.keep_current;
+    let skip_legacy_wallpaper = keep_wallpaper
+        || wallpaper_selection.picked.is_some()
+        || wallpaper_selection.suppress_legacy;
 
     let backups = backups_dir();
     fs::create_dir_all(&backups)?;
@@ -1897,6 +1906,9 @@ fn apply_with_paths_keeping_inner(
         .map(|p| live_path(p))
         .collect();
     roots.push(bat_cache.clone());
+    if wallpaper_selection.picked.is_some() {
+        roots.push(crate::wallpaper::manager::remembered_path(profile));
+    }
     roots.extend([
         active_file(),
         crate::paths::theme_root().join("apply-journal"),
@@ -1922,7 +1934,7 @@ fn apply_with_paths_keeping_inner(
         crate::obsidian::plan_saved(&prepared, rel, &obsidian, &mut obsidian_plan)?;
     }
     app_paths.extend(obsidian_plan.after.keys().cloned());
-    if !keep_wallpaper {
+    if !skip_legacy_wallpaper {
         let mut wallpaper_plan = crate::change_plan::Plan::default();
         plan_wallpaper(&prepared, &mut wallpaper_plan)?;
         app_paths.extend(wallpaper_plan.after.keys().cloned());
@@ -1977,10 +1989,7 @@ fn apply_with_paths_keeping_inner(
     let kept = live_values(keep_fields);
     crate::paths::log_step("undoing the previous theme");
     let kept_wallpapers: Vec<PathBuf> = if keep_wallpaper {
-        plasma_wallpaper_from(&appletsrc)
-            .map(PathBuf::from)
-            .into_iter()
-            .collect()
+        crate::wallpaper::manager::live_references()?
     } else {
         Vec::new()
     };
@@ -2008,7 +2017,7 @@ fn apply_with_paths_keeping_inner(
             let wallpaper = plan_post_restore(
                 &dir,
                 rel_paths,
-                keep_wallpaper,
+                skip_legacy_wallpaper,
                 &kept,
                 live_appletsrc.as_deref(),
                 &mut post,
@@ -2052,6 +2061,7 @@ fn apply_with_paths_keeping_inner(
                     apply_wallpaper_live(&path);
                 }
             }
+            wallpaper_selection.apply(profile, &dir)?;
             run_custom_reload_hooks(rel_paths);
             // Zen gradient: patch zen-sessions.jsonlz4 after the theme is
             // applied. If Zen is running the patch is deferred to a child
@@ -2128,7 +2138,7 @@ const PROFILE_WALLPAPER_DIR: &str = "wallpaper";
 const PROFILE_WALLPAPER_SOURCE: &str = "source";
 
 /// Wallpaper belongs to the desktop layout component (plasma appletsrc).
-fn tracks_desktop_layout(rel_paths: &[String]) -> bool {
+pub(crate) fn tracks_desktop_layout(rel_paths: &[String]) -> bool {
     rel_paths.iter().any(|p| p == APPLETSRC_REL)
 }
 
@@ -2313,15 +2323,29 @@ fn save_with_paths(profile: &str, rel_paths: &[String]) -> Result<()> {
     let profiles = kolira_profiles_dir();
     fs::create_dir_all(&profiles)?;
     let tmp = unique_dir(&profiles, &format!(".save-{profile}"))?;
+    let target = profiles.join(profile);
     let built = split_live_hosts(rel_paths)
-        .and_then(|()| capture_snapshot(&tmp, profile, rel_paths, true, false));
+        .and_then(|()| capture_snapshot(&tmp, profile, rel_paths, true, false))
+        .and_then(|()| {
+            if let Some(collection) = crate::theme::load(&target)
+                .ok()
+                .and_then(|package| package.wallpaper_collection)
+            {
+                for relative in collection.resources() {
+                    let source = crate::wallpaper::catalog::bundled_file(&target, relative)?;
+                    let destination = tmp.join(relative);
+                    fs::create_dir_all(destination.parent().context("Wallpaper resource parent")?)?;
+                    fs::copy(source, destination)?;
+                }
+            }
+            Ok(())
+        });
 
     if let Err(e) = built {
         let _ = fs::remove_dir_all(&tmp);
         return Err(e.context(format!("Failed to save profile: {profile}")));
     }
 
-    let target = profiles.join(profile);
     let backup: Option<PathBuf> = if fs::symlink_metadata(&target).is_ok() {
         let backups = backups_dir();
         fs::create_dir_all(&backups)?;
@@ -2962,6 +2986,11 @@ pub(crate) fn plan_post_restore(
     Ok(wallpaper)
 }
 fn plan_wallpaper(source: &Path, plan: &mut crate::change_plan::Plan) -> Result<Option<PathBuf>> {
+    if crate::theme::load(source)
+        .is_ok_and(|package| package.wallpaper_collection.is_some() && package.wallpaper.is_none())
+    {
+        return Ok(None);
+    }
     let dir = source.join(PROFILE_WALLPAPER_DIR);
     let original = plan
         .text(&dir.join(PROFILE_WALLPAPER_SOURCE))?

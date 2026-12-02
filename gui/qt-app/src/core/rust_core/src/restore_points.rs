@@ -51,6 +51,20 @@ fn root() -> PathBuf {
     paths::theme_root().join("restore-points")
 }
 
+pub(crate) fn wallpaper_cache_pinned(cache_id: &str) -> Result<bool> {
+    for point in list()? {
+        let directory = point_dir(&point.id)?;
+        let source = match point.data {
+            Data::Manual { .. } => directory.join("appearance"),
+            Data::Automatic { .. } => directory,
+        };
+        if operation::wallpaper_backup_contains(&source, cache_id)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 fn point_dir(id: &str) -> Result<PathBuf> {
     paths::validate_profile_name(id)?;
     ensure!(

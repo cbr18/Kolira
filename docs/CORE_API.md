@@ -335,3 +335,19 @@ prismlauncher, vim, mpv, cliamp and vscodium. Registry count: 51.
 These use the existing profile preview/apply operation and before/after recovery;
 `palette apply` retains its own target list. LibreOffice is excluded, not a target.
 [Native paths and limits](APPLICATIONS.md).
+## Wallpaper collection API
+
+`wallpaper.model` returns the selected theme, available themes, provider
+capabilities and cards with download and display state. `wallpaper.catalog`
+returns the merged catalog. Both accept an optional `theme` name and
+default to the active theme. `wallpaper.providers` enumerates adapters and
+`wallpaper.current_state` returns the wallpaper per connected screen.
+
+`wallpaper.catalog.add`, `wallpaper.catalog.remove`, `wallpaper.catalog.hide`
+and `wallpaper.catalog.default` change only catalog metadata. `wallpaper.apply`
+requires a visible item ID and optionally takes its expected active theme
+and a scaling mode. `wallpaper.download` starts a durable job, `wallpaper.jobs`
+lists its status and `wallpaper.cancel` accepts a job ID. The
+`wallpaper.cache.list` and `wallpaper.cache.remove` methods operate on complete
+cached files. These are local Core methods available to future MCP bindings.
+See [Wallpaper Manager](WALLPAPER_MANAGER.md) for storage and the theme format.

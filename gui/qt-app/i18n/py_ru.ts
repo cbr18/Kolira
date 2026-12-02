@@ -2,13 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ru_RU">
 <context>
-    <name>SettingsController</name>
-    <message>
-        <source>Choose a valid shortcut.</source>
-        <translation>Выберите допустимое сочетание клавиш.</translation>
-    </message>
-</context>
-<context>
     <name>AppThemeCore</name>
     <message>
         <location filename="../src/core/i18n_strings.py" line="330" />
@@ -778,99 +771,126 @@
 </context><context>
     <name>ProfileController</name>
     <message>
-        <location filename="../src/controllers/__init__.py" line="465" />
-        <location filename="../src/controllers/__init__.py" line="397" />
+        <location filename="../src/controllers/__init__.py" line="467" />
+        <location filename="../src/controllers/__init__.py" line="399" />
         <source>Another operation is still running</source>
         <translation>Другая операция ещё выполняется</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="530" />
+        <location filename="../src/controllers/__init__.py" line="532" />
         <source>Current appearance saved</source>
         <translation>Текущее оформление сохранено</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="674" />
+        <location filename="../src/controllers/__init__.py" line="676" />
         <source>The draft is unavailable</source>
         <translation>Черновик недоступен</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="815" />
+        <location filename="../src/controllers/__init__.py" line="817" />
         <source>System packages: see the terminal</source>
         <translation>Системные пакеты: смотрите терминал</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="828" />
+        <location filename="../src/controllers/__init__.py" line="830" />
         <source>Stopped: the theme was not applied</source>
         <translation>Остановлено: тема не применена</translation>
     </message>
 </context><context>
     <name>QuickSwitchController</name>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="424" />
+        <location filename="../src/quick_switch_controller.py" line="636" />
         <source>Нет ресурса: {name} ({field})</source>
         <translation>Нет ресурса: {name} ({field})</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="432" />
+        <location filename="../src/quick_switch_controller.py" line="644" />
         <source>Зависимость: {name}</source>
         <translation>Зависимость: {name}</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="238" />
+        <location filename="../src/quick_switch_controller.py" line="304" />
         <source>Не удалось прочитать список тем: {error}</source>
         <translation>Не удалось прочитать список тем: {error}</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="371" />
+        <location filename="../src/quick_switch_controller.py" line="342" />
+        <source>Could not read the wallpaper collection.</source>
+        <translation>Не удалось прочитать коллекцию обоев.</translation>
+    </message>
+    <message>
+        <location filename="../src/quick_switch_controller.py" line="441" />
+        <source>Wallpaper download action failed.</source>
+        <translation>Не удалось выполнить действие с загрузкой обоев.</translation>
+    </message>
+    <message>
+        <location filename="../src/quick_switch_controller.py" line="559" />
+        <source>Video wallpapers need the Smart Video Wallpaper Reborn plugin — install it from Kolira → Dependencies.</source>
+        <translation>Для видео-обоев нужен плагин Smart Video Wallpaper Reborn — установите его в Kolira → Зависимости.</translation>
+    </message>
+    <message>
+        <location filename="../src/quick_switch_controller.py" line="584" />
         <source>Не выбрана тема</source>
         <translation>Не выбрана тема</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="379" />
+        <location filename="../src/quick_switch_controller.py" line="592" />
         <source>Подготовка…</source>
         <translation>Подготовка…</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="399" />
-        <location filename="../src/quick_switch_controller.py" line="394" />
+        <location filename="../src/quick_switch_controller.py" line="612" />
+        <location filename="../src/quick_switch_controller.py" line="607" />
         <source>Не удалось подготовить применение. Попробуйте снова.</source>
         <translation>Не удалось подготовить применение. Попробуйте снова.</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="408" />
+        <location filename="../src/quick_switch_controller.py" line="620" />
         <source>Тема требует внимания</source>
         <translation>Тема требует внимания</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="441" />
+        <location filename="../src/quick_switch_controller.py" line="653" />
         <source>Применяю…</source>
         <translation>Применяю…</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="469" />
+        <location filename="../src/quick_switch_controller.py" line="678" />
         <source>Не удалось запустить kolira: {error}</source>
         <translation>Не удалось запустить kolira: {error}</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="472" />
+        <location filename="../src/quick_switch_controller.py" line="699" />
         <source>Применение не удалось</source>
         <translation>Применение не удалось</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="477" />
+        <location filename="../src/quick_switch_controller.py" line="704" />
         <source>Ядро вернуло не JSON</source>
         <translation>Ядро вернуло не JSON</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="509" />
-        <location filename="../src/quick_switch_controller.py" line="480" />
+        <location filename="../src/quick_switch_controller.py" line="707" />
         <source>Готово</source>
         <translation>Готово</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="549" />
+        <location filename="../src/quick_switch_controller.py" line="801" />
+        <source>Wallpaper is still applying. Esc hides the overlay.</source>
+        <translation>Обои ещё применяются. Esc скроет оверлей.</translation>
+    </message>
+    <message>
+        <location filename="../src/quick_switch_controller.py" line="802" />
         <source>Тема ещё применяется. Esc скроет оверлей.</source>
         <translation>Тема ещё применяется. Esc скроет оверлей.</translation>
+    </message>
+</context><context>
+    <name>SettingsController</name>
+    <message>
+        <location filename="../src/controllers/__init__.py" line="1561" />
+        <location filename="../src/controllers/__init__.py" line="1529" />
+        <source>Choose a valid shortcut.</source>
+        <translation>Выберите допустимое сочетание клавиш.</translation>
     </message>
 </context><context>
     <name>SystemTray</name>
@@ -2385,24 +2405,24 @@
 </context><context>
     <name>TrackedAppsController</name>
     <message>
-        <location filename="../src/controllers/__init__.py" line="1092" />
+        <location filename="../src/controllers/__init__.py" line="1173" />
         <source>Installed</source>
         <translation>Установлено</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="1093" />
+        <location filename="../src/controllers/__init__.py" line="1174" />
         <source>Not installed</source>
         <translation>Не установлено</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="1094" />
+        <location filename="../src/controllers/__init__.py" line="1175" />
         <source>Partial</source>
         <translation>Частично</translation>
     </message>
 </context><context>
     <name>WallpaperController</name>
     <message>
-        <location filename="../src/controllers/__init__.py" line="997" />
+        <location filename="../src/controllers/__init__.py" line="1076" />
         <source>Another operation is still running</source>
         <translation>Другая операция ещё выполняется</translation>
     </message>

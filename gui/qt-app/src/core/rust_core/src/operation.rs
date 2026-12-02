@@ -48,7 +48,7 @@ thread_local! {
     static SOURCE: RefCell<String> = RefCell::new(default_source());
 }
 pub fn with_source<T>(source: &str, work: impl FnOnce() -> Result<T>) -> Result<T> {
-    if !["cli", "gui", "mcp", "schedule"].contains(&source) {
+    if !["cli", "gui", "mcp", "schedule", "wallpaper"].contains(&source) {
         bail!("Invalid operation source");
     }
     let previous = SOURCE.with(|s| s.replace(source.into()));
@@ -409,6 +409,42 @@ pub fn hook_checkpoint() -> Result<()> {
 }
 fn read_snapshot(backup: &Path) -> Result<Snapshot> {
     Ok(serde_json::from_slice(&fs::read(manifest(backup))?)?)
+}
+
+pub(crate) fn wallpaper_cache_pinned(id: &str) -> Result<bool> {
+    let backups = match fs::read_dir(paths::backups_dir()) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(error) => return Err(error.into()),
+    };
+    for entry in backups {
+        let entry = entry?;
+        if !entry.file_type()?.is_dir() {
+            continue;
+        }
+        if wallpaper_backup_contains(&entry.path(), id)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+pub(crate) fn wallpaper_backup_contains(root: &Path, id: &str) -> Result<bool> {
+    let layout = paths::live_path(crate::wallpaper::APPLETSRC_REL);
+    let blob = hash(layout.as_os_str().as_encoded_bytes());
+    for path in [
+        root.join("transaction/files").join(blob),
+        root.join(crate::wallpaper::APPLETSRC_REL),
+        root.join("wallpaper/source"),
+    ] {
+        match fs::read_to_string(path) {
+            Ok(text) if text.contains(id) => return Ok(true),
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error.into()),
+        }
+    }
+    Ok(false)
 }
 fn checkpoint(backup: &Path) -> Result<()> {
     let mut snapshot = read_snapshot(backup)?;

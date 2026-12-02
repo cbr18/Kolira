@@ -194,14 +194,6 @@ impl Plan {
         }
         Ok(())
     }
-    pub fn track_tree(&mut self, path: &Path) -> Result<()> {
-        if matches!(self.get(path)?, Entry::Directory { .. }) {
-            for child in self.children(path)? {
-                self.track_tree(&child)?;
-            }
-        }
-        Ok(())
-    }
     pub fn changed(&self) -> impl Iterator<Item = (&PathBuf, &Entry)> {
         self.after
             .iter()

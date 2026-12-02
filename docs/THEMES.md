@@ -235,6 +235,7 @@ Obsidian vault selection, browser restrictions, editor registration and runtime 
 | `values` | field id → value, read from the snapshot through the shared registry `gui/qt-app/src/core/theme_fields.json`: what the GUI's profile view shows and what `check` verifies. Informational: apply restores the files. |
 | `palette` | base16 palette + accent (see `docs/PALETTE.md`) when the colour scheme is generated from it, else `null` |
 | `wallpaper` | `wallpaper/<file>`, or `null` → restore the previous theme's changes and leave the baseline wallpaper; explicit `--keep-wallpaper` preserves the current one |
+| `wallpaper_collection` | Optional portable image and video entries, local posters and a default ID. Existing `wallpaper` can supply a static fallback. See [Wallpaper Manager](WALLPAPER_MANAGER.md). |
 | `assets[]` | `{kind, name, path, origin: generated\|user, redistributable}` — local assets, `path` inside the theme |
 | `sources` | field id → `{store, id, url}`: editor-theme extensions (`vscode-marketplace`, `open-vsx`, `zed`) |
 | `app_targets[]` | Explicit generated palette targets: `discord`, `konsole`, `ghostty`, `cava`, `firefox`, `zen`, `neovim`, `obsidian`, `pywalfox`, `kitty`; requires `palette`. Defaults to empty, preserving snapshot-only themes. |

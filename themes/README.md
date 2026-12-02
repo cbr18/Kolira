@@ -1,9 +1,11 @@
 # Ready themes
 
+[**English**](README.md) · [Русский](README_RU.md)
+
 Themes exclude fastfetch and preserve the user's Plasma application launcher,
 including its button icon/image. Simple Application Launcher is not required.
 
-Nine themes come with Kolira, including `sakura-dream`. The installer adds new ones and replaces
+Ten themes come with Kolira, including `sakura-dream` and `asuka-eva2`. The installer adds new ones and replaces
 ones the kit changed, unless you changed them (nothing is applied);
 `install-kolira.sh --no-themes` skips them. By hand:
 
@@ -12,6 +14,12 @@ kolira import themes/glass        # then: kolira apply glass
 ```
 
 Themes style the user's own panels and never bring a layout (`docs/THEMES.md`).
+
+Each theme also ships a wallpaper collection: three free-license photos matched
+to its palette (plus a falling-petal video for `sakura-dream`). They are remote
+entries downloaded on demand (the active theme's photos prefetch in the
+background), not bundled files — see
+[Wallpaper Manager](../docs/WALLPAPER_MANAGER.md).
 
 Each folder uses Kolira's export format. It holds appearance settings (see
 `docs/THEMES.md`) and uses `$HOME` for home paths. Desktop icon positions and
@@ -61,7 +69,7 @@ Light, flat and warm: Sandstone Kvantum, no transparency, watercolour wallpaper
 | color-scheme | KoliraPaper | LGPL-2.0-or-later (derived from KDE Breeze Light) | [link](https://invent.kde.org/plasma/breeze) |
 | look-and-feel | paper | MIT (kolira) | — |
 | btop | paper | MIT (kolira) | — |
-| wallpaper | paper-falat-sviciaz.jpg | Public domain (Julian Fałat, Śviciaź, 1883–84; National Museum in Warsaw) | [link](https://commons.wikimedia.org/wiki/File:%C5%9Avicia%C5%BA._%D0%A1%D1%8C%D0%B2%D1%96%D1%86%D1%8F%D0%B7%D1%8C_(J._Fa%C5%82at,_1883-84).jpg) |
+| wallpaper | paper-falat-sviciaz.jpg | Public domain (Julian Fałat, Śviciaź, 1883–84; National Museum in Warsaw) | [link](https://commons.wikimedia.org/wiki/File:%C5%9Avicia%C5%BA._%D0%A1%D1%8C%D0%B2%D1%96%D1%86%D1%8C%D0%B7%D1%8C_(J._Fa%C5%82at,_1883-84).jpg) |
 
 **Dependencies** (installed on request from their source)
 
@@ -176,14 +184,6 @@ Frutiger Aero Light — Windows 7 as it shipped: white windows with black text, 
 | oh-my-posh | oh-my-posh (prompts usually need a Nerd Font) | AUR | [link](https://ohmyposh.dev/docs/installation/linux) |
 | plasma-theme | Se7en Aero Plasma Style | KDE Store | [link](https://store.kde.org/p/1407084) |
 
-## Adding a theme
-
-1. Make the look you want and save it: `kolira save NAME --description=…`.
-2. Mark what you may redistribute (your wallpaper, your Look & Feel…):
-   `kolira license NAME ASSET --license=SPDX --source=URL` (`kind:name` when two
-   assets share a name). Anything unmarked stays out and becomes a dependency.
-3. `kolira export NAME --dir=themes/NAME --public`, check the folder, open a PR.
-
 ## minecraft-overworld-dark
 
 Translucent stone-grey surfaces with Glass-style Better Blur DX and grass-green accents, square bevelled Qt/GTK
@@ -245,6 +245,31 @@ fonts. Fonts fall back to the system font when not installed; font sizes stay th
 user's on apply. Foot, Fuzzel, WezTerm and browser integrations keep the user's own
 transparency settings.
 
+## material-you
+
+Dark Material You snapshot: muted graphite surfaces, wallpaper-derived blue
+accent, translucent Glass-style desktop and the Dracula wallpaper. The saved
+palette is included; the current wallpaper is not read again during Apply.
+
+Included assets: `KoliraMaterialYou` KDE colour scheme (MIT, generated), `glass`
+Look & Feel (MIT), `noctalia` btop theme (MIT), generated Zed/Konsole/Neovim and
+editor colour resources, and `dracula-kde.png` (MIT, Dracula Theme;
+[source](https://github.com/dracula/wallpaper)). Personal home paths, complete
+browser profiles, icon-library copies and third-party editor extension caches
+are excluded from the public package.
+
+External dependencies retain their licences: YAMIS icons, OrchisDark Kvantum,
+Fluent-Dark GTK, Klassy decoration, Better Blur DX and Noto Sans. Their metadata
+uses the existing sources in the package; they are not copied into the repository.
+
+## Adding a theme
+
+1. Make the look you want and save it: `kolira save NAME --description=…`.
+2. Mark what you may redistribute (your wallpaper, your Look & Feel…):
+   `kolira license NAME ASSET --license=SPDX --source=URL` (`kind:name` when two
+   assets share a name). Anything unmarked stays out and becomes a dependency.
+3. `kolira export NAME --dir=themes/NAME --public`, check the folder, open a PR.
+
 ## Application coverage
 
 All packages have a base16 palette, explicit `app_targets[]` and offline resources
@@ -263,6 +288,41 @@ arbitrary UI CSS are excluded from packages.
 Obsidian uses locally selected vaults; first selection is described in the app
 contract. Pywalfox is intentionally an extra opt-in, requiring configured native
 host/addon and a baseline; it is not enabled by bundled themes.
+
+All bundles also carry data for the second batch P0 #11–20: fish/Pure, btop/Cava,
+Yazi/bat, Wofi/fzf, lazygit/Zellij and native appearance for OpenCode V2, Claude
+Code and Codex. OMP is recoloured only when a connection already exists. AI
+credentials, models, permissions and executable hooks are not packaged. The
+auto-enable boundaries are in [APPLICATIONS.md](../docs/APPLICATIONS.md).
+
+Update 2026-11-16: GTK/Breeze and KDE colour resources/fields are aligned with
+`palette`; Alacritty/Ghostty/OMP are updated too. Browser snapshots carry native
+accent + day/night, without generated chrome CSS. Transparency resources and
+widget shapes are preserved. The package palette accent is not recomputed from
+the current wallpaper on every Apply (`accent_from_wallpaper=false`).
+
+Third batch: all bundles carry native palette resources for Micro, lsd/Glow,
+Chromium/Chrome, GIMP 3, Heroic, Prism, Vim, mpv/Cliamp and VSCodium. Each has 35
+explicit `app_targets`; LibreOffice is excluded. Chromium/Chrome: the resource
+requires a manual download/reload and reset in the browser. Updating the source
+palette requires re-running the maintenance generator; explicit saved resources
+take priority over fallback generation at Apply. [Contract](../docs/APPLICATIONS.md).
+
+The generator preserves Plasma's accent-from-wallpaper choice: `glass` and
+`material-you` — `true`, the other six — `false`. Application resources still
+take the saved package palette. `theme.json`, `manifest.json` and the canonical
+`kdeglobals` key are aligned, and conflicting case variants are removed.
+
+The chosen KDE scheme is preserved on maintenance refresh. By user decision, the
+bundled themes keep BreezeLight/BreezeDark; the generator does not replace them
+with the Kolira scheme. Application resources continue to take colours from the
+saved palette.
+
+All bundles also carry palette data for Starship, tmux, Foot and WezTerm (35
+explicit app targets per bundle). WezTerm Lua and tmux commands/glue are not
+packaged; only the core generates the local connections. Existing KDE scheme and
+wallpaper-accent choices survive maintenance refresh.
+
 The app-resource refresh is reproducible in Rust, against repository/staging
 packages (never the live theme directory):
 
@@ -274,56 +334,3 @@ cargo run --manifest-path gui/qt-app/src/core/rust_core/Cargo.toml \
 The example performs no downloads, preserves
 KDE/GTK assets (legacy GTK CSS/import names migrate together), updates export hashes and replaces editor colour choices with
 portable generated/built-in ones. Use it on a staging copy before reviewing changes.
-
-## material-you
-
-Dark Material You snapshot: muted graphite surfaces, wallpaper-derived blue
-accent, translucent Glass-style desktop and the Dracula wallpaper. The saved
-palette is included; the current wallpaper is not read again during Apply.
-
-Included assets: `KoliraMaterialYou` KDE colour scheme (MIT, generated), `glass`
-Look & Feel (MIT), `noctalia` btop theme (MIT), generated Zed/Konsole/Neovim and
-editor colour resources, and `dracula-kde.png` (MIT, Dracula Theme;
-[source](https://github.com/dracula/wallpaper)). Personal home paths, complete
-browser profiles, icon-library copies and third-party editor extension caches
-are excluded from the public package.
-
-External dependencies retain their licences: YAMIS icons, OrchisDark Kvantum,
-Fluent-Dark GTK, Klassy decoration, Better Blur DX and Noto Sans. Their metadata
-uses the existing sources in the package; they are not copied into the repository.
-
-
-Все восемь пакетов также содержат данные второй партии P0 № 11–20:
-fish/Pure, btop/Cava, Yazi/bat, Wofi/fzf, lazygit/Zellij и native appearance
-для OpenCode V2, Claude Code и Codex. OMP перекрашивается только при существующем
-подключении. AI credentials, модели, permissions и исполняемые hooks не входят
-в пакеты. Границы автоматического включения: [APPLICATIONS.md](../docs/APPLICATIONS.md).
-
-
-Обновление 2026-11-16: GTK/Breeze и KDE colour resources/fields согласованы с
-`palette`; Alacritty/Ghostty/OMP также обновляются. Browser snapshots содержат
-native accent + day/night, без генерируемого chrome CSS. Ресурсы прозрачности
-и формы widgets сохраняются. Акцент пакетной палитры не заменяется вычислением
-из текущих обоев при каждом Apply (`accent_from_wallpaper=false`).
-
-Третья партия: все восемь пакетов содержат native palette resources
-Micro, lsd/Glow, Chromium/Chrome, GIMP 3, Heroic, Prism, Vim, mpv/Cliamp
-и VSCodium. В каждом 35 явных `app_targets`; LibreOffice исключён.
-Chromium/Chrome: ресурс требует ручной загрузки/reload и сброса в браузере.
-Обновление исходной палитры требует повторного запуска maintenance generator;
-явные сохранённые ресурсы при Apply имеют приоритет над fallback generation.
-[Контракт](../docs/APPLICATIONS.md).
-
-Генератор сохраняет выбор акцента Plasma от обоев: `glass` и `material-you` —
-`true`, остальные шесть — `false`. При этом прикладные ресурсы берут сохранённую
-палитру пакета. `theme.json`, `manifest.json` и канонический ключ `kdeglobals`
-согласованы, конфликтующие варианты регистра удаляются.
-
-Выбранная KDE-схема сохраняется при maintenance refresh. По решению пользователя
-в восьми комплектных темах остаются BreezeLight/BreezeDark; генератор не подменяет
-их схемой Kolira. Прикладные ресурсы продолжают брать цвета из сохранённой палитры.
-
-All eight bundles also carry palette data for Starship, tmux, Foot and WezTerm
-(35 explicit app targets per bundle). WezTerm Lua and tmux commands/glue are not
-packaged; only the core generates the local connections. Existing KDE scheme and
-wallpaper-accent choices survive maintenance refresh.

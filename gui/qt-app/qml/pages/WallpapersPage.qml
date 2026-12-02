@@ -1,6 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import Components 1.0
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs as Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami 2.20 as Kirigami
 
@@ -12,6 +15,64 @@ Kirigami.ScrollablePage {
     padding: Kirigami.Units.gridUnit
     property string operationMessage: ""
     property bool operationSucceeded: true
+    readonly property var catalog: wallpaperController.catalog
+    property int typeIndex: 0
+    property bool showHidden: false
+    readonly property var kinds: {
+        const types = []
+        for (const provider of catalog.providers || [])
+            for (const type of provider.types)
+                if (!types.includes(type)) types.push(type)
+        return types
+    }
+    readonly property string selectedType: kinds[typeIndex] || ""
+    readonly property var cards: (catalog.items || []).filter(
+        card => card.type === selectedType && (showHidden || !card.hidden))
+    readonly property bool hasActiveCard: (catalog.items || []).some(card => card.active)
+    readonly property var scalingModes: {
+        const provider = (catalog.providers || []).find(
+            entry => entry.available && entry.types.includes(selectedType))
+        return provider ? provider.capabilities.scaling || [] : []
+    }
+
+    function typeLabel(type) {
+        switch (type) {
+        case "image": return qsTr("Images")
+        case "video": return qsTr("Videos")
+        default: return type
+        }
+    }
+
+    function statusText(card) {
+        if (card.active) return qsTr("Active")
+        if (card.hidden) return qsTr("Hidden")
+        if (card.download && card.download.status === "running") return qsTr("Downloading")
+        if (card.download && card.download.status === "unavailable") return qsTr("Source unavailable")
+        if (card.download && card.download.status === "error") return qsTr("Download failed")
+        if (!card.provider_available) return qsTr("Requires a wallpaper plugin")
+        if (card.local_path) return qsTr("Ready")
+        return card.source.kind === "remote" ? qsTr("Not downloaded") : qsTr("File unavailable")
+    }
+
+    function refreshCatalog() {
+        wallpaperController.openCatalog("")
+    }
+
+    Component.onCompleted: refreshCatalog()
+    onVisibleChanged: if (visible) wallpaperController.refreshCatalog()
+
+    Connections {
+        target: profileController
+        function onActiveProfileChanged() { page.refreshCatalog() }
+    }
+
+    Timer {
+        interval: 850
+        repeat: true
+        running: page.visible && (page.catalog.items || []).some(
+            card => card.download && card.download.status === "running")
+        onTriggered: wallpaperController.refreshCatalog()
+    }
 
     Connections {
         target: wallpaperController
@@ -23,6 +84,229 @@ Kirigami.ScrollablePage {
 
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
+
+        ActionFlow {
+            Layout.fillWidth: true
+            ComboBox {
+                id: themePicker
+                Accessible.name: qsTr("Theme collection")
+                model: page.catalog.themes || []
+                currentIndex: (page.catalog.themes || []).indexOf(page.catalog.theme)
+                onActivated: wallpaperController.openCatalog(currentText)
+            }
+            Button {
+                text: qsTr("Add file…")
+                icon.name: "document-open"
+                enabled: !!page.catalog.theme && !!page.selectedType
+                onClicked: filePicker.open()
+            }
+            Button {
+                text: qsTr("Add link…")
+                icon.name: "insert-link"
+                enabled: !!page.catalog.theme && !!page.selectedType
+                onClicked: linkDialog.open()
+            }
+            CheckBox {
+                text: qsTr("Show hidden")
+                checked: page.showHidden
+                onToggled: page.showHidden = checked
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            TabBar {
+                id: tabs
+                currentIndex: page.typeIndex
+                onCurrentIndexChanged: if (currentIndex >= 0) page.typeIndex = currentIndex
+                Repeater {
+                    model: page.kinds
+                    TabButton {
+                        required property string modelData
+                        text: page.typeLabel(modelData)
+                    }
+                }
+            }
+            Item { Layout.fillWidth: true }
+            ComboBox {
+                id: scaling
+                visible: page.scalingModes.length > 0
+                readonly property var ids: [""].concat(page.scalingModes)
+                model: ids.map(mode => {
+                    switch (mode) {
+                    case "": return qsTr("Keep scaling")
+                    case "crop": return qsTr("Crop")
+                    case "fit": return qsTr("Fit")
+                    case "stretch": return qsTr("Stretch")
+                    case "tile": return qsTr("Tile")
+                    case "tile_vertically": return qsTr("Tile vertically")
+                    case "tile_horizontally": return qsTr("Tile horizontally")
+                    case "center": return qsTr("Center")
+                    default: return mode
+                    }
+                })
+                Accessible.name: qsTr("Wallpaper scaling")
+            }
+        }
+
+        GridView {
+            id: gallery
+            objectName: "wallpaperGallery"
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(3, Math.ceil(count / columns)) * cellHeight
+            readonly property int columns: Math.max(1, Math.floor(width / (Kirigami.Units.gridUnit * 13)))
+            cellWidth: width / columns
+            cellHeight: Kirigami.Units.gridUnit * 13
+            visible: count > 0
+            clip: true
+            model: page.cards
+            ScrollBar.vertical: ScrollBar {}
+            delegate: Item {
+                id: tile
+                required property var modelData
+                readonly property var card: modelData
+                readonly property var job: card.download
+                readonly property bool downloading: !!job && job.status === "running"
+                width: gallery.cellWidth
+                height: gallery.cellHeight
+
+                Frame {
+                    anchors.fill: parent
+                    anchors.margins: Kirigami.Units.smallSpacing
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Image {
+                                anchors.fill: parent
+                                source: tile.card.poster
+                                sourceSize.width: 420
+                                sourceSize.height: 260
+                                asynchronous: true
+                                fillMode: Image.PreserveAspectFit
+                            }
+                            Kirigami.Icon {
+                                anchors.centerIn: parent
+                                width: Kirigami.Units.iconSizes.large
+                                height: width
+                                source: tile.card.type === "video" ? "video-x-generic" : "image-x-generic"
+                                visible: !tile.card.poster
+                            }
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: tile.card.title
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            font.bold: tile.card.active
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: page.statusText(tile.card)
+                            elide: Text.ElideRight
+                            ToolTip.visible: statusHover.hovered && !!tile.job && !!tile.job.error
+                            ToolTip.text: tile.job && tile.job.error ? tile.job.error : ""
+                            HoverHandler { id: statusHover }
+                        }
+                        ProgressBar {
+                            Layout.fillWidth: true
+                            visible: tile.downloading
+                            indeterminate: tile.downloading && !tile.job.total
+                            value: tile.downloading && tile.job.total ? tile.job.received / tile.job.total : 0
+                            Accessible.name: qsTr("Download progress")
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Button {
+                                Layout.fillWidth: true
+                                visible: !tile.card.hidden
+                                enabled: !wallpaperController.busy && (tile.downloading
+                                    || (tile.card.local_path
+                                        ? tile.card.provider_available && page.catalog.theme === page.catalog.active_theme
+                                        : tile.card.source.kind === "remote"))
+                                text: tile.downloading ? qsTr("Cancel")
+                                    : tile.card.local_path ? qsTr("Apply")
+                                    : tile.job && (tile.job.error || tile.job.status === "cancelled")
+                                        ? qsTr("Retry") : qsTr("Download")
+                                onClicked: {
+                                    if (tile.downloading) {
+                                        wallpaperController.catalogAction("cancel", {id: tile.job.id})
+                                    } else if (tile.card.local_path) {
+                                        const mode = scaling.visible ? scaling.ids[scaling.currentIndex] : ""
+                                        const args = {id: tile.card.id}
+                                        if (mode) args.scaling = mode
+                                        wallpaperController.catalogAction("apply", args)
+                                    } else {
+                                        wallpaperController.catalogAction("download", {id: tile.card.id})
+                                    }
+                                }
+                            }
+                            ToolButton {
+                                icon.name: "media-playback-start"
+                                Accessible.name: qsTr("Preview video")
+                                visible: tile.card.type === "video" && !!tile.card.media
+                                onClicked: {
+                                    videoDialog.media = tile.card.media
+                                    videoDialog.open()
+                                }
+                            }
+                            ToolButton {
+                                icon.name: "overflow-menu"
+                                Accessible.name: qsTr("Wallpaper options")
+                                onClicked: options.open()
+                                Menu {
+                                    id: options
+                                    MenuItem {
+                                        text: qsTr("Set as default")
+                                        enabled: !tile.card.hidden && tile.card.id !== page.catalog.default_id
+                                        onTriggered: wallpaperController.catalogAction("default", {id: tile.card.id})
+                                    }
+                                    MenuItem {
+                                        text: tile.card.hidden ? qsTr("Show in collection") : qsTr("Hide from collection")
+                                        visible: !tile.card.user
+                                        onTriggered: wallpaperController.catalogAction("hide", {id: tile.card.id, hidden: !tile.card.hidden})
+                                    }
+                                    MenuItem {
+                                        text: qsTr("Remove from collection")
+                                        visible: tile.card.user
+                                        onTriggered: wallpaperController.catalogAction("remove", {id: tile.card.id})
+                                    }
+                                    MenuItem {
+                                        text: qsTr("Remove downloaded copy")
+                                        visible: !!tile.card.local_path && tile.card.source.kind === "remote"
+                                        enabled: !tile.card.active && !!tile.job
+                                        onTriggered: wallpaperController.catalogAction("cache_remove", {id: tile.job.id})
+                                    }
+                                    MenuItem {
+                                        text: qsTr("Source and attribution")
+                                        visible: !!tile.card.metadata.original_url
+                                        onTriggered: {
+                                            attributionDialog.details = tile.card.metadata
+                                            attributionDialog.open()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            visible: !gallery.visible && !!page.catalog.theme
+            text: qsTr("No wallpapers of this type in the collection.")
+        }
+
+        Button {
+            text: qsTr("Manage video provider")
+            icon.name: "system-software-install"
+            visible: page.selectedType === "video"
+            onClicked: applicationWindow().openDependenciesPage()
+        }
 
         ActionFlow {
             Layout.fillWidth: true
@@ -50,7 +334,10 @@ Kirigami.ScrollablePage {
                 text: qsTr("Refresh")
                 icon.name: "view-refresh"
                 enabled: !wallpaperController.busy && !wallpaperController.refreshing
-                onClicked: wallpaperController.refresh()
+                onClicked: {
+                    wallpaperController.refresh()
+                    wallpaperController.refreshCatalog()
+                }
             }
             BusyIndicator {
                 running: wallpaperController.busy || wallpaperController.refreshing
@@ -101,9 +388,112 @@ Kirigami.ScrollablePage {
 
         Label {
             Layout.fillWidth: true
-            visible: !wallpaperController.refreshing && wallpaperController.currentWallpaper === ""
+            visible: !page.hasActiveCard && !wallpaperController.refreshing && wallpaperController.currentWallpaper === ""
             text: qsTr("No wallpaper information available.")
             wrapMode: Text.WordWrap
+        }
+    }
+
+    Dialogs.FileDialog {
+        id: filePicker
+        title: qsTr("Add local wallpaper")
+        currentFolder: page.catalog.library_url || ""
+        nameFilters: page.selectedType === "video"
+            ? [qsTr("Videos (*.mp4 *.webm *.mkv *.mov)")]
+            : [qsTr("Images (*.png *.jpg *.jpeg *.webp *.bmp)")]
+        onAccepted: {
+            const path = selectedFile.toString()
+            const title = decodeURIComponent(path.slice(path.lastIndexOf("/") + 1))
+            wallpaperController.catalogAction("add", {type: page.selectedType, title: title,
+                source: {kind: "local", path: path}})
+        }
+    }
+
+    Dialog {
+        id: linkDialog
+        title: qsTr("Add wallpaper link")
+        anchors.centerIn: parent
+        modal: true
+        standardButtons: Dialog.Cancel
+        footer: DialogButtonBox {
+            standardButtons: DialogButtonBox.Cancel
+            onRejected: linkDialog.reject()
+            Button {
+                text: qsTr("Add")
+                highlighted: true
+                enabled: linkTitle.text.trim() !== "" && linkUrl.text.trim() !== ""
+                onClicked: linkDialog.accept()
+            }
+        }
+        contentItem: ColumnLayout {
+            TextField {
+                id: linkTitle
+                Layout.fillWidth: true
+                placeholderText: qsTr("Title")
+            }
+            TextField {
+                id: linkUrl
+                Layout.fillWidth: true
+                placeholderText: qsTr("HTTPS URL")
+                inputMethodHints: Qt.ImhUrlCharactersOnly
+            }
+        }
+        onAccepted: {
+            wallpaperController.catalogAction("add", {type: page.selectedType,
+                title: linkTitle.text.trim(), source: {kind: "remote", url: linkUrl.text.trim()}})
+            linkTitle.clear()
+            linkUrl.clear()
+        }
+    }
+
+    Dialog {
+        id: videoDialog
+        property url media
+        title: qsTr("Video preview")
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(page.width - Kirigami.Units.gridUnit * 2, 720)
+        standardButtons: Dialog.Close
+        contentItem: Item {
+            width: videoDialog.availableWidth
+            height: width * 9 / 16
+            Loader {
+                id: videoLoader
+                anchors.fill: parent
+                active: videoDialog.visible
+                onActiveChanged: {
+                    if (active) setSource("WallpaperVideoPreview.qml", {media: videoDialog.media})
+                }
+            }
+            Label {
+                anchors.centerIn: parent
+                visible: videoLoader.status === Loader.Error
+                text: qsTr("Video preview unavailable")
+            }
+        }
+    }
+
+    Dialog {
+        id: attributionDialog
+        property var details: ({})
+        title: qsTr("Source and attribution")
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(page.width - Kirigami.Units.gridUnit * 2, 480)
+        standardButtons: Dialog.Close
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                text: attributionDialog.details.attribution
+                    || [attributionDialog.details.author, attributionDialog.details.license].filter(Boolean).join(" · ")
+            }
+            Button {
+                text: qsTr("Open original source")
+                enabled: !!attributionDialog.details.original_url
+                onClicked: Qt.openUrlExternally(attributionDialog.details.original_url)
+            }
         }
     }
 }

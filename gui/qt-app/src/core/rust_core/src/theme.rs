@@ -90,6 +90,8 @@ pub struct Package {
     /// keeps the wallpaper restored from the previous apply journal.
     #[serde(default)]
     pub wallpaper: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wallpaper_collection: Option<crate::wallpaper::catalog::Collection>,
     #[serde(default)]
     pub assets: Vec<Asset>,
     /// field id → where to get what it references.
@@ -180,6 +182,7 @@ pub struct ApplyReport {
     pub actions: Vec<crate::actions::Action>,
     /// Optional dependencies missing here — reported as warnings, not blockers.
     pub optional_warnings: Vec<String>,
+    pub wallpaper_selection: Value,
 }
 
 /// A missing dependency with its index in `theme.json` (for `deps --install`)
@@ -488,6 +491,9 @@ pub fn validate_assets(package: &Package) -> Result<()> {
         if !normal_relative(path) || !path.starts_with("wallpaper/") {
             return Err(anyhow!("invalid wallpaper path: {path}"));
         }
+    }
+    if let Some(collection) = &package.wallpaper_collection {
+        collection.validate()?;
     }
     Ok(())
 }
@@ -1315,6 +1321,7 @@ pub fn save(name: &str, options: &SaveOptions) -> Result<Package> {
     }
     let mut package = build(name, &target, &options)?;
     if let Some(prev) = previous {
+        package.wallpaper_collection = prev.wallpaper_collection.clone();
         package.app_targets = prev.app_targets.clone();
         package.zen_overrides = prev.zen_overrides.clone();
         for editor in &prev.editor_themes {
@@ -1563,6 +1570,7 @@ pub fn prune(name: &str) -> Result<usize> {
     let mut package = build(name, &dir, &options)?;
     package.created = old.created.clone();
     package.gsettings_gtk_theme = old.gsettings_gtk_theme.clone();
+    package.wallpaper_collection = old.wallpaper_collection.clone();
     carry_licences(&old, &mut package);
     write_manifest(&dir, &package)?;
     let keep: std::collections::HashSet<PathBuf> =
@@ -2076,6 +2084,12 @@ fn apply_inner(name: &str, options: &ApplyOptions) -> Result<ApplyReport> {
     if options.sync_apps {
         report.synced = crate::app_sync::targets(&dir, &package)?;
     }
+    let selection = crate::wallpaper::manager::resolve_theme(name, options.keep_wallpaper)?;
+    report.wallpaper_selection = selection.report();
+    if let Some(reason) = selection.reason {
+        report.skipped.push(format!("wallpaper: {reason}"));
+    }
+    crate::operation::note_report(serde_json::to_value(&report)?)?;
     let backup = crate::profile::apply_profile_staged(
         name,
         &extras,

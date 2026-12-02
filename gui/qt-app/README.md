@@ -736,3 +736,10 @@ SCSS, external themes and incompatible versions are skipped; Walker remains P4
 until a native client restart/return cycle is verified. All three use the shared
 Rust Plan and journal; portable snapshots exclude personal Rofi/Walker hosts.
 [Launcher contracts and native tests](../../docs/APPLICATIONS.md#лаунчеры).
+## Wallpaper collections and Quick Switch
+
+The Wallpapers page and `kolira-quick-switch --wallpapers` consume the same
+Rust catalog and job state. QML displays readiness, provider availability
+and download progress and uses a single Qt Multimedia player for explicit
+video preview. The local file dialog starts in KDE's XDG wallpaper library.
+See the [Wallpaper Manager contract](../../docs/WALLPAPER_MANAGER.md).

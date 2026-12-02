@@ -242,5 +242,95 @@
     "walker"
   ],
   "app_coverage_omp_palette": "20e5093cd76b284ef986401fb2cf64e823ef5671d73b642f49d01fbbf76936c1",
-  "app_coverage_revision": 5
+  "app_coverage_revision": 5,
+  "wallpaper_collection": {
+    "items": [
+      {
+        "id": "sakura-dream-wall-1",
+        "title": "Pink cherry blossom in Bemmel.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Pink_cherry_blossom_in_Bemmel.jpg/3840px-Pink_cherry_blossom_in_Bemmel.jpg",
+          "size": 3557579,
+          "sha256": "ef16847340aa215c91a827b47bb523225ce0a62a868e1457afa9745bbee4266a"
+        },
+        "metadata": {
+          "author": "Industrees",
+          "license": "CC0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Pink_cherry_blossom_in_Bemmel.jpg",
+          "attribution": "\"Pink cherry blossom in Bemmel.jpg\" by Industrees, CC0.",
+          "width": 3877,
+          "height": 3024,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "sakura-dream-wall-2",
+        "title": "Pink cherry blossoms in Tuntorp 1.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Pink_cherry_blossoms_in_Tuntorp_1.jpg/3840px-Pink_cherry_blossoms_in_Tuntorp_1.jpg",
+          "size": 3035203,
+          "sha256": "788742ce23d7f316b1811d626a4ee08e5470bd18385bcfa00a53391362a0e268"
+        },
+        "metadata": {
+          "author": "W.carter",
+          "license": "CC BY-SA 4.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Pink_cherry_blossoms_in_Tuntorp_1.jpg",
+          "attribution": "\"Pink cherry blossoms in Tuntorp 1.jpg\" by W.carter, CC BY-SA 4.0.",
+          "width": 4529,
+          "height": 3019,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "sakura-dream-wall-3",
+        "title": "Three pink cherry blossoms in Tuntorp.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Three_pink_cherry_blossoms_in_Tuntorp.jpg/3840px-Three_pink_cherry_blossoms_in_Tuntorp.jpg",
+          "size": 1125509,
+          "sha256": "a45a7429045c4a40f00ef9915cc52b490ba0c9ad8a7d4621d2f1c5b3c68f8c4e"
+        },
+        "metadata": {
+          "author": "W.carter",
+          "license": "CC BY 4.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Three_pink_cherry_blossoms_in_Tuntorp.jpg",
+          "attribution": "\"Three pink cherry blossoms in Tuntorp.jpg\" by W.carter, CC BY 4.0.",
+          "width": 4721,
+          "height": 3148,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "sakura-dream-petals",
+        "title": "Sakura petals (Hanafubuki)",
+        "type": "video",
+        "source": {
+          "kind": "remote",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Hanafubuki-bukyokuarea-march31-2018.webm",
+          "size": 11967828,
+          "sha256": "69c5e2f50b89d27013f9cbf5e02038b2f4bea237d11148eea1181a623f11ff38"
+        },
+        "preview": "wallpaper-collection/sakura-petals.jpg",
+        "metadata": {
+          "author": "Nesnad",
+          "license": "CC BY-SA 4.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Hanafubuki-bukyokuarea-march31-2018.webm",
+          "attribution": "Poster is a frame from Hanafubuki by Nesnad, licensed CC BY-SA 4.0.",
+          "width": 720,
+          "height": 900,
+          "duration_ms": 30000,
+          "redistributable": true,
+          "preview_redistributable": true
+        }
+      }
+    ]
+  }
 }

@@ -309,22 +309,33 @@ pub(crate) fn desktop_wallpapers(text: &str) -> crate::wallpaper::DesktopWallpap
                     crate::wallpaper::DesktopWallpaper {
                         plugin: wallpaper_plugin(section).to_owned(),
                         image: None,
+                        fill_mode: None,
+                        video_urls: None,
+                        screen: get(section, "lastScreen").and_then(|value| value.parse().ok()),
                     },
                 );
             }
         }
     }
     for section in &sections {
-        if let ["Containments", id, "Wallpaper", "org.kde.image", "General"] =
+        if let ["Containments", id, "Wallpaper", plugin, "General"] =
             segments(section.group()).as_slice()
         {
             if let Some(wallpaper) = result
                 .get_mut(*id)
-                .filter(|wallpaper| wallpaper.plugin == crate::wallpaper::IMAGE_PLUGIN)
+                .filter(|wallpaper| wallpaper.plugin == *plugin)
             {
-                wallpaper.image = get(section, "Image")
-                    .filter(|value| !value.is_empty())
-                    .map(str::to_owned);
+                if *plugin == crate::wallpaper::IMAGE_PLUGIN {
+                    wallpaper.image = get(section, "Image")
+                        .filter(|value| !value.is_empty())
+                        .map(str::to_owned);
+                    wallpaper.fill_mode =
+                        get(section, "FillMode").and_then(|value| value.parse().ok());
+                } else if *plugin == crate::wallpaper::VIDEO_PLUGIN {
+                    wallpaper.video_urls = get(section, "VideoUrls").map(str::to_owned);
+                    wallpaper.fill_mode =
+                        get(section, "FillMode").and_then(|value| value.parse().ok());
+                }
             }
         }
     }
@@ -332,8 +343,22 @@ pub(crate) fn desktop_wallpapers(text: &str) -> crate::wallpaper::DesktopWallpap
 }
 
 pub(crate) fn with_wallpaper_image(text: &str, url: &str) -> String {
+    let mut selected = desktop_wallpapers(text);
+    for wallpaper in selected.values_mut() {
+        wallpaper.plugin = crate::wallpaper::IMAGE_PLUGIN.into();
+        wallpaper.image = Some(url.into());
+        wallpaper.fill_mode = None;
+        wallpaper.video_urls = None;
+    }
+    with_wallpapers(text, &selected)
+}
+
+pub(crate) fn with_wallpapers(
+    text: &str,
+    selected: &crate::wallpaper::DesktopWallpapers,
+) -> String {
     let mut sections = parse_ini(text);
-    for id in desktop_wallpapers(text).keys() {
+    for (id, wallpaper) in selected {
         let containment = format!("Containments][{id}");
         if let Some(desktop) = sections
             .iter_mut()
@@ -342,24 +367,82 @@ pub(crate) fn with_wallpaper_image(text: &str, url: &str) -> String {
             set_keys(
                 desktop,
                 &["wallpaperplugin"],
-                &[format!(
-                    "wallpaperplugin={}",
-                    crate::wallpaper::IMAGE_PLUGIN
-                )],
+                &[format!("wallpaperplugin={}", wallpaper.plugin)],
             );
         }
-        let group = format!("{containment}][Wallpaper][org.kde.image][General");
-        let image = format!("Image={url}");
+        let group = format!("{containment}][Wallpaper][{}][General", wallpaper.plugin);
+        let settings_to_write = wallpaper.settings();
+        let keys: Vec<_> = settings_to_write.iter().map(|(key, _)| *key).collect();
+        let lines: Vec<_> = settings_to_write
+            .iter()
+            .map(|(key, value)| format!("{key}={value}"))
+            .collect();
         if let Some(settings) = sections.iter_mut().find(|section| section.group() == group) {
-            set_keys(settings, &["Image"], &[image]);
+            set_keys(settings, &keys, &lines);
         } else {
             sections.push(Section {
                 header: header(&group),
-                lines: vec![image],
+                lines,
             });
         }
     }
     render_ini(&sections)
+}
+
+/// Add just the keys written by a wallpaper transaction to the active theme's
+/// existing ownership record. Any untouched live edits stay outside the record.
+pub(crate) fn journal_wallpaper(
+    baseline: &str,
+    recorded: &str,
+    before: &str,
+    after: &str,
+) -> (String, String) {
+    fn line(sections: &[Section], group: &str, key: &str) -> Option<String> {
+        sections
+            .iter()
+            .find(|section| section.group() == group)
+            .and_then(|section| section.lines.iter().find(|line| key_of(line) == Some(key)))
+            .cloned()
+    }
+    fn write(sections: &mut Vec<Section>, group: &str, key: &str, value: Option<String>) {
+        let lines: Vec<_> = value.into_iter().collect();
+        if let Some(section) = sections.iter_mut().find(|section| section.group() == group) {
+            set_keys(section, &[key], &lines);
+        } else if !lines.is_empty() {
+            sections.push(Section {
+                header: header(group),
+                lines,
+            });
+        }
+    }
+    let mut baseline = parse_ini(baseline);
+    let mut recorded = parse_ini(recorded);
+    let before = parse_ini(before);
+    let after = parse_ini(after);
+    let groups: std::collections::BTreeSet<_> =
+        before.iter().chain(&after).map(Section::group).collect();
+    for group in groups {
+        let keys: &[&str] = match segments(group).as_slice() {
+            ["Containments", _] => &["wallpaperplugin"],
+            ["Containments", _, "Wallpaper", "org.kde.image", "General"] => &["Image", "FillMode"],
+            ["Containments", _, "Wallpaper", crate::wallpaper::VIDEO_PLUGIN, "General"] => {
+                &["VideoUrls", "FillMode"]
+            }
+            _ => &[],
+        };
+        for key in keys {
+            let previous = line(&before, group, key);
+            let next = line(&after, group, key);
+            if previous == next {
+                continue;
+            }
+            if line(&baseline, group, key) == line(&recorded, group, key) {
+                write(&mut baseline, group, key, previous);
+            }
+            write(&mut recorded, group, key, next);
+        }
+    }
+    (render_ini(&baseline), render_ini(&recorded))
 }
 
 /// Restore the selectors changed by the wallpaper picker on existing desktops.
@@ -438,7 +521,9 @@ pub fn appletsrc_for_theme(text: &str) -> String {
             ),
             ["Containments", c, "Wallpaper", plugin, ..] => desktops
                 .iter()
-                .any(|(id, wp)| id == c && wp == plugin)
+                .any(|(id, wp)| {
+                    id == c && wp == plugin && *plugin != crate::wallpaper::VIDEO_PLUGIN
+                })
                 .then(|| {
                     s.lines
                         .iter()

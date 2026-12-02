@@ -317,4 +317,54 @@ UI_TRANSLATIONS.setdefault("QuickSwitchController", {}).update({
     "Ядро вернуло не JSON": "Ядро вернуло не JSON",
     "Готово": "Готово",
     "Тема ещё применяется. Esc скроет оверлей.": "Тема ещё применяется. Esc скроет оверлей.",
+    "Could not read the wallpaper collection.": "Не удалось прочитать коллекцию обоев.",
+    "Wallpaper download action failed.": "Не удалось выполнить действие с загрузкой обоев.",
+    "Compatible provider unavailable": "Совместимый провайдер недоступен",
+    "Wallpaper is still applying. Esc hides the overlay.": "Обои ещё применяются. Esc скроет оверлей.",
+})
+
+_wallpaper_status = {
+    "Images": "Изображения", "Videos": "Видео", "Active": "Активно",
+    "Downloading": "Загрузка", "Source unavailable": "Источник недоступен",
+    "Download failed": "Ошибка загрузки", "Compatible provider unavailable": "Совместимый провайдер недоступен",
+    "Ready": "Готово к применению", "Not downloaded": "Не загружено",
+    "File unavailable": "Файл недоступен", "Download progress": "Ход загрузки",
+    "Download": "Загрузить", "Retry": "Повторить", "Cancel": "Отмена", "Apply": "Применить",
+}
+UI_TRANSLATIONS.setdefault("QuickSwitchContent", {}).update({
+    **_wallpaper_status,
+    "No wallpapers of this type": "Нет обоев этого типа",
+    "← → select · Tab change type · Enter confirm · Esc close": "← → выбор · Tab сменить тип · Enter подтвердить · Esc закрыть",
+})
+UI_TRANSLATIONS.setdefault("SettingsPage", {}).update({
+    "Wallpaper Quick Switch": "Быстрое переключение обоев",
+    "Meta+Shift+K is in use. Choose a shortcut for Wallpaper Quick Switch.": "Meta+Shift+K уже занято. Выберите сочетание для переключения обоев.",
+})
+UI_TRANSLATIONS.setdefault("WallpapersPage", {}).update({
+    **_wallpaper_status,
+    "Hidden": "Скрыто", "Theme collection": "Коллекция темы", "Add file…": "Добавить файл…",
+    "Add link…": "Добавить ссылку…", "Show hidden": "Показать скрытые",
+    "Keep scaling": "Сохранить масштабирование", "Crop": "Обрезать", "Fit": "Вписать",
+    "Stretch": "Растянуть", "Tile": "Замостить", "Tile vertically": "Замостить по вертикали",
+    "Tile horizontally": "Замостить по горизонтали", "Center": "По центру", "Wallpaper scaling": "Масштабирование обоев",
+    "Preview video": "Предпросмотр видео", "Wallpaper options": "Действия с обоями",
+    "Set as default": "Сделать обоями по умолчанию", "Show in collection": "Показать в коллекции",
+    "Hide from collection": "Скрыть из коллекции", "Remove from collection": "Удалить из коллекции",
+    "Remove downloaded copy": "Удалить загруженную копию", "Source and attribution": "Источник и авторство",
+    "Open original source": "Открыть первоисточник",
+    "No wallpapers of this type in the collection.": "В коллекции нет обоев этого типа.",
+    "Manage video provider": "Управление видеопровайдером", "Add local wallpaper": "Добавить локальные обои",
+    "Images (*.png *.jpg *.jpeg *.webp *.bmp)": "Изображения (*.png *.jpg *.jpeg *.webp *.bmp)",
+    "Videos (*.mp4 *.webm *.mkv *.mov)": "Видео (*.mp4 *.webm *.mkv *.mov)",
+    "Add wallpaper link": "Добавить ссылку на обои", "Add": "Добавить", "Title": "Название",
+    "HTTPS URL": "HTTPS-адрес", "Video preview": "Предпросмотр видео",
+    "Video preview unavailable": "Предпросмотр видео недоступен",
+})
+UI_TRANSLATIONS.setdefault("WallpaperVideoPreview", {})["Video preview unavailable"] = "Предпросмотр видео недоступен"
+UI_TRANSLATIONS.setdefault("AuditPage", {})["Change wallpaper"] = "Смена обоев"
+UI_TRANSLATIONS.setdefault("ApplyPreviewDialog", {}).update({
+    "The preferred wallpaper file is unavailable.": "Файл выбранных обоев недоступен.",
+    "The preferred wallpaper needs an installed provider.": "Для выбранных обоев требуется установленный провайдер.",
+    "Choose the video explicitly in Wallpapers to play it.": "Для воспроизведения выберите видео в разделе «Обои».",
+    "Wallpaper: %1": "Обои: %1",
 })

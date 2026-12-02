@@ -29,6 +29,7 @@ from PySide6.QtCore import (
 )
 
 from core.cli_core import core_cli_process, core_request, resolve_cli_bin
+from core.wallpaper_presentation import wallpaper_model_urls
 
 # ── phases ────────────────────────────────────────────────────────────────────
 LOADING = "loading"
@@ -105,8 +106,10 @@ class QuickSwitchController(QObject):
     preparedChanged = Signal()
     closed = Signal()
     overlayVisibilityChanged = Signal(bool)
+    modeChanged = Signal()
+    wallpaperTypesChanged = Signal()
 
-    def __init__(self, parent: Optional[QObject] = None, preview_only: bool = False) -> None:
+    def __init__(self, parent: Optional[QObject] = None, preview_only: bool = False, wallpaper_mode: bool = False) -> None:
         super().__init__(parent)
         self._themes: list[dict] = []
         self._index = 0
@@ -139,6 +142,42 @@ class QuickSwitchController(QObject):
         self._operation_query = core_cli_process(self, "operation.list", {"limit": 1})
         self._operation_query.finished.connect(self._read_operation)
         self._preview_only = preview_only
+        self._wallpaper_mode = wallpaper_mode
+        self._wallpaper_type = ""
+        self._wallpaper_data: dict = {}
+        self._visible_signature: Optional[tuple] = None
+        self._wallpaper_feed = None
+        self._wallpaper_job = None
+        self._wallpaper_poll = QTimer(self)
+        self._wallpaper_poll.setInterval(900)
+        self._wallpaper_poll.timeout.connect(self._load_wallpapers)
+
+    @Property(bool, notify=modeChanged)
+    def wallpaperMode(self) -> bool:
+        return self._wallpaper_mode
+
+    @Property("QStringList", notify=wallpaperTypesChanged)
+    def wallpaperTypes(self) -> list[str]:
+        return list(dict.fromkeys(
+            kind for provider in self._wallpaper_data.get("providers", []) for kind in provider["types"]
+        ))
+
+    @Property(str, notify=wallpaperTypesChanged)
+    def wallpaperType(self) -> str:
+        return self._wallpaper_type
+
+    @Slot(str)
+    def selectWallpaperType(self, kind: str) -> None:
+        if kind in self.wallpaperTypes:
+            self._wallpaper_type = kind
+            self.wallpaperTypesChanged.emit()
+            self._update_wallpaper_cards()
+
+    @Slot()
+    def nextWallpaperType(self) -> None:
+        types = self.wallpaperTypes
+        if self._wallpaper_type in types:
+            self.selectWallpaperType(types[(types.index(self._wallpaper_type) + 1) % len(types)])
 
     # ── properties ────────────────────────────────────────────────────────────
 
@@ -255,6 +294,10 @@ class QuickSwitchController(QObject):
             self._settings = core_request("quick_switch.get") or {}
         except (RuntimeError, ValueError):
             self._settings = {}
+        if self._wallpaper_mode:
+            self._set_phase(LOADING)
+            self._load_wallpapers()
+            return
         try:
             data = core_request("quick_switch.cards") or {}
         except (RuntimeError, ValueError) as exc:
@@ -280,6 +323,136 @@ class QuickSwitchController(QObject):
         self.indexChanged.emit()
         self._prefetch(self._name_at(self._index))
         self._warm_thumbnails()
+
+    def _load_wallpapers(self) -> None:
+        if not self._wallpaper_mode or self._phase not in (LOADING, SELECT) or self._wallpaper_feed is not None:
+            return
+        process = core_cli_process(self, "wallpaper.model", {})
+        self._wallpaper_feed = process
+
+        def finish(code):
+            self._wallpaper_feed = None
+            raw = bytes(process.readAllStandardOutput()).decode("utf-8", "replace")
+            process.deleteLater()
+            if not self._wallpaper_mode or self._phase not in (LOADING, SELECT):
+                return
+            try:
+                reply = json.loads(raw)
+                if code or not reply.get("ok"):
+                    raise ValueError(reply.get("error") or self.tr("Could not read the wallpaper collection."))
+                model = wallpaper_model_urls(reply["data"])
+            except (ValueError, KeyError, TypeError) as exc:
+                self._fail(str(exc))
+                return
+            # Best-effort background prefetch of the theme's remote photos so
+            # they become ready without an explicit Download. Never fatal.
+            started = 0
+            try:
+                result = core_request("wallpaper.prefetch", theme=model.get("theme")) or {}
+                started = len(result.get("started") or [])
+            except Exception:  # noqa: BLE001 - prefetch is best-effort
+                started = 0
+            if self._wallpaper_data != model:
+                self._wallpaper_data = model
+                if self._wallpaper_type not in self.wallpaperTypes:
+                    items = model.get("items", [])
+                    self._wallpaper_type = next(
+                        (card["type"] for card in items if card.get("active") and not card.get("hidden")),
+                        next((card["type"] for card in items if not card.get("hidden")),
+                             next(iter(self.wallpaperTypes), "")),
+                    )
+                self.wallpaperTypesChanged.emit()
+                self._update_wallpaper_cards()
+            if self._phase == LOADING:
+                self._set_phase(SELECT)
+            # A fresh prefetch started workers: read the model again so the
+            # running state appears and the progress poll kicks in.
+            if started:
+                self._load_wallpapers()
+                return
+            downloading = any(
+                (card.get("download") or {}).get("status") == "running"
+                for card in model.get("items", [])
+            )
+            if downloading and not self._wallpaper_poll.isActive():
+                self._wallpaper_poll.start()
+            elif not downloading:
+                self._wallpaper_poll.stop()
+
+        process.finished.connect(lambda code, _status: finish(code))
+        process.errorOccurred.connect(lambda error: finish(1) if error == QProcess.FailedToStart else None)
+        process.start()
+
+    def _update_wallpaper_cards(self) -> None:
+        selected = self._themes[self._index].get("id") if 0 <= self._index < len(self._themes) else None
+        has_active_theme = self._wallpaper_data.get("theme") == self._wallpaper_data.get("active_theme")
+        self._wallpaper_theme = self._wallpaper_data.get("active_theme", "")
+        # Quick Switch shows only what can be applied right now: the media is
+        # available locally and a provider is installed. Not-downloaded or
+        # provider-less items stay in the full GUI only.
+        cards = [
+            {**card, "name": card["title"]}
+            for card in self._wallpaper_data.get("items", [])
+            if has_active_theme
+            and card["type"] == self._wallpaper_type
+            and not card.get("hidden")
+            and card.get("local_path")
+            and card.get("provider_available")
+        ]
+        signature = tuple(card["id"] for card in cards)
+        new_index = next(
+            (index for index, card in enumerate(cards) if card["id"] == selected),
+            next((index for index, card in enumerate(cards) if card.get("active")), 0),
+        )
+        if signature == self._visible_signature and len(self._themes) == len(cards):
+            # Same visible set (only progress/active fields changed): refresh the
+            # existing card dicts in place and re-emit the current index. Reassigning
+            # the list would replace the QML model, reset the carousel to the first
+            # card and animate it back — the "wallpapers keep flipping" glitch.
+            for existing, fresh in zip(self._themes, cards):
+                existing.clear()
+                existing.update(fresh)
+            self._index = new_index
+            self.indexChanged.emit()
+            return
+        self._visible_signature = signature
+        self._themes = cards
+        self._index = new_index
+        self.themesChanged.emit()
+        self.indexChanged.emit()
+
+    def _wallpaper_transfer(self, method: str, item: str) -> None:
+        if self._wallpaper_job is not None:
+            return
+        process = core_cli_process(self, method, {"theme": self._wallpaper_theme, "id": item})
+        self._wallpaper_job = process
+
+        def finish(code):
+            self._wallpaper_job = None
+            raw = bytes(process.readAllStandardOutput()).decode("utf-8", "replace")
+            process.deleteLater()
+            if not self._wallpaper_mode:
+                return
+            if code:
+                try:
+                    message = json.loads(raw).get("error")
+                except ValueError:
+                    message = None
+                self._fail(message or self.tr("Wallpaper download action failed."))
+            else:
+                self._load_wallpapers()
+
+        process.finished.connect(lambda code, _status: finish(code))
+        process.errorOccurred.connect(lambda error: finish(1) if error == QProcess.FailedToStart else None)
+        process.start()
+
+    @Slot()
+    def cancelWallpaperDownload(self) -> None:
+        if not self._wallpaper_mode or self._preview_only:
+            return
+        job = self._get_current().get("download") or {}
+        if job.get("status") == "running":
+            self._wallpaper_transfer("wallpaper.cancel", job["id"])
 
     @Slot(int)
     def selectIndex(self, index: int) -> None:
@@ -330,6 +503,8 @@ class QuickSwitchController(QObject):
         threading.Thread(target=work, daemon=True).start()
 
     def _prefetch(self, name: str) -> None:
+        if self._wallpaper_mode:
+            return
         """Warm the pre-flight for a card while the user is still browsing.
 
         Prepares may run in parallel: they are read-only, and waiting for the
@@ -374,6 +549,18 @@ class QuickSwitchController(QObject):
         name = self._name_at(self._index)
         if not name:
             return
+        if self._wallpaper_mode:
+            card = self._get_current()
+            if not card.get("local_path"):
+                if (card.get("source") or {}).get("kind") == "remote" and (card.get("download") or {}).get("status") != "running":
+                    self._wallpaper_transfer("wallpaper.download", card["id"])
+                return
+            if not card.get("provider_available"):
+                self._fail(self.tr(
+                    "Video wallpapers need the Smart Video Wallpaper Reborn plugin — "
+                    "install it from Kolira → Dependencies."
+                ))
+                return
         self._set_status("")
         self._set_stage(0)
         self._prefetch(name)
@@ -388,6 +575,9 @@ class QuickSwitchController(QObject):
         would freeze the animation on a black screen.
         """
         if self._phase != CLOSING:
+            return
+        if self._wallpaper_mode:
+            self._start_apply(self._get_current()["id"])
             return
         name = self._name_at(self._index)
         if not name:
@@ -468,7 +658,10 @@ class QuickSwitchController(QObject):
         # the CLI. The pre-flight above is only used for the attention check
         # (missing resources / dependencies), never to gate the apply, so a
         # token that went stale while browsing cannot fail the switch.
-        process.setArguments(["apply", name, "--json", "--without-dependencies"])
+        if self._wallpaper_mode:
+            process.setArguments(["wallpaper", "apply", self._wallpaper_theme, name])
+        else:
+            process.setArguments(["apply", name, "--json", "--without-dependencies"])
         process.finished.connect(
             lambda code, status: self._apply_finished(code, status, process)
         )
@@ -532,7 +725,8 @@ class QuickSwitchController(QObject):
             return
         operations = (payload.get("data") or {}).get("operations") or []
         for record in operations:
-            if record.get("profile") != self._name_at(self._index):
+            expected = self._wallpaper_theme if self._wallpaper_mode else self._name_at(self._index)
+            if record.get("profile") != expected:
                 continue
             state = record.get("state") or ""
             stage = STAGE_BY_STATE.get(state)
@@ -556,6 +750,22 @@ class QuickSwitchController(QObject):
         self._set_stage(0)
         self._set_status("")
         self._set_phase(SELECT)
+        self._load_wallpapers()
+
+    @Slot(bool)
+    def requestMode(self, wallpaper_mode: bool) -> None:
+        if wallpaper_mode == self._wallpaper_mode:
+            self.requestToggle()
+        elif self._phase not in (PREPARING, CLOSING, APPLYING, REVEALING):
+            self._wallpaper_poll.stop()
+            self._wallpaper_mode = wallpaper_mode
+            self._wallpaper_data = {}
+            self._themes = []
+            self._index = 0
+            self.modeChanged.emit()
+            self.wallpaperTypesChanged.emit()
+            self.themesChanged.emit()
+            self.initialize()
 
     @Slot()
     def requestToggle(self) -> None:
@@ -588,7 +798,8 @@ class QuickSwitchController(QObject):
             self.overlayVisibilityChanged.emit(False)
 
     def _show_slow_apply(self) -> None:
-        self._set_status(self.tr("Тема ещё применяется. Esc скроет оверлей."))
+        self._set_status(self.tr("Wallpaper is still applying. Esc hides the overlay.")
+                         if self._wallpaper_mode else self.tr("Тема ещё применяется. Esc скроет оверлей."))
 
     @Slot()
     def finishReveal(self) -> None:

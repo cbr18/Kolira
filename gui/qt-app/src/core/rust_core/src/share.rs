@@ -205,7 +205,7 @@ fn walk(root: &Path, rel: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
 /// its own assets (only those from library folders) and, optionally, its
 /// wallpaper. Shared by export and by pruning stored themes.
 pub(crate) fn theme_files(dir: &Path, include_wallpaper: bool) -> Result<Vec<PathBuf>> {
-    theme_files_for(dir, include_wallpaper, false)
+    theme_files_for(dir, include_wallpaper, include_wallpaper, false)
 }
 
 /// Assets `export --public` leaves out (not marked redistributable).
@@ -217,7 +217,12 @@ fn withheld(package: &theme::Package) -> Vec<&theme::Asset> {
         .collect()
 }
 
-fn theme_files_for(dir: &Path, include_wallpaper: bool, public: bool) -> Result<Vec<PathBuf>> {
+fn theme_files_for(
+    dir: &Path,
+    include_wallpaper: bool,
+    include_collection: bool,
+    public: bool,
+) -> Result<Vec<PathBuf>> {
     let package = theme::load(dir)?;
     let mut rels: Vec<PathBuf> = Vec::new();
     for rel in ["manifest.json", "manifest.txt", "LICENSE"] {
@@ -271,6 +276,21 @@ fn theme_files_for(dir: &Path, include_wallpaper: bool, public: bool) -> Result<
     if include_wallpaper && package.wallpaper.is_some() {
         roots.push("wallpaper".into());
     }
+    if let Some(collection) = package
+        .wallpaper_collection
+        .as_ref()
+        .filter(|_| include_collection)
+    {
+        let collection = if public {
+            collection.for_public_export()
+        } else {
+            collection.clone()
+        };
+        for relative in collection.resources() {
+            crate::wallpaper::catalog::bundled_file(dir, relative)?;
+            roots.push(relative.to_owned());
+        }
+    }
     for rel in roots {
         let rel = PathBuf::from(&rel);
         if safe_rel(&rel).is_err() || !dir.join(&rel).exists() {
@@ -313,7 +333,12 @@ fn export_files(name: &str, dir: &Path, options: &ExportOptions) -> Result<Vec<(
             .iter()
             .any(|a| a.kind == "wallpaper" && a.redistributable);
     let include_wallpaper = options.include_wallpaper && wallpaper_ok;
-    let rels = theme_files_for(dir, include_wallpaper, options.public)?;
+    let rels = theme_files_for(
+        dir,
+        include_wallpaper,
+        options.include_wallpaper,
+        options.public,
+    )?;
 
     // Only the look leaves the machine, even from themes saved before the
     // appearance filters existed (appearance.rs).
@@ -345,7 +370,7 @@ fn export_files(name: &str, dir: &Path, options: &ExportOptions) -> Result<Vec<(
             let mut text = String::from_utf8(bytes).unwrap_or_default();
             if key == APPLETSRC_REL {
                 text = keep_desktop_icons(&text, "");
-                if !include_wallpaper {
+                if !include_wallpaper || package.wallpaper_collection.is_some() {
                     text = crate::layout::without_wallpaper(&text);
                 }
             }
@@ -398,6 +423,15 @@ fn export_files(name: &str, dir: &Path, options: &ExportOptions) -> Result<Vec<(
             assets.retain(|a| a.get("redistributable").and_then(|r| r.as_bool()) == Some(true));
         }
         json["dependencies"] = serde_json::to_value(&deps)?;
+    }
+    if !options.include_wallpaper {
+        if let Some(manifest) = json.as_object_mut() {
+            manifest.remove("wallpaper_collection");
+        }
+    } else if options.public {
+        if let Some(collection) = &package.wallpaper_collection {
+            json["wallpaper_collection"] = serde_json::to_value(collection.for_public_export())?;
+        }
     }
     if !include_wallpaper {
         json["wallpaper"] = serde_json::Value::Null;
@@ -778,6 +812,14 @@ pub fn import(src: &Path, options: &ImportOptions) -> Result<ImportReport> {
 
     theme::drop_retired_targets(&mut package);
     theme::validate_assets(&package)?;
+    if let Some(collection) = &package.wallpaper_collection {
+        for relative in collection.resources() {
+            anyhow::ensure!(
+                manifest.files.contains_key(relative),
+                "Missing wallpaper collection resource: {relative}"
+            );
+        }
+    }
 
     let name = options.name.clone().unwrap_or_else(|| package.name.clone());
     validate_profile_name(&name)?;

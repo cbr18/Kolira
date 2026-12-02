@@ -274,6 +274,7 @@ install_gui() {
   for required in "$APP_SRC/src/__main__.py" "$APP_SRC/kolira-manager.sh" \
     "$APP_SRC/resources/kolira.desktop" \
     "$APP_SRC/resources/kolira-quick-switch.desktop" \
+    "$APP_SRC/resources/kolira-wallpaper-quick-switch.desktop" \
     "$APP_SRC/resources/icons/kolira-icon.svg"; do
     if [ ! -f "$required" ]; then
       warn "Missing source: $required"
@@ -313,6 +314,7 @@ install_gui() {
   backup "${BINDIR}/kolira-quick-switch" "bin/kolira-quick-switch"
   backup "$APPSDIR/kolira.desktop" "applications/kolira.desktop"
   backup "$APPSDIR/kolira-quick-switch.desktop" "applications/kolira-quick-switch.desktop"
+  backup "$APPSDIR/kolira-wallpaper-quick-switch.desktop" "applications/kolira-wallpaper-quick-switch.desktop"
 
   say "Copying application → $APPDIR"
   mkdir -p "$APPDIR"
@@ -401,6 +403,8 @@ LAUNCHER
     "$APPSDIR/kolira.desktop"
   install -m 644 "$APP_SRC/resources/kolira-quick-switch.desktop" \
     "$APPSDIR/kolira-quick-switch.desktop"
+  install -m 644 "$APP_SRC/resources/kolira-wallpaper-quick-switch.desktop" \
+    "$APPSDIR/kolira-wallpaper-quick-switch.desktop"
   install -m 644 "$APP_SRC/resources/icons/kolira-icon.svg" \
     "$ICONDIR/kolira-icon.svg"
   rm -f "$ICONDIR/kolira.svg"
@@ -443,6 +447,9 @@ register_gui() {
   fi
   if ! printf '%s\n' '{}' | "$cli" core quick_switch.install_shortcut >/dev/null; then
     warn "Quick Switch shortcut setup failed. Check the shortcut in Kolira Settings."
+  fi
+  if ! printf '%s\n' '{}' | "$cli" core quick_switch.install_wallpaper_shortcut >/dev/null; then
+    warn "Wallpaper Quick Switch shortcut setup failed. Check the shortcut in Kolira Settings."
   fi
 }
 

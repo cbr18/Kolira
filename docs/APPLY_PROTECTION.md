@@ -245,3 +245,10 @@ write, followed by the actual native state. Safety snapshots capture affected
 servers and checkpoint their state for rollback. Only existing sockets owned by
 the user are contacted, with server identity rechecked before each write; clients
 and sessions are never restarted. NO_APPLY disables these external operations.
+## Wallpaper operations
+
+Wallpaper-only Apply takes the same mutation lock and records an operation
+with a recovery snapshot of Plasma settings, the theme selection and the apply
+journal. It updates ownership of the wallpaper keys in the current theme's
+journal so that switching to a partial theme restores the preceding baseline.
+Download jobs run outside the appearance lock. See [Wallpaper Manager](WALLPAPER_MANAGER.md).

@@ -275,5 +275,72 @@
   ],
   "editor_themes": [],
   "app_coverage_revision": 5,
-  "app_coverage_omp_palette": "83995be94edd63efbb7d16c411582f59bc402ed714b8874a73d7ca9f562897ba"
+  "app_coverage_omp_palette": "83995be94edd63efbb7d16c411582f59bc402ed714b8874a73d7ca9f562897ba",
+  "wallpaper_collection": {
+    "items": [
+      {
+        "id": "frutiger-aero-light-wall-1",
+        "title": "Blue sky with wisps of cloud on a clear summer morning.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Blue_sky_with_wisps_of_cloud_on_a_clear_summer_morning.jpg/3840px-Blue_sky_with_wisps_of_cloud_on_a_clear_summer_morning.jpg",
+          "size": 927077,
+          "sha256": "7e62b5a5ae2ae0252470b5f0ba6254af0f21573251ee97811e68d67caeefcd24"
+        },
+        "metadata": {
+          "author": "Tom Axford 1",
+          "license": "CC BY-SA 4.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Blue_sky_with_wisps_of_cloud_on_a_clear_summer_morning.jpg",
+          "attribution": "\"Blue sky with wisps of cloud on a clear summer morning.jpg\" by Tom Axford 1, CC BY-SA 4.0.",
+          "width": 5184,
+          "height": 3888,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "frutiger-aero-light-wall-2",
+        "title": "Krasnoyarsk under blue sky and white clouds, Krasnoyarsk, Russia.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Krasnoyarsk_under_blue_sky_and_white_clouds%2C_Krasnoyarsk%2C_Russia.jpg/3840px-Krasnoyarsk_under_blue_sky_and_white_clouds%2C_Krasnoyarsk%2C_Russia.jpg",
+          "size": 2165152,
+          "sha256": "80649aeb91c6f889b960b87503488cf1aefd02faaaeb3aea9e9e4c5d6f0dbe8e"
+        },
+        "metadata": {
+          "author": "Vyacheslav Argenberg",
+          "license": "CC BY 4.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:Krasnoyarsk_under_blue_sky_and_white_clouds,_Krasnoyarsk,_Russia.jpg",
+          "attribution": "\"Krasnoyarsk under blue sky and white clouds, Krasnoyarsk, Russia.jpg\" by Vyacheslav Argenberg, CC BY 4.0.",
+          "width": 6000,
+          "height": 4000,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      },
+      {
+        "id": "frutiger-aero-light-wall-3",
+        "title": "A vibrant blue swimming pool features white metal ladders against a clear sky.jpg",
+        "type": "image",
+        "source": {
+          "kind": "remote",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/A_vibrant_blue_swimming_pool_features_white_metal_ladders_against_a_clear_sky.jpg/3840px-A_vibrant_blue_swimming_pool_features_white_metal_ladders_against_a_clear_sky.jpg",
+          "size": 1384799,
+          "sha256": "5f449b75466eba68ede8470d208053b8701063b8e71670b9f877c1f68c0e462b"
+        },
+        "metadata": {
+          "author": "Shixart1985",
+          "license": "CC BY 2.0",
+          "original_url": "https://commons.wikimedia.org/wiki/File:A_vibrant_blue_swimming_pool_features_white_metal_ladders_against_a_clear_sky.jpg",
+          "attribution": "\"A vibrant blue swimming pool features white metal ladders against a clear sky.jpg\" by Shixart1985, CC BY 2.0.",
+          "width": 6016,
+          "height": 4016,
+          "redistributable": true,
+          "preview_redistributable": false
+        }
+      }
+    ]
+  }
 }

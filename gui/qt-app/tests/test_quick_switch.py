@@ -89,6 +89,74 @@ def test_selection_never_touches_the_system(controller) -> None:
     assert controller.phase == "select"
 
 
+def test_wallpaper_quick_switch_lists_only_ready_items(controller, monkeypatch) -> None:
+    controller._wallpaper_mode = True
+    controller._wallpaper_data = {
+        "theme": "b",
+        "active_theme": "b",
+        "providers": [{"types": ["image", "video"]}],
+        "items": [
+            {"id": "still", "title": "Still", "type": "image", "active": True,
+             "local_path": "/tmp/still.jpg", "provider_available": True},
+            # Not downloaded yet: stays in the full GUI only.
+            {"id": "pending", "title": "Pending", "type": "image",
+             "source": {"kind": "remote"}},
+            {"id": "clip", "title": "Clip", "type": "video",
+             "source": {"kind": "remote"}, "provider_available": True,
+             "local_path": "/tmp/verified.webm"},
+        ],
+    }
+    requested = []
+    monkeypatch.setattr(controller, "_wallpaper_transfer", lambda method, item: requested.append((method, item)))
+    monkeypatch.setattr(controller, "_start_apply", lambda item: requested.append(("apply", item)))
+    controller._set_phase("select")
+    controller.selectWallpaperType("image")
+    # Only the ready image is offered; the not-downloaded one is GUI-only.
+    assert [card["id"] for card in controller._themes] == ["still"]
+    controller.nextWallpaperType()
+    assert controller.current["id"] == "clip"
+    assert requested == []
+    controller.confirm()
+    assert controller.phase == "closing"
+    controller.beginApply()
+    assert requested == [("apply", "clip")]
+
+
+def test_wallpaper_progress_updates_do_not_rebuild_the_carousel(controller, monkeypatch) -> None:
+    controller._wallpaper_mode = True
+    controller._wallpaper_data = {
+        "theme": "b",
+        "active_theme": "b",
+        "providers": [{"types": ["image"]}],
+        "items": [
+            {"id": "still", "title": "Still", "type": "image", "active": True,
+             "local_path": "/tmp/still.jpg", "provider_available": True},
+        ],
+    }
+    controller._set_phase("select")
+    controller.selectWallpaperType("image")
+
+    themes: list[int] = []
+    indexes: list[int] = []
+    controller.themesChanged.connect(lambda: themes.append(1))
+    controller.indexChanged.connect(lambda: indexes.append(1))
+
+    # Same visible set, only a progress field changes: the model must NOT be
+    # rebuilt (that would reset the carousel and make the wallpapers flip).
+    controller._wallpaper_data["items"][0]["download"] = {"status": "ready", "received": 10}
+    controller._update_wallpaper_cards()
+    assert themes == []
+    assert indexes
+
+    # A new ready item appears: the set changes, so the model is rebuilt once.
+    controller._wallpaper_data["items"].append(
+        {"id": "second", "title": "Second", "type": "image",
+         "local_path": "/tmp/second.jpg", "provider_available": True})
+    controller._update_wallpaper_cards()
+    assert themes == [1]
+    assert [card["id"] for card in controller._themes] == ["still", "second"]
+
+
 def test_prepare_blockers_are_shown_instead_of_applying(controller, monkeypatch) -> None:
     def fake_request(method, **_kwargs):
         if method == "quick_switch.get":

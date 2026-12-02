@@ -211,6 +211,56 @@ pub fn request(method: &str, args: &Value) -> Result<Value> {
         }
 
         "wallpaper.directory" => Ok(json!(wallpaper::gui_wallpaper_dir())),
+        "wallpaper.library_directory" => Ok(json!(wallpaper::catalog::library_dir())),
+        "wallpaper.download" => Ok(json!(wallpaper::download::start(
+            args["theme"].as_str(),
+            str_arg(args, "id")?,
+        )?)),
+        "wallpaper.cancel" => Ok(json!(wallpaper::download::cancel(str_arg(args, "id")?)?)),
+        "wallpaper.jobs" => Ok(json!(wallpaper::download::jobs()?)),
+        "wallpaper.cache.list" => Ok(json!(wallpaper::download::cached()?)),
+        "wallpaper.cache.remove" => {
+            wallpaper::download::remove_cached(str_arg(args, "id")?)?;
+            Ok(Value::Null)
+        }
+        "wallpaper.providers" => Ok(json!(wallpaper::provider::list())),
+        "wallpaper.current_state" => wallpaper::manager::current(),
+        "wallpaper.model" => wallpaper::manager::model(args["theme"].as_str()),
+        "wallpaper.prefetch" => wallpaper::manager::prefetch(args["theme"].as_str()),
+        "wallpaper.apply" => wallpaper::manager::apply(
+            args["theme"].as_str(),
+            str_arg(args, "id")?,
+            args["scaling"].as_str(),
+        ),
+        "wallpaper.catalog" => Ok(json!(wallpaper::catalog::list(args["theme"].as_str())?)),
+        "wallpaper.catalog.add" => {
+            let kind = serde_json::from_value(args["type"].clone())?;
+            let source = serde_json::from_value(args["source"].clone())?;
+            Ok(json!(wallpaper::catalog::add(
+                str_arg(args, "theme")?,
+                kind,
+                str_arg(args, "title")?,
+                source,
+            )?))
+        }
+        "wallpaper.catalog.remove" => {
+            wallpaper::catalog::remove(str_arg(args, "theme")?, str_arg(args, "id")?)?;
+            Ok(Value::Null)
+        }
+        "wallpaper.catalog.hide" => {
+            wallpaper::catalog::set_hidden(
+                str_arg(args, "theme")?,
+                str_arg(args, "id")?,
+                args["hidden"]
+                    .as_bool()
+                    .context("Expected hidden boolean")?,
+            )?;
+            Ok(Value::Null)
+        }
+        "wallpaper.catalog.default" => {
+            wallpaper::catalog::set_default(str_arg(args, "theme")?, args["id"].as_str())?;
+            Ok(Value::Null)
+        }
 
         "profile.summaries" => crate::bundle_view::summaries(args),
         "profile.live_summary" => Ok(crate::bundle_view::live_summary()),
@@ -360,6 +410,17 @@ pub fn request(method: &str, args: &Value) -> Result<Value> {
         "settings.get" => Ok(settings()),
         "quick_switch.get" => Ok(crate::quick_switch::get()),
         "quick_switch.install_shortcut" => crate::quick_switch::install_shortcut(),
+        "quick_switch.install_wallpaper_shortcut" => {
+            crate::quick_switch::install_wallpaper_shortcut()
+        }
+        "quick_switch.wallpaper_shortcut" => crate::quick_switch::configure_wallpaper_shortcut(
+            str_arg(args, "hotkey")?,
+            i32::try_from(
+                args["key_code"]
+                    .as_i64()
+                    .context("Expected shortcut key code")?,
+            )?,
+        ),
         "quick_switch.cards" => crate::quick_switch::cards(),
         "quick_switch.prepare" => crate::preview::prepare(args),
         "quick_switch.thumbnail" => crate::quick_switch::thumbnail(str_arg(args, "name")?),

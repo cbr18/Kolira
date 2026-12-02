@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 
 import "CardGeometry.js" as Geometry
 
@@ -57,6 +58,25 @@ Item {
     }
 
     property string searchText: ""
+    readonly property var download: root.current ? root.current.download : null
+    readonly property bool downloading: !!download && download.status === "running"
+
+    function wallpaperTypeLabel(kind) {
+        if (kind === "image") return qsTr("Images")
+        if (kind === "video") return qsTr("Videos")
+        return kind
+    }
+
+    function wallpaperStatus() {
+        if (!root.current || !root.current.id) return qsTr("No wallpapers of this type")
+        if (root.current.active) return qsTr("Active")
+        if (root.downloading) return qsTr("Downloading")
+        if (root.download && root.download.status === "unavailable") return qsTr("Source unavailable")
+        if (root.download && root.download.status === "error") return qsTr("Download failed")
+        if (!root.current.provider_available) return qsTr("Requires a wallpaper plugin")
+        if (root.current.local_path) return qsTr("Ready")
+        return root.current.source.kind === "remote" ? qsTr("Not downloaded") : qsTr("File unavailable")
+    }
 
     focus: true
 
@@ -162,6 +182,23 @@ Item {
     }
 
     // ── footer ───────────────────────────────────────────────────────────────
+    Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: Math.round(root.height * 0.05)
+        visible: quickSwitch.wallpaperMode && root.phase === "select" && root.primary
+        spacing: 8
+        Repeater {
+            model: quickSwitch.wallpaperTypes
+            Button {
+                required property string modelData
+                text: root.wallpaperTypeLabel(modelData)
+                highlighted: modelData === quickSwitch.wallpaperType
+                onClicked: quickSwitch.selectWallpaperType(modelData)
+            }
+        }
+    }
+
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
@@ -176,10 +213,40 @@ Item {
                   : ((root.current && root.current.name) ? root.current.name : "")
             color: "#f2f2f4"
             font.pixelSize: 18
+            textFormat: Text.PlainText
+        }
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: quickSwitch.wallpaperMode
+            text: root.wallpaperStatus()
+            color: "#f2f2f4"
+            ToolTip.visible: hovered && !!root.download && !!root.download.error
+            ToolTip.text: root.download && root.download.error ? root.download.error : ""
+            HoverHandler { id: statusHover }
+            property bool hovered: statusHover.hovered
+        }
+        ProgressBar {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: root.progressTrackWidth
+            visible: quickSwitch.wallpaperMode && root.downloading
+            indeterminate: root.downloading && !root.download.total
+            value: root.downloading && root.download.total ? root.download.received / root.download.total : 0
+            Accessible.name: qsTr("Download progress")
+        }
+        Button {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: quickSwitch.wallpaperMode && !quickSwitch.previewOnly && !!root.current.id
+                && (root.downloading || !!root.current.local_path || root.current.source.kind === "remote")
+            enabled: root.downloading || !root.current.local_path || root.current.provider_available
+            text: root.downloading ? qsTr("Cancel") : root.current.local_path ? qsTr("Apply")
+                : root.download && root.download.error ? qsTr("Retry") : qsTr("Download")
+            onClicked: root.downloading ? quickSwitch.cancelWallpaperDownload() : quickSwitch.confirm()
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: quickSwitch.previewOnly
+            text: quickSwitch.wallpaperMode
+                  ? qsTr("← → select · Tab change type · Enter confirm · Esc close")
+                  : quickSwitch.previewOnly
                   ? qsTr("Предпросмотр — тема не применяется")
                   : qsTr("← → выбор · Enter применить · Esc закрыть · печатайте для поиска")
             color: "#9a9aa4"
@@ -445,6 +512,9 @@ Item {
             event.accepted = true
         } else if (event.key === Qt.Key_Right) {
             quickSwitch.step(1)
+            event.accepted = true
+        } else if (event.key === Qt.Key_Tab && quickSwitch.wallpaperMode) {
+            quickSwitch.nextWallpaperType()
             event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             quickSwitch.confirm()

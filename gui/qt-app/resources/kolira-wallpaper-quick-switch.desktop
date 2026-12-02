@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Kolira Wallpaper Quick Switch
+Name[ru]=Kolira — быстрое переключение обоев
+Exec=kolira-quick-switch --wallpapers
+TryExec=kolira-quick-switch
+Icon=kolira-icon
+Terminal=false
+NoDisplay=true
+StartupNotify=false
+Categories=Settings;DesktopSettings;Qt;KDE;
+X-KDE-GlobalAccel-CommandShortcut=true

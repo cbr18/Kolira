@@ -20,8 +20,9 @@ from core.protocol import (
     ProfileInfo, Component, AppStatus, AppSettings, CustomComponent
 )
 from core import CoreFactory
-from core.cli_core import resolve_cli_bin
+from core.cli_core import core_request, resolve_cli_bin
 from core.paths import profile_dir, validate_profile_name
+from core.wallpaper_presentation import wallpaper_model_urls
 from .theme_bundle import ThemeBundleController
 from .palette import PaletteController
 from .dependencies import DependencyController
@@ -918,6 +919,7 @@ class WallpaperController(QObject):
     operationFinished = Signal(bool, str)
     busyChanged = Signal()
     refreshingChanged = Signal()
+    catalogChanged = Signal()
 
     def __init__(self, parent: Optional[QObject] = None):
         super().__init__(parent)
@@ -930,6 +932,82 @@ class WallpaperController(QObject):
         self._refresh_timer = QTimer(self)
         self._refresh_timer.setSingleShot(True)
         self._refresh_timer.timeout.connect(self._delayed_refresh)
+        self._catalog: dict = {}
+        self._catalog_theme = ""
+        self._catalog_loading = False
+        self._catalog_queued = False
+
+    @Property("QVariantMap", notify=catalogChanged)
+    def catalog(self) -> dict:
+        return self._catalog
+
+    @Slot(str)
+    def openCatalog(self, theme: str) -> None:
+        self._catalog_theme = theme
+        self.refreshCatalog()
+
+    @Slot()
+    def refreshCatalog(self) -> None:
+        if self._catalog_loading:
+            self._catalog_queued = True
+            return
+        self._catalog_loading = True
+        theme = self._catalog_theme
+        payload = {}
+        prefetched = {"started": 0}
+
+        def work():
+            arguments = {"theme": theme} if theme else {}
+            payload.update(wallpaper_model_urls(core_request("wallpaper.model", **arguments)))
+            # Best-effort background prefetch of the theme's remote photos so
+            # they become ready without an explicit Download. Never fatal.
+            try:
+                result = core_request("wallpaper.prefetch", **arguments) or {}
+                prefetched["started"] = len(result.get("started") or [])
+            except Exception:  # noqa: BLE001 - prefetch is best-effort
+                pass
+            return True, ""
+
+        def done(ok, message):
+            self._catalog_loading = False
+            if theme == self._catalog_theme:
+                if ok and self._catalog != payload:
+                    self._catalog = payload
+                    self.catalogChanged.emit()
+                elif not ok:
+                    self.operationFinished.emit(False, localize(message))
+            # A fresh prefetch that started workers must be reflected: read the
+            # model again so the download state (and the progress timer) appear.
+            if prefetched["started"] and theme == self._catalog_theme:
+                self.refreshCatalog()
+                return
+            if self._catalog_queued:
+                self._catalog_queued = False
+                self.refreshCatalog()
+
+        _run_async(self, work, done)
+
+    @Slot(str, "QVariantMap")
+    def catalogAction(self, method: str, arguments: dict) -> None:
+        methods = {
+            "add": "wallpaper.catalog.add", "remove": "wallpaper.catalog.remove",
+            "hide": "wallpaper.catalog.hide", "default": "wallpaper.catalog.default",
+            "apply": "wallpaper.apply", "download": "wallpaper.download",
+            "cancel": "wallpaper.cancel", "cache_remove": "wallpaper.cache.remove",
+        }
+        if method not in methods:
+            return
+        request = {"theme": self._catalog.get("theme"), **arguments}
+        if method == "add" and request["source"].get("kind") == "local":
+            source = dict(request["source"])
+            source["path"] = QUrl(source["path"]).toLocalFile()
+            request["source"] = source
+
+        def work():
+            core_request(methods[method], **request)
+            return True, ""
+
+        self._start_operation(method, work)
 
     @Property(str, notify=currentWallpaperChanged)
     def currentWallpaper(self) -> str:
@@ -1005,6 +1083,8 @@ class WallpaperController(QObject):
     def _on_operation_finished(self, success: bool, message: str) -> None:
         self._set_busy(False)
         self.operationFinished.emit(success, message)
+        if self._catalog:
+            self.refreshCatalog()
         if success:
             self._refresh_timer.start(500)
 
@@ -1432,6 +1512,42 @@ class SettingsController(QObject):
         self._set_quick_switch_shortcut(
             sequence.toString(QKeySequence.SequenceFormat.PortableText), self.quickSwitchEnabled
         )
+
+    @Property(str, notify=quickSwitchChanged)
+    def wallpaperQuickSwitchHotkey(self) -> str:
+        return str(self._quick_switch().get("wallpaper_hotkey") or "")
+
+    @Property(bool, notify=quickSwitchChanged)
+    def wallpaperQuickSwitchConflict(self) -> bool:
+        return bool(self._quick_switch().get("wallpaper_shortcut_conflict"))
+
+    @Slot(QKeySequence)
+    def recordWallpaperQuickSwitchHotkey(self, sequence: QKeySequence) -> None:
+        if self._quick_switch_shortcut_busy:
+            return
+        if sequence.count() > 1 or (sequence.count() == 1 and sequence[0].key() == Qt.Key.Key_unknown):
+            self._quick_switch_shortcut_error = self.tr("Choose a valid shortcut.")
+            self.quickSwitchChanged.emit()
+            return
+        key = sequence.toString(QKeySequence.SequenceFormat.PortableText)
+        code = sequence[0].toCombined() if sequence.count() else 0
+        data = {}
+
+        def apply():
+            data.update(core_request("quick_switch.wallpaper_shortcut", hotkey=key, key_code=code))
+            return True, ""
+
+        def finished(success, message):
+            if success:
+                self._quick_switch_cache = data
+            self._quick_switch_shortcut_busy = False
+            self._quick_switch_shortcut_error = "" if success else localize(message)
+            self.quickSwitchChanged.emit()
+
+        self._quick_switch_shortcut_busy = True
+        self._quick_switch_shortcut_error = ""
+        self.quickSwitchChanged.emit()
+        _run_async(self, apply, finished)
 
     def _set_quick_switch_shortcut(self, key: str, enabled: bool) -> None:
         if self._quick_switch_shortcut_busy:
