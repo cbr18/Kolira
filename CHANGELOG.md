@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Исправлена палитра тем `everforest`, `glass` и `Paper`: их
+  `.config/kolira/palette.json` содержал палитру Dracula (`source: gallery:dracula`),
+  из-за чего градиент Zen и прочие потребители палитры рисовались в цветах Dracula,
+  хотя `kdeglobals`/`user.js` были в родных цветах темы. Файл приведён к правильной
+  палитре темы (как в `nvim`/`vim` того же пакета).
+
 ## 0.9.7 — 2026-12-02
 
 - При регистрации Quick Switch Kolira активирует действие в KGlobalAccel,
