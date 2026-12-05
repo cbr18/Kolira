@@ -279,10 +279,8 @@
         "title": "PIA17172 Saturn eclipse mosaic bright crop.jpg",
         "type": "image",
         "source": {
-          "kind": "remote",
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/PIA17172_Saturn_eclipse_mosaic_bright_crop.jpg/3840px-PIA17172_Saturn_eclipse_mosaic_bright_crop.jpg",
-          "size": 306577,
-          "sha256": "7d73e525560d138225c4f4d67bba3b2a52da666fd4c4a88c42ea75208eaffdff"
+          "kind": "bundled",
+          "path": "wallpaper-collection/PIA17172 Saturn eclipse mosaic bright crop.jpg"
         },
         "metadata": {
           "author": "NASA / JPL-Caltech / Space Science Institute",
@@ -296,45 +294,20 @@
         }
       },
       {
-        "id": "glass-wall-2",
-        "title": "Large panorama of the full moon.jpg",
+        "id": "glass-twilight-gaze",
+        "title": "Twilight Gaze",
         "type": "image",
         "source": {
           "kind": "remote",
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Large_panorama_of_the_full_moon.jpg/3840px-Large_panorama_of_the_full_moon.jpg",
-          "size": 834435,
-          "sha256": "68c5978115968be1d247adf9b6d00af0e9f71bb6545b6c07da988f2a7ca59633"
+          "url": "https://backiee.com/static/wallpapers/3840x2160/269523.jpg",
+          "size": 815895,
+          "sha256": "60bb7c8e58786e8c1d6ff4dce303bf530d89ac63ee34a4eaa30a05c1d420503b"
         },
         "metadata": {
-          "author": "Astrobond",
-          "license": "CC BY-SA 4.0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:Large_panorama_of_the_full_moon.jpg",
-          "attribution": "\"Large panorama of the full moon.jpg\" by Astrobond, CC BY-SA 4.0.",
-          "width": 14000,
-          "height": 14000,
-          "redistributable": true,
-          "preview_redistributable": false
-        }
-      },
-      {
-        "id": "glass-wall-3",
-        "title": "The Moon under another light (potw2441a).jpg",
-        "type": "image",
-        "source": {
-          "kind": "remote",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/The_Moon_under_another_light_%28potw2441a%29.jpg",
-          "size": 4406726,
-          "sha256": "0820ad3919135b1f9235a03b736e1a9a5c73a0b1e9fa09a9490b06c218f7bbaa"
-        },
-        "metadata": {
-          "author": "S. Otarola/ESO",
-          "license": "CC BY 4.0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:The_Moon_under_another_light_(potw2441a).jpg",
-          "attribution": "\"The Moon under another light (potw2441a).jpg\" by S. Otarola/ESO, CC BY 4.0.",
-          "width": 3411,
-          "height": 5117,
-          "redistributable": true,
-          "preview_redistributable": false
+          "original_url": "https://backiee.com/wallpaper/twilight-gaze-over-the-cityscape/169523",
+          "width": 3840,
+          "height": 2160,
+          "redistributable": false
         }
       }
     ]

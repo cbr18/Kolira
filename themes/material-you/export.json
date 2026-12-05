@@ -55,7 +55,7 @@
     ".config/nvim/kolira-palette.json": "e2ad7baa0401d37c86cf8531d6b49ad2037f942161784676bd6215c668a08083",
     ".config/oh-my-posh/kolira.omp.json": "73c18243d944a03ca47e447c8d4fe6ff96b7f99dc9f2715fc4fa8d9f0d8656b0",
     ".config/opencode/cli.json": "4c7ce99a4378de46efc549c6f8e80c53862ea41d1c2cdc68d1980d1c661d915e",
-    ".config/plasma-org.kde.plasma.desktop-appletsrc": "0d24147c873f5bb51252482ad292abd109420943a6a74ded5340719c30c4cf8a",
+    ".config/plasma-org.kde.plasma.desktop-appletsrc": "8329faa6b6bede5e2acd97907c511bde9472de039908d81df93660362696a0e4",
     ".config/plasmarc": "df1d02122b1e512ff764aaa8bc8c1e49f3bc8e6c08dff9b4174e4871eaa7fcb6",
     ".config/plasmashellrc": "b9b6196220fe9b3f487e15dfef7aa3734e9aad3ee9484fffdc55dd46a91f4592",
     ".config/rofi/themes/kolira.rasi": "c6e8bffa3f8fa9ffb2c9cdc76fe3943f7403318bc414f3788290f545d589fbb2",
@@ -85,8 +85,9 @@
     "manifest.json": "0b8201af77ad79b5c8b7ece343523877ab77b3483af01ffa627d00b7f2eb7c6b",
     "manifest.txt": "77f905cd2e1fd48f92efa0d5c8a07a33f12ccb6509daad7330a338a3a46d9067",
     "obsidian/vault/.obsidian/appearance.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
-    "theme.json": "d666219c2b28cb523e0f2e6a0caa6055872b946e623a1e5fa698bc35d4ba8a66",
-    "wallpaper/dracula-kde.png": "ea3b30412f97bc24c74707930253135d4b2ac247c43d4887ca00062cc5272d22",
-    "wallpaper/source": "47645aa7576ec3ce19752e66897b341efadf2ca961ba333cf85e1a6e417f2803"
+    "theme.json": "ef752d6c7a084b45e721af836e5eb6ed2b1447a801c4ab0efb1f75a90b41fca1",
+    "wallpaper-collection/Blue-pink-orange sky at sunset, Woodbine Beach,.jpg": "c78250e23ad09dd3c2544cd70beda72caa6b7185a032468077951a9186fad23b",
+    "wallpaper-collection/Pixellated Gradient Blue (7251980982).jpg": "d0b141c238570859c5a68e654ba0afd9f4771bc483557ad6312a31f887754365",
+    "wallpaper/shallow-waters-tinos.jpg": "9e95494d54bb7b15797e98d4bd02d2653d342b6fefc0cbbc52f2036835ff6c0f"
   }
 }

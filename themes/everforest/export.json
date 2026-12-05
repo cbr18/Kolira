@@ -43,7 +43,7 @@
     ".config/kitty/kolira.conf": "1b4463bcbfbcabc36c519dbb58eb6b7ef307c3c82d17df90b1833cc8be81fd29",
     ".config/klassy/klassyrc": "eff0f0384cd8e72dbf7d33526ebd0d02136bcf8a190ba108c45314bf6ae0250c",
     ".config/klassy/windecopresetsrc": "b6d07d0a648895c79deebbf53a9b9a506998a7ae6e89ae51594efcd4a2ff6d8b",
-    ".config/kolira/palette.json": "a624e6cdceaa568bdb0f92dae80243dcc00febd0758a36adb04685817db0f676",
+    ".config/kolira/palette.json": "e7b1faaa9816c837252b2f2d2f3e6c90893e81af91fd05f1ccc752229378432e",
     ".config/kwinrc": "5ff1882d6d52ab811d0bfdfd245dc2db8af4500d57550d0318429655506132b6",
     ".config/kwinrulesrc": "f72673fb198d76951b20290eb0d0e94d2e3e364c0d60b0df460e7f79d18ec788",
     ".config/lazygit/config.yml": "372c473d5c469583cc630c15bb165d9057ab9f7d1a215930f0674079fde9a309",
@@ -55,7 +55,7 @@
     ".config/nvim/kolira-palette.json": "63cdaf8eaea748472566613339af1988c47e211e4a8e8488da2856211d8d2fed",
     ".config/oh-my-posh/kolira.omp.json": "780ad132651f079084cb83e1c139f7d603fecc3e89fcbd0fe2aa09c334387d7a",
     ".config/opencode/cli.json": "4c7ce99a4378de46efc549c6f8e80c53862ea41d1c2cdc68d1980d1c661d915e",
-    ".config/plasma-org.kde.plasma.desktop-appletsrc": "a0a6a8050a6434279c386a3996671220e7b712b77d794447f764638902385ec4",
+    ".config/plasma-org.kde.plasma.desktop-appletsrc": "c59de3807a1a4ebe43f642efe915963deda839ccf921c8f113c4b15bb6aaa5dc",
     ".config/plasmarc": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     ".config/plasmashellrc": "0d2631c02c848f1692dd16c7f4619683ec959a498da0f46feafd5d6e61d393a8",
     ".config/rofi/themes/kolira.rasi": "2c45e75ad4c494e01631c55786de4bb61fd3bd4822953b725b4c9b46ad575991",
@@ -85,10 +85,11 @@
     "manifest.json": "1b2ebce393bebf968998694f65be20f2b1d5c275aabe07afb4bb167e93add91f",
     "manifest.txt": "4db32fc12f7a97d9e8ec3ceef4d8ee7fad622f7258b3ddef13da010dd4222701",
     "obsidian/vault/.obsidian/appearance.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "theme.json": "a4400bd12df1e0ef004edcc5c33969385491d86a681039df40447b02f5a44c54",
-    "wallpaper-collection/clouds.jpg": "307919fa1b2022f730ecd76d0ddeba4e0819a89cc4bf1d52bbb0ca4189921bb2",
-    "wallpaper-collection/rainbow.jpg": "5d9291f079d8b74dbd6811e38fbbbdab6f110f99f017973df433f733c1d72a7e",
-    "wallpaper/les_derevia_mrachnyj_125841_2560x1440.jpg": "4c16f4b4943462780bad7b800c668e02e28cd1619f9286195d6aaab5f654d3c7",
-    "wallpaper/source": "4b1f50f8210dd2797a236581a1e382829b0cdf8ca35ec048fe74154dd7303b06"
+    "theme.json": "f2a3f202492d12014643bdd3caaae666da76ba19a4e71daee12483fb4886eb2e",
+    "wallpaper-collection/Dark Forest Mystery.jpg": "d4c61bf724adbb13b0beb575333f58fd7debceff288f3b2639adccfdbb1cc41b",
+    "wallpaper-collection/Moonlit Forest Silhouette.jpg": "792237214db8b300fe87a1a2a76166be0e6a5984fbf638f6fd4053eb51a98269",
+    "wallpaper-collection/haunted-gothic-forest.jpg": "3f5d9d810383d8323d9ecd6dff0449afd6d0c6ca724392bfb250f4f0c9fe20a0",
+    "wallpaper-collection/misty-forest-path.jpg": "0df32b9db9a3559269b90a09d87a0c3792b148719d6d57a585ceb3acd866a520",
+    "wallpaper/les_derevia_mrachnyj_125841_2560x1440.jpg": "4c16f4b4943462780bad7b800c668e02e28cd1619f9286195d6aaab5f654d3c7"
   }
 }

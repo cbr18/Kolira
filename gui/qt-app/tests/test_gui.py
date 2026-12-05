@@ -2029,17 +2029,10 @@ def test_settings_page_uses_valid_types() -> None:
     )
 
 
-def test_wallpaper_dir_picker_and_async_preview() -> None:
-    """ROADMAP §2: папка обоев выбирается диалогом; preview грузится async."""
-    settings_qml = (PROJECT_ROOT / "qml" / "pages" / "SettingsPage.qml").read_text()
-    assert "import QtQuick.Dialogs" in settings_qml
-    assert "FolderDialog" in settings_qml
-    assert "wallpaperDirDialog.open()" in settings_qml
-    # url → обычный путь: в настройках храним строку, не file:// URL.
-    assert "settingsController.setWallpaperDirectoryUrl(selectedFolder)" in settings_qml
-    assert "Not implemented yet" not in settings_qml
-
+def test_theme_wallpaper_folder_and_async_preview() -> None:
     wallpaper_page = (PROJECT_ROOT / "qml" / "pages" / "WallpapersPage.qml").read_text()
+    assert "wallpaperController.openThemeFolder()" in wallpaper_page
+    assert "wallpaperController.watchCatalog(visible)" in wallpaper_page
     assert "asynchronous: true" in wallpaper_page
     assert "BusyIndicator" in wallpaper_page
 

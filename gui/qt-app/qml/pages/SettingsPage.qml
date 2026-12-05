@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami 2.20 as Kirigami
 import org.kde.kirigami.platform as Platform
@@ -14,15 +13,6 @@ Kirigami.ScrollablePage {
     title: qsTr("Settings")
 
     readonly property bool glassMode: themeController.isGlass
-
-    FolderDialog {
-        id: wallpaperDirDialog
-        title: qsTr("Choose wallpaper directory")
-        currentFolder: settingsController.wallpaperDirectory !== ""
-            ? Qt.url("file://" + settingsController.wallpaperDirectory)
-            : ""
-        onAccepted: settingsController.setWallpaperDirectoryUrl(selectedFolder)
-    }
 
     background: Rectangle {
         color: page.glassMode ? ThemeColors.glassPanel() : ThemeColors.pageBg(page.glassMode)
@@ -131,51 +121,6 @@ Kirigami.ScrollablePage {
                             availableComponents: settingsController.availableComponents
                             glassMode: page.glassMode
                             onSelectionChanged: (components) => settingsController.customComponents = components
-                        }
-                    }
-                }
-            }
-        }
-
-        // ─── Wallpaper Settings ───
-        Kirigami.Card {
-            Layout.fillWidth: true
-
-            background: Rectangle {
-                radius: Platform.Units.smallSpacing
-                border.width: 1
-                color: ThemeColors.cardBg(page.glassMode)
-                border.color: ThemeColors.cardBorder(page.glassMode)
-            }
-
-            contentItem: ColumnLayout {
-                spacing: Platform.Units.mediumSpacing
-
-                Kirigami.Heading {
-                    level: 2
-                    text: qsTr("Wallpaper")
-                    color: ThemeColors.fgColor(page.glassMode)
-                }
-
-                Kirigami.FormLayout {
-                    Layout.fillWidth: true
-
-                    RowLayout {
-                        Kirigami.FormData.label: qsTr("Wallpaper directory")
-
-                        TextField {
-                            Layout.fillWidth: true
-                            text: settingsController.wallpaperDirectory
-                            placeholderText: qsTr("Automatic: XDG Pictures/Wallpaper")
-                            onEditingFinished: settingsController.wallpaperDirectory = text
-                        }
-                        AppButton {
-                            icon.name: "folder-open"
-                            flat: true
-                            Accessible.name: qsTr("Choose wallpaper directory")
-                            ToolTip.text: qsTr("Choose a directory…")
-                            ToolTip.visible: hovered
-                            onClicked: wallpaperDirDialog.open()
                         }
                     }
                 }

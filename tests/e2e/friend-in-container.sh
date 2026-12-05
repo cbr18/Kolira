@@ -95,7 +95,7 @@ sleep 3
 python3 "$KIT/tests/e2e/snapshot.py" "$HOME" "$OUT/before.json"
 gtk_before="$(gsettings get org.gnome.desktop.interface gtk-theme) $(gsettings get org.gnome.desktop.interface color-scheme)"
 
-themes=${E2E_THEMES:-"frutiger-aero-light frutiger-aero Paper dracula everforest glass"}
+themes=${E2E_THEMES:-"frutiger-aero-light Paper dracula everforest glass"}
 for theme in $themes; do
   report="$OUT/apply-$theme.json"
   if kolira apply "$theme" --json >"$report" 2>"$OUT/apply-$theme.err"; then

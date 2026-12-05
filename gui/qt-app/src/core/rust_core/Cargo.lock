@@ -539,7 +539,7 @@ dependencies = [
 
 [[package]]
 name = "kolira_core"
-version = "0.9.7"
+version = "0.9.8"
 dependencies = [
  "anyhow",
  "chrono",
@@ -548,6 +548,7 @@ dependencies = [
  "flate2",
  "image",
  "lz4",
+ "percent-encoding",
  "rustix 1.1.6",
  "serde",
  "serde_json",

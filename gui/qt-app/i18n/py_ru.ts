@@ -4,102 +4,102 @@
 <context>
     <name>AppThemeCore</name>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="330" />
+        <location filename="../src/core/i18n_strings.py" line="336" />
         <source>kolira is not available: %s</source>
         <translation>kolira недоступен: %s</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="331" />
+        <location filename="../src/core/i18n_strings.py" line="337" />
         <source>Unknown field: %s</source>
         <translation>Неизвестное поле: %s</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="332" />
+        <location filename="../src/core/i18n_strings.py" line="338" />
         <source>Invalid value for %s: %r</source>
         <translation>Недопустимое значение для %s: %r</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="333" />
+        <location filename="../src/core/i18n_strings.py" line="339" />
         <source>%s staged — press Apply</source>
         <translation>%s: изменение подготовлено — нажмите «Применить»</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="334" />
+        <location filename="../src/core/i18n_strings.py" line="340" />
         <source>Nothing to apply</source>
         <translation>Применять нечего</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="335" />
+        <location filename="../src/core/i18n_strings.py" line="341" />
         <source>Applied %s change(s)</source>
         <translation>Применено изменений: %s</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="336" />
+        <location filename="../src/core/i18n_strings.py" line="342" />
         <source>No active profile</source>
         <translation>Нет активной темы</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="337" />
+        <location filename="../src/core/i18n_strings.py" line="343" />
         <source>%s is not stored in the profile</source>
         <translation>%s не хранится в профиле</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="338" />
+        <location filename="../src/core/i18n_strings.py" line="344" />
         <source>Unknown reset target: %s</source>
         <translation>Неизвестная цель сброса: %s</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="339" />
+        <location filename="../src/core/i18n_strings.py" line="345" />
         <source>This field has no portable default; pick a value instead</source>
         <translation>У этого поля нет универсального значения по умолчанию; выберите значение</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="340" />
+        <location filename="../src/core/i18n_strings.py" line="346" />
         <source>Failed to write %s: %s</source>
         <translation>Не удалось записать %s: %s</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="341" />
+        <location filename="../src/core/i18n_strings.py" line="347" />
         <source>%s set</source>
         <translation>%s задано</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="342" />
+        <location filename="../src/core/i18n_strings.py" line="348" />
         <source>Unstaged: %s</source>
         <translation>Подготовленное изменение отменено: %s</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="343" />
+        <location filename="../src/core/i18n_strings.py" line="349" />
         <source>Nothing to undo</source>
         <translation>Нет изменений для отмены</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="344" />
+        <location filename="../src/core/i18n_strings.py" line="350" />
         <source>Undo failed: %s</source>
         <translation>Отмена не удалась: %s</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="345" />
+        <location filename="../src/core/i18n_strings.py" line="351" />
         <source>Undone: %s</source>
         <translation>Отменено: %s</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="346" />
+        <location filename="../src/core/i18n_strings.py" line="352" />
         <source>Discarded %s staged change(s)</source>
         <translation>Отброшено подготовленных изменений: %s</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="347" />
+        <location filename="../src/core/i18n_strings.py" line="353" />
         <source>No changes in this session</source>
         <translation>В этом сеансе нет изменений</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="348" />
+        <location filename="../src/core/i18n_strings.py" line="354" />
         <source>Reverted %s file(s)</source>
         <translation>Восстановлено файлов: %s</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="349" />
+        <location filename="../src/core/i18n_strings.py" line="355" />
         <source>Inspector session is closed</source>
         <translation>Сеанс инспектора закрыт</translation>
     </message>
@@ -334,351 +334,381 @@
     </message>
     <message>
         <location filename="../src/core/i18n_strings.py" line="260" />
+        <source>Wallpaper file is missing</source>
+        <translation>Файл обоев отсутствует</translation>
+    </message>
+    <message>
+        <location filename="../src/core/i18n_strings.py" line="261" />
+        <source>Invalid wallpaper URL</source>
+        <translation>Некорректная ссылка на обои</translation>
+    </message>
+    <message>
+        <location filename="../src/core/i18n_strings.py" line="262" />
+        <source>Wallpaper URL must use HTTPS without credentials or a fragment</source>
+        <translation>Нужна HTTPS-ссылка без учётных данных и фрагмента</translation>
+    </message>
+    <message>
+        <location filename="../src/core/i18n_strings.py" line="263" />
+        <source>Use a direct link to an image or video; the source returned a web page</source>
+        <translation>Источник вернул веб-страницу. Укажите прямую ссылку на фото или видео.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/i18n_strings.py" line="264" />
+        <source>A selected personal wallpaper is no longer available</source>
+        <translation>Один из выбранных файлов обоев больше недоступен</translation>
+    </message>
+    <message>
+        <location filename="../src/core/i18n_strings.py" line="265" />
+        <source>Invalid wallpaper collection</source>
+        <translation>Ошибка в описании коллекции обоев</translation>
+    </message>
+    <message>
+        <location filename="../src/core/i18n_strings.py" line="266" />
         <source>Settings file not found: %1</source>
         <translation>Файл настроек не найден: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="261" />
+        <location filename="../src/core/i18n_strings.py" line="267" />
         <source>%1 does not expose the current theme</source>
         <translation>%1 не предоставляет сведения о текущей теме</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="262" />
+        <location filename="../src/core/i18n_strings.py" line="268" />
         <source>%1 themes cannot be enumerated</source>
         <translation>Нельзя получить список тем %1</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="263" />
+        <location filename="../src/core/i18n_strings.py" line="269" />
         <source>%1 themes cannot be applied automatically</source>
         <translation>Темы %1 нельзя применять автоматически</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="264" />
+        <location filename="../src/core/i18n_strings.py" line="270" />
         <source>Could not parse Discord settings.json: %1</source>
         <translation>Не удалось прочитать settings.json Discord: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="265" />
+        <location filename="../src/core/i18n_strings.py" line="271" />
         <source>Application not detected</source>
         <translation>Приложение не найдено</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="266" />
+        <location filename="../src/core/i18n_strings.py" line="272" />
         <source>Not installed — only an old config was found</source>
         <translation>Не установлено — найден только старый конфиг</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="267" />
+        <location filename="../src/core/i18n_strings.py" line="273" />
         <source>Obsidian vault not found</source>
         <translation>Хранилище Obsidian не найдено</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="268" />
+        <location filename="../src/core/i18n_strings.py" line="274" />
         <source>btop config not found</source>
         <translation>Конфиг btop не найден</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="269" />
+        <location filename="../src/core/i18n_strings.py" line="275" />
         <source>Discord settings.json not found</source>
         <translation>Файл settings.json Discord не найден</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="270" />
+        <location filename="../src/core/i18n_strings.py" line="276" />
         <source>Application has no known theme settings command</source>
         <translation>Команда открытия настроек темы неизвестна</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="271" />
+        <location filename="../src/core/i18n_strings.py" line="277" />
         <source>Theme is empty</source>
         <translation>Тема не задана</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="272" />
+        <location filename="../src/core/i18n_strings.py" line="278" />
         <source>%1 theme set to %2</source>
         <translation>Тема %1 изменена на %2</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="273" />
+        <location filename="../src/core/i18n_strings.py" line="279" />
         <source>Opened %1</source>
         <translation>Открыто: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="274" />
+        <location filename="../src/core/i18n_strings.py" line="280" />
         <source>Launched %1</source>
         <translation>Запущено: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="275" />
+        <location filename="../src/core/i18n_strings.py" line="281" />
         <source>Removed %1</source>
         <translation>Удалено: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="276" />
+        <location filename="../src/core/i18n_strings.py" line="282" />
         <source>Reinstalled %1</source>
         <translation>Переустановлено: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="277" />
+        <location filename="../src/core/i18n_strings.py" line="283" />
         <source>Installed %1 in %2</source>
         <translation>Установлено: %1, терминал: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="278" />
+        <location filename="../src/core/i18n_strings.py" line="284" />
         <source>Preparing</source>
         <translation>Подготовка</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="279" />
+        <location filename="../src/core/i18n_strings.py" line="285" />
         <source>Applying</source>
         <translation>Применение</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="280" />
+        <location filename="../src/core/i18n_strings.py" line="286" />
         <source>Recovering</source>
         <translation>Восстановление</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="281" />
+        <location filename="../src/core/i18n_strings.py" line="287" />
         <source>Applied</source>
         <translation>Применено</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="282" />
+        <location filename="../src/core/i18n_strings.py" line="288" />
         <source>Completed</source>
         <translation>Завершено</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="283" />
+        <location filename="../src/core/i18n_strings.py" line="289" />
         <source>Rolled back</source>
         <translation>Выполнен откат</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="284" />
+        <location filename="../src/core/i18n_strings.py" line="290" />
         <source>Recovery failed</source>
         <translation>Ошибка восстановления</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="285" />
+        <location filename="../src/core/i18n_strings.py" line="291" />
         <source>Preparation failed</source>
         <translation>Ошибка подготовки</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="286" />
+        <location filename="../src/core/i18n_strings.py" line="292" />
         <source>Failed</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="287" />
+        <location filename="../src/core/i18n_strings.py" line="293" />
         <source>Cancelled</source>
         <translation>Отменено</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="288" />
+        <location filename="../src/core/i18n_strings.py" line="294" />
         <source>Skipped</source>
         <translation>Пропущено</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="289" />
+        <location filename="../src/core/i18n_strings.py" line="295" />
         <source>Running</source>
         <translation>Выполняется</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="290" />
+        <location filename="../src/core/i18n_strings.py" line="296" />
         <source>Pending</source>
         <translation>Ожидает</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="291" />
+        <location filename="../src/core/i18n_strings.py" line="297" />
         <source>Interrupted</source>
         <translation>Прервано</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="292" />
+        <location filename="../src/core/i18n_strings.py" line="298" />
         <source>Restored</source>
         <translation>Восстановлено</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="293" />
+        <location filename="../src/core/i18n_strings.py" line="299" />
         <source>Verified</source>
         <translation>Проверено</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="294" />
+        <location filename="../src/core/i18n_strings.py" line="300" />
         <source>Application</source>
         <translation>Приложение</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="295" />
+        <location filename="../src/core/i18n_strings.py" line="301" />
         <source>Command line</source>
         <translation>Командная строка</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="296" />
+        <location filename="../src/core/i18n_strings.py" line="302" />
         <source>MCP</source>
         <translation>MCP</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="297" />
+        <location filename="../src/core/i18n_strings.py" line="303" />
         <source>Schedule</source>
         <translation>Расписание</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="298" />
+        <location filename="../src/core/i18n_strings.py" line="304" />
         <source>Wallpaper</source>
         <translation>Обои</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="299" />
+        <location filename="../src/core/i18n_strings.py" line="305" />
         <source>Image</source>
         <translation>Изображение</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="300" />
+        <location filename="../src/core/i18n_strings.py" line="306" />
         <source>Manual</source>
         <translation>Вручную</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="301" />
+        <location filename="../src/core/i18n_strings.py" line="307" />
         <source>Imported</source>
         <translation>Импорт</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="302" />
+        <location filename="../src/core/i18n_strings.py" line="308" />
         <source>Gallery</source>
         <translation>Галерея</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="303" />
+        <location filename="../src/core/i18n_strings.py" line="309" />
         <source>File</source>
         <translation>Файл</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="304" />
+        <location filename="../src/core/i18n_strings.py" line="310" />
         <source>Colours</source>
         <translation>Цвета</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="305" />
+        <location filename="../src/core/i18n_strings.py" line="311" />
         <source>Plasma colours</source>
         <translation>Цвета Plasma</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="306" />
+        <location filename="../src/core/i18n_strings.py" line="312" />
         <source>Built-in</source>
         <translation>Встроенная</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="307" />
+        <location filename="../src/core/i18n_strings.py" line="313" />
         <source>System default</source>
         <translation>Системное значение</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="308" />
+        <location filename="../src/core/i18n_strings.py" line="314" />
         <source>On</source>
         <translation>Вкл.</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="309" />
+        <location filename="../src/core/i18n_strings.py" line="315" />
         <source>Off</source>
         <translation>Выкл.</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="310" />
+        <location filename="../src/core/i18n_strings.py" line="316" />
         <source>Dark</source>
         <translation>Тёмная</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="311" />
+        <location filename="../src/core/i18n_strings.py" line="317" />
         <source>Light</source>
         <translation>Светлая</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="312" />
+        <location filename="../src/core/i18n_strings.py" line="318" />
         <source>System</source>
         <translation>Системная</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="313" />
+        <location filename="../src/core/i18n_strings.py" line="319" />
         <source>Browser theme</source>
         <translation>Тема браузера</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="314" />
+        <location filename="../src/core/i18n_strings.py" line="320" />
         <source>System packages: see the terminal</source>
         <translation>Системные пакеты: смотрите терминал</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="315" />
+        <location filename="../src/core/i18n_strings.py" line="321" />
         <source>Cancellation requested; waiting for the package transaction to finish safely</source>
         <translation>Запрошена отмена; ожидается безопасное завершение пакетной операции</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="316" />
+        <location filename="../src/core/i18n_strings.py" line="322" />
         <source>Installation interrupted or timed out; refresh before retrying</source>
         <translation>Установка прервана или истекло время ожидания; обновите состояние перед повтором</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="317" />
+        <location filename="../src/core/i18n_strings.py" line="323" />
         <source>Nothing to set</source>
         <translation>Нет изменений</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="318" />
+        <location filename="../src/core/i18n_strings.py" line="324" />
         <source>Select at least one target</source>
         <translation>Выберите хотя бы одно приложение</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="319" />
+        <location filename="../src/core/i18n_strings.py" line="325" />
         <source>Color scheme is no longer available</source>
         <translation>Цветовая схема больше недоступна</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="320" />
+        <location filename="../src/core/i18n_strings.py" line="326" />
         <source>Choose a Base16 palette first</source>
         <translation>Сначала выберите палитру Base16</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="321" />
+        <location filename="../src/core/i18n_strings.py" line="327" />
         <source>The color scheme contains no KDE colors</source>
         <translation>В цветовой схеме нет цветов KDE</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="322" />
+        <location filename="../src/core/i18n_strings.py" line="328" />
         <source>Nothing to apply</source>
         <translation>Применять нечего</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="323" />
+        <location filename="../src/core/i18n_strings.py" line="329" />
         <source>text on window</source>
         <translation>текст на фоне окна</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="324" />
+        <location filename="../src/core/i18n_strings.py" line="330" />
         <source>text on view</source>
         <translation>текст в области просмотра</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="325" />
+        <location filename="../src/core/i18n_strings.py" line="331" />
         <source>selected text</source>
         <translation>выделенный текст</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="326" />
+        <location filename="../src/core/i18n_strings.py" line="332" />
         <source>%1: contrast %2:1 &lt; %3:1</source>
         <translation>%1: контраст %2:1 &lt; %3:1</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="327" />
+        <location filename="../src/core/i18n_strings.py" line="333" />
         <source>%1: skipped, %2 not found</source>
         <translation>%1: пропущено, %2 не найден</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="328" />
+        <location filename="../src/core/i18n_strings.py" line="334" />
         <source> (no running kitty to reload)</source>
         <translation> (kitty не запущен; обновление после запуска)</translation>
     </message>
     <message>
-        <location filename="../src/core/i18n_strings.py" line="329" />
+        <location filename="../src/core/i18n_strings.py" line="335" />
         <source> — plasma-apply-colorscheme failed</source>
         <translation> — ошибка plasma-apply-colorscheme</translation>
     </message>
@@ -771,124 +801,129 @@
 </context><context>
     <name>ProfileController</name>
     <message>
-        <location filename="../src/controllers/__init__.py" line="467" />
-        <location filename="../src/controllers/__init__.py" line="399" />
+        <location filename="../src/controllers/__init__.py" line="470" />
+        <location filename="../src/controllers/__init__.py" line="402" />
         <source>Another operation is still running</source>
         <translation>Другая операция ещё выполняется</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="532" />
+        <location filename="../src/controllers/__init__.py" line="535" />
         <source>Current appearance saved</source>
         <translation>Текущее оформление сохранено</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="676" />
+        <location filename="../src/controllers/__init__.py" line="679" />
         <source>The draft is unavailable</source>
         <translation>Черновик недоступен</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="817" />
+        <location filename="../src/controllers/__init__.py" line="781" />
+        <source>No export file chosen</source>
+        <translation>Файл для экспорта не выбран</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/__init__.py" line="785" />
+        <source>Theme exported</source>
+        <translation>Тема экспортирована</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/__init__.py" line="833" />
         <source>System packages: see the terminal</source>
         <translation>Системные пакеты: смотрите терминал</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="830" />
+        <location filename="../src/controllers/__init__.py" line="846" />
         <source>Stopped: the theme was not applied</source>
         <translation>Остановлено: тема не применена</translation>
     </message>
 </context><context>
     <name>QuickSwitchController</name>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="636" />
+        <location filename="../src/quick_switch_controller.py" line="665" />
         <source>Нет ресурса: {name} ({field})</source>
         <translation>Нет ресурса: {name} ({field})</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="644" />
+        <location filename="../src/quick_switch_controller.py" line="673" />
         <source>Зависимость: {name}</source>
         <translation>Зависимость: {name}</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="304" />
+        <location filename="../src/quick_switch_controller.py" line="325" />
         <source>Не удалось прочитать список тем: {error}</source>
         <translation>Не удалось прочитать список тем: {error}</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="342" />
+        <location filename="../src/quick_switch_controller.py" line="367" />
         <source>Could not read the wallpaper collection.</source>
         <translation>Не удалось прочитать коллекцию обоев.</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="441" />
+        <location filename="../src/quick_switch_controller.py" line="471" />
         <source>Wallpaper download action failed.</source>
         <translation>Не удалось выполнить действие с загрузкой обоев.</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="559" />
+        <location filename="../src/quick_switch_controller.py" line="589" />
         <source>Video wallpapers need the Smart Video Wallpaper Reborn plugin — install it from Kolira → Dependencies.</source>
         <translation>Для видео-обоев нужен плагин Smart Video Wallpaper Reborn — установите его в Kolira → Зависимости.</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="584" />
+        <location filename="../src/quick_switch_controller.py" line="613" />
         <source>Не выбрана тема</source>
         <translation>Не выбрана тема</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="592" />
+        <location filename="../src/quick_switch_controller.py" line="621" />
         <source>Подготовка…</source>
         <translation>Подготовка…</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="612" />
-        <location filename="../src/quick_switch_controller.py" line="607" />
+        <location filename="../src/quick_switch_controller.py" line="641" />
+        <location filename="../src/quick_switch_controller.py" line="636" />
         <source>Не удалось подготовить применение. Попробуйте снова.</source>
         <translation>Не удалось подготовить применение. Попробуйте снова.</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="620" />
+        <location filename="../src/quick_switch_controller.py" line="649" />
         <source>Тема требует внимания</source>
         <translation>Тема требует внимания</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="653" />
+        <location filename="../src/quick_switch_controller.py" line="706" />
         <source>Применяю…</source>
         <translation>Применяю…</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="678" />
+        <location filename="../src/quick_switch_controller.py" line="715" />
         <source>Не удалось запустить kolira: {error}</source>
         <translation>Не удалось запустить kolira: {error}</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="699" />
+        <location filename="../src/quick_switch_controller.py" line="736" />
         <source>Применение не удалось</source>
         <translation>Применение не удалось</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="704" />
+        <location filename="../src/quick_switch_controller.py" line="741" />
         <source>Ядро вернуло не JSON</source>
         <translation>Ядро вернуло не JSON</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="707" />
+        <location filename="../src/quick_switch_controller.py" line="747" />
         <source>Готово</source>
         <translation>Готово</translation>
     </message>
     <message>
-        <location filename="../src/quick_switch_controller.py" line="801" />
-        <source>Wallpaper is still applying. Esc hides the overlay.</source>
-        <translation>Обои ещё применяются. Esc скроет оверлей.</translation>
-    </message>
-    <message>
-        <location filename="../src/quick_switch_controller.py" line="802" />
+        <location filename="../src/quick_switch_controller.py" line="845" />
         <source>Тема ещё применяется. Esc скроет оверлей.</source>
         <translation>Тема ещё применяется. Esc скроет оверлей.</translation>
     </message>
 </context><context>
     <name>SettingsController</name>
     <message>
-        <location filename="../src/controllers/__init__.py" line="1561" />
-        <location filename="../src/controllers/__init__.py" line="1529" />
+        <location filename="../src/controllers/__init__.py" line="1655" />
+        <location filename="../src/controllers/__init__.py" line="1623" />
         <source>Choose a valid shortcut.</source>
         <translation>Выберите допустимое сочетание клавиш.</translation>
     </message>
@@ -2405,24 +2440,29 @@
 </context><context>
     <name>TrackedAppsController</name>
     <message>
-        <location filename="../src/controllers/__init__.py" line="1173" />
+        <location filename="../src/controllers/__init__.py" line="1267" />
         <source>Installed</source>
         <translation>Установлено</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="1174" />
+        <location filename="../src/controllers/__init__.py" line="1268" />
         <source>Not installed</source>
         <translation>Не установлено</translation>
     </message>
     <message>
-        <location filename="../src/controllers/__init__.py" line="1175" />
+        <location filename="../src/controllers/__init__.py" line="1269" />
         <source>Partial</source>
         <translation>Частично</translation>
     </message>
 </context><context>
     <name>WallpaperController</name>
     <message>
-        <location filename="../src/controllers/__init__.py" line="1076" />
+        <location filename="../src/controllers/__init__.py" line="1004" />
+        <source>Could not open the theme folder</source>
+        <translation>Не удалось открыть папку темы</translation>
+    </message>
+    <message>
+        <location filename="../src/controllers/__init__.py" line="1170" />
         <source>Another operation is still running</source>
         <translation>Другая операция ещё выполняется</translation>
     </message>

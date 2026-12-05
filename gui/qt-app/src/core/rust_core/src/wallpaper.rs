@@ -9,7 +9,9 @@ use std::process::Command;
 
 pub mod catalog;
 pub mod download;
+pub(crate) mod library;
 pub mod manager;
+pub mod poster;
 pub mod provider;
 
 const THUMB_WIDTH: &str = "420";

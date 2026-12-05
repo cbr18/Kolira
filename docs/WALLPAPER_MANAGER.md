@@ -10,17 +10,70 @@ collection take effect on the desktop only when you apply an item or its theme.
 
 | Location | Contents |
 | --- | --- |
-| `$XDG_DATA_HOME/wallpapers` | KDE's user wallpaper library and the starting location of Kolira's local file picker |
+| `$XDG_DATA_HOME/wallpapers/Kolira` | Shared wallpaper library, scanned recursively in All |
+| `$XDG_DATA_HOME/wallpapers/Kolira/<theme>/` | Bundled and added photos, plus any user subfolders |
+| `$XDG_DATA_HOME/wallpapers/Kolira/<theme>/default/` | The theme's default wallpaper |
+| `$XDG_DATA_HOME/wallpapers/Kolira/<theme>/download/` | Images downloaded for the theme |
+| `$XDG_DATA_HOME/wallpapers/Kolira/<theme>/video/` | Bundled and added videos |
+| `$XDG_DATA_HOME/wallpapers/Kolira/<theme>/video/download/` | Videos downloaded for the theme |
 | `$XDG_CONFIG_HOME/kolira/wallpaper-catalogs` | User additions, hidden bundled entries, and user defaults |
 | `$XDG_CONFIG_HOME/kolira/wallpaper-selections` | Last explicit selection and its display settings for each theme |
-| `$XDG_DATA_HOME/kolira-wallpapers/downloads` | Shared downloadable media and job state |
+| `$XDG_DATA_HOME/kolira-wallpapers/downloads` | Download job state and media retained from older installations |
 | `$XDG_DATA_HOME/kolira-wallpapers/assets` | Stable copies of applied bundle files, used across theme updates and recovery |
+| `$XDG_CACHE_HOME/kolira/video-posters` | Generated JPEG previews for videos |
 
-Adding or removing a reference leaves the original local file untouched. The
-existing picker, previous and next commands still use the configured legacy
-wallpaper directory and its usual ordering.
+Import, Save and bundled synchronization copy available wallpapers into the
+theme's library folder. Adding a local file copies it into the theme and keeps
+the original. Kolira discovers new files in the theme folder and its
+subfolders. **Theme** and **All** resolve existing catalog entries to the
+same library files. Use `kolira wallpaper sync-library` to copy media already
+available to an older installation. Historical files can stay in their
+previous locations for rollback.
 
-Download starts on request, and the remote photos of the active theme are also
+The library uses the installed theme folder's name, including after a folder
+rename. If a library copy fails after Save, Capture Live, Clone or Import,
+the theme stays installed. The CLI prints the error and the command to retry
+the copy with `kolira wallpaper sync-library THEME`.
+
+**Open theme folder** opens the selected theme's library folder. While
+**Wallpapers** is visible, the gallery refreshes after changes to files in
+the folder or its subfolders. **Add link…** takes a direct HTTPS URL and an
+optional title, then starts the regular download. An HTML response is
+reported as a web page instead of being saved as a wallpaper.
+
+The GUI lists unavailable sources under **Wallpaper errors** for the selected
+theme, including invalid URLs, missing files and failed downloads. A complete
+local copy keeps its card available. Failed downloads can be retried from the
+error list. Opening the page uses known download state and does not wait for
+the links to be checked. Broken wallpaper entries in an installed manifest
+do not prevent the other entries from appearing in the GUI or in
+`kolira wallpaper list`. The CLI catalogue includes an `errors` array for
+invalid entries. Theme import and `kolira check THEME` validate the complete
+manifest.
+
+Download writes a hidden temporary file in the target folder and publishes the
+complete verified media there, including remote defaults under `default/`.
+Wallpaper Next and Previous use the ready image
+cards of the active theme in **Theme** order. They step relative to the
+primary screen's current wallpaper or the saved selection when the current
+wallpaper is outside the collection. Each change remembers the chosen image
+for the active theme and supports History and Undo. An explicit
+`WALLPAPER_DIR` still uses the legacy directory flow.
+
+To move from the old Pictures wallpaper folder, run `kolira wallpaper migrate`
+to inspect the mapping and `kolira wallpaper migrate --apply` to copy files
+and update live references. Existing identical files are reused. Originals
+and existing restoration snapshots are kept. Once Quick Switch is active,
+`kolira wallpaper release-picker` can release the old Win+X assignment.
+
+To move Kolira's earlier XDG library at `$XDG_DATA_HOME/wallpaper/Kolira` or
+loose files from `$XDG_DATA_HOME/wallpapers`, preview the transfer with
+`kolira wallpaper migrate-library`, then run it with `--apply`. The transfer
+preserves the theme subfolders and rewrites active wallpaper references,
+catalog entries and download records. Migration keeps the source files so
+previous rollback snapshots and other wallpaper managers can still use them.
+
+Download starts on request, and the visible remote photos of the active theme are also
 prefetched in the background (GUI and Wallpaper Quick Switch) so they become
 ready without an explicit Download; videos are never prefetched. A short-lived
 Rust worker reports bytes received and total size when available. It follows a
@@ -32,6 +85,20 @@ Cancel stops the worker after its current network read or timeout. Retry starts
 a new transfer. The cache does not evict files automatically. Removing a cached
 copy leaves the catalog entry and protects files referenced by Plasma, the
 apply journal or retained restoration snapshots.
+
+## Video posters
+
+The Wallpapers page and Wallpaper Quick Switch use the poster supplied by the
+theme when one is available. For a local, bundled or downloaded video without
+a poster, a Rust background worker uses FFmpeg to extract a frame and caches
+the JPEG at up to 720 pixels on its longest side. Cards update as frames become
+available and keep the current selection. Replacing or modifying the
+video causes a new poster to be generated. Generated posters stay in the local
+cache and are omitted from theme exports.
+
+FFmpeg is optional. A video without a supplied poster keeps its generic
+preview when the media is unavailable or frame extraction fails. Opening a
+collection does not download videos to generate posters.
 
 ## Providers and switching
 
@@ -65,7 +132,11 @@ reports the reason. A partial theme without any wallpaper selection retains
 the usual rollback to baseline. `--keep-wallpaper` preserves the current
 wallpaper. Preview and Apply use the same selector.
 
-Wallpaper Quick Switch uses the same overlay and accepts `Tab` to change type,
+Wallpaper Quick Switch opens on **Theme**. Use **All** to include files in
+the shared library and locally ready entries from other themes. Identical
+files share a card. Applying from All changes the desktop wallpaper through
+the same history and recovery flow while retaining each theme's saved
+selection and default. The overlay accepts `Shift+Tab` to change scope, `Tab` to change type,
 arrows to select, Enter to act and Esc to close. It lists only items that can be
 applied right now — the media is available locally and a provider is installed;
 not-downloaded or provider-less items stay in the full GUI. The launcher is
@@ -73,6 +144,11 @@ not-downloaded or provider-less items stay in the full GUI. The launcher is
 Plasma when available. Kolira checks that KGlobalAccel has activated the action
 for physical keyboard input. If another action owns it, Wallpaper Quick Switch
 stays unassigned and offers binding in Settings.
+
+Confirming a wallpaper hides the picker on every screen before Rust starts
+applying the selection. Plasma Image fades between stills on the desktop with
+the system animation setting. Transitions involving video depend on the
+wallpaper provider. The picker returns with the error if the operation fails.
 
 ## Portable format
 
@@ -123,46 +199,46 @@ Private export includes declared portable media. Public export includes only
 bundled media marked `redistributable` and posters marked
 `preview_redistributable`. Set these flags only when the resource's licence
 allows redistribution. Both export modes preserve remote sources.
-`export --no-wallpaper` omits the collection and its resources. Theme
-updates preserve user additions in a separate file. Retain item IDs across
-updates so hidden entries and selections keep their meaning.
-
-### Everforest demo
-
-- *Clouds transformation*, Igor da Bari, CC BY 4.0. The poster is a single
-  frame extracted at five seconds and resized to 640 pixels wide. [Original and attribution](https://commons.wikimedia.org/wiki/File:Clouds_transformation.webm) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- *Rainbow over Murchison Falls*, BMKME, CC0 1.0. The poster is a single
-  frame extracted at two seconds and resized to 640 pixels wide. [Original and attribution](https://commons.wikimedia.org/wiki/File:V8.webm) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+`export --no-wallpaper` omits the collection and its resources. The GUI
+previews files, links and omissions and can include selected personal
+wallpapers as bundled files in private archives. Theme updates preserve user
+additions in a separate file. Retain item IDs across updates so hidden entries
+and selections keep their meaning.
 
 ## Bundled collections
 
-Every packaged theme ships a `wallpaper_collection`. Each theme includes three
-free-license photos (2K/4K stills from Wikimedia Commons, chosen to match the
-theme palette) plus the theme's legacy `wallpaper` fallback. `sakura-dream`
-additionally includes a falling-petal video (*Hanafubuki*, CC BY-SA 4.0) with a
-bundled poster frame. Photo and video entries are `remote`: the media is not
-committed to the repository, downloads start on request (photos of the active
-theme are also prefetched in the background), and each entry pins its byte size
-and SHA-256. All items are marked `redistributable`; attribution and
-`original_url` are recorded per entry.
+Every packaged theme ships a `wallpaper_collection` and a default image in
+`wallpaper/`. The default has its own catalog card. Bundled collection images
+live in `wallpaper-collection/` and are available offline. Remote images
+prefetch for visible entries of the active theme, and remote videos download on request. Each
+remote entry pins its byte size and SHA-256. The catalog records original URLs
+and known attribution. Images with unverified redistribution rights are
+available through their original hosts.
 
-| Theme | Wallpapers |
+| Theme | Wallpapers alongside the default |
 |---|---|
-| `asuka-eva2` | 3 dark red/black abstracts |
-| `dracula` | 3 violet nebulae |
-| `everforest` | 3 misty green forests (+ 2 demo videos) |
-| `frutiger-aero` | 3 aqua underwater/blue-water stills |
-| `frutiger-aero-light` | 3 bright blue-sky/white-cloud stills |
-| `glass` | 3 monochrome Saturn/Moon stills |
-| `material-you` | 3 soft blue gradient/water stills |
-| `minecraft-overworld-dark` | 3 green terraced-field/mossy-stone stills |
-| `Paper` | 3 warm watercolour landscapes |
-| `sakura-dream` | 3 pink cherry-blossom stills + 1 falling-petal video |
+| `asuka-eva2` | — |
+| `dracula` | Lone Tree Twilight |
+| `everforest` | Four dark forest stills and the Forest Steps link |
+| `frutiger-aero-light` | Majestic Hilltop Tree |
+| `glass` | Saturn eclipse mosaic and the Twilight Gaze link |
+| `material-you` | A blue gradient and a sunset photo |
+| `minecraft-overworld-dark` | — |
+| `Paper` | Three watercolours and Sakura Ink |
+| `sakura-dream` | Pink cherry blossom in Bemmel, Pastel Train Goodbye, Kawaii Geisha Girl, and links for Pastel Waves and Cherry Blossom Umbrella |
+
+Several illustrations ship under CC0. [StockCake license](https://stockcake.com/info/license)
 
 ## CLI
 
 ```text
 kolira wallpaper library-dir
+kolira wallpaper library
+kolira wallpaper sync-library [THEME]
+kolira wallpaper apply-library ID
+kolira wallpaper migrate [--apply]
+kolira wallpaper migrate-library [--apply]
+kolira wallpaper release-picker
 kolira wallpaper list [THEME]
 kolira wallpaper providers
 kolira wallpaper current --json

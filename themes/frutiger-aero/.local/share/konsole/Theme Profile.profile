@@ -1,2 +1,0 @@
-[Appearance]
-ColorScheme=KoliraFrutigerAero

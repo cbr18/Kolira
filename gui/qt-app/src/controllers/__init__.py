@@ -5,14 +5,16 @@ Controllers — слой между UI (QML) и Core.
 Использует PySide6 Signals/Slots для реактивного UI.
 """
 
+from pathlib import Path
 from typing import Callable, Optional
+import os
 import shutil
 import sys
 
 from PySide6.QtCore import (
-    QCoreApplication, QObject, Signal, Slot, Property, Qt, QTimer, QRunnable, QThreadPool, QUrl
+    QCoreApplication, QFileSystemWatcher, QObject, Signal, Slot, Property, Qt, QTimer, QRunnable, QThreadPool, QUrl
 )
-from PySide6.QtGui import QKeySequence
+from PySide6.QtGui import QDesktopServices, QGuiApplication, QKeySequence
 
 from core.core_messages import localize
 from core.protocol import (
@@ -155,6 +157,7 @@ class ProfileController(QObject):
     operationStarted = Signal(str)      # operation name
     operationFinished = Signal(bool, str)  # success, message
     componentsForProfileChanged = Signal(list)  # list of component IDs
+    exportPreviewReady = Signal(int, list, str)
     diffReady = Signal(str, str, str)   # profile_a, profile_b, diff text
     busyChanged = Signal()
     # A theme was applied but references assets this machine lacks:
@@ -754,21 +757,34 @@ class ProfileController(QObject):
             return QUrl(text).toLocalFile()
         return text
 
-    @Slot(str, str, bool)
-    def exportProfile(self, name: str, file_url: str, include_wallpaper: bool) -> None:
-        """Export a theme to a .zip (asynchronously)."""
-        try:
-            name = validate_profile_name(name)
-        except ValueError as exc:
-            self.operationFinished.emit(False, str(exc))
-            return
+    @Slot(int, str, bool, bool)
+    def previewThemeExport(self, request: int, name: str, include_wallpaper: bool, public: bool) -> None:
+        rows = []
+
+        def work() -> tuple[bool, str]:
+            rows.extend(core_request("theme.export_preview", name=name,
+                                     include_wallpaper=include_wallpaper, public=public))
+            return True, ""
+
+        def done(ok: bool, message: str) -> None:
+            self.exportPreviewReady.emit(request, rows if ok else [], localize(message))
+
+        _run_async(self, work, done)
+
+    @Slot(str, str, bool, bool, "QVariantList")
+    def exportProfile(self, name: str, file_url: str, include_wallpaper: bool,
+                      public: bool, personal: list) -> None:
         path = self._local_path(file_url)
 
-        def _work() -> tuple[bool, str]:
-            result = self._core.export_theme(name, path, include_wallpaper)
-            return result.success, result.message
+        def work() -> tuple[bool, str]:
+            if not path:
+                return False, self.tr("No export file chosen")
+            core_request("theme.export_zip", name=name, file=path,
+                         include_wallpaper=include_wallpaper, public=public,
+                         personal_wallpapers=personal)
+            return True, self.tr("Theme exported")
 
-        self._start_operation("export", _work)
+        self._start_operation("export", work)
 
     @Slot(str, str, bool)
     def importTheme(self, file_url: str, name: str, force: bool) -> None:
@@ -919,7 +935,9 @@ class WallpaperController(QObject):
     operationFinished = Signal(bool, str)
     busyChanged = Signal()
     refreshingChanged = Signal()
+    catalogAboutToChange = Signal()
     catalogChanged = Signal()
+    catalogPostersChanged = Signal()
 
     def __init__(self, parent: Optional[QObject] = None):
         super().__init__(parent)
@@ -933,13 +951,75 @@ class WallpaperController(QObject):
         self._refresh_timer.setSingleShot(True)
         self._refresh_timer.timeout.connect(self._delayed_refresh)
         self._catalog: dict = {}
+        self._catalog_posters: dict = {}
+        self._catalog_posters_pending = False
         self._catalog_theme = ""
         self._catalog_loading = False
         self._catalog_queued = False
+        self._watch_catalog = False
+        self._folder_watcher = QFileSystemWatcher(self)
+        self._folder_timer = QTimer(self, singleShot=True, interval=300)
+        self._folder_watcher.directoryChanged.connect(lambda _: self._folder_timer.start())
+        self._folder_timer.timeout.connect(self.refreshCatalog)
+
+    @Slot(bool)
+    def watchCatalog(self, visible: bool) -> None:
+        self._watch_catalog = visible
+        if not visible:
+            self._folder_timer.stop()
+        self._watch_catalog_directories()
+
+    def _watch_catalog_directories(self) -> None:
+        wanted = set()
+        if self._watch_catalog and self._catalog.get("library") and self._catalog.get("theme"):
+            folder = Path(self._catalog["library"]) / self._catalog["theme"]
+            parent = folder
+            while not parent.is_dir() and parent != parent.parent:
+                parent = parent.parent
+            wanted.add(str(parent))
+            if folder.is_dir() and not folder.is_symlink():
+                wanted.update(base for base, _, _ in os.walk(folder))
+            # The parent also reports the theme folder itself being replaced.
+            if folder.parent.is_dir():
+                wanted.add(str(folder.parent))
+        current = set(self._folder_watcher.directories())
+        if current - wanted:
+            self._folder_watcher.removePaths(sorted(current - wanted))
+        if wanted - current:
+            self._folder_watcher.addPaths(sorted(wanted - current))
+
+    @Slot()
+    def openThemeFolder(self) -> None:
+        theme = self._catalog.get("theme")
+        folder = []
+
+        def work() -> tuple[bool, str]:
+            folder.append(core_request("wallpaper.theme_directory", theme=theme))
+            return True, ""
+
+        def done(ok: bool, message: str) -> None:
+            if ok and QDesktopServices.openUrl(QUrl.fromLocalFile(folder[0])):
+                self._watch_catalog_directories()
+                return
+            self.operationFinished.emit(False, localize(message) if message else self.tr("Could not open the theme folder"))
+
+        _run_async(self, work, done)
+
+    @Slot(str)
+    def copyWallpaperLink(self, url: str) -> None:
+        QGuiApplication.clipboard().setText(url)
 
     @Property("QVariantMap", notify=catalogChanged)
     def catalog(self) -> dict:
         return self._catalog
+
+    @Property("QVariantMap", notify=catalogPostersChanged)
+    def catalogPosters(self) -> dict:
+        return self._catalog_posters
+
+    @Property(bool, notify=catalogPostersChanged)
+    def catalogPostersPending(self) -> bool:
+        return self._catalog_posters_pending
 
     @Slot(str)
     def openCatalog(self, theme: str) -> None:
@@ -971,10 +1051,22 @@ class WallpaperController(QObject):
         def done(ok, message):
             self._catalog_loading = False
             if theme == self._catalog_theme:
-                if ok and self._catalog != payload:
-                    self._catalog = payload
-                    self.catalogChanged.emit()
-                elif not ok:
+                if ok:
+                    pending = bool(payload.pop("posters_pending", False))
+                    posters = {}
+                    for card in payload.get("items", []):
+                        posters[card["id"]] = card.pop("poster", "")
+                        card.pop("poster_path", None)
+                    if posters != self._catalog_posters or pending != self._catalog_posters_pending:
+                        self._catalog_posters = posters
+                        self._catalog_posters_pending = pending
+                        self.catalogPostersChanged.emit()
+                    if self._catalog != payload:
+                        self.catalogAboutToChange.emit()
+                        self._catalog = payload
+                        self.catalogChanged.emit()
+                    self._watch_catalog_directories()
+                else:
                     self.operationFinished.emit(False, localize(message))
             # A fresh prefetch that started workers must be reflected: read the
             # model again so the download state (and the progress timer) appear.
@@ -1004,7 +1096,9 @@ class WallpaperController(QObject):
             request["source"] = source
 
         def work():
-            core_request(methods[method], **request)
+            result = core_request(methods[method], **request)
+            if method == "add" and request["source"]["kind"] == "remote":
+                core_request("wallpaper.download", theme=request["theme"], id=result["id"])
             return True, ""
 
         self._start_operation(method, work)

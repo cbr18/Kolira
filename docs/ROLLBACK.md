@@ -247,18 +247,18 @@ mkdir -p ~/.config/kolira/themes
 kolira save my-profile
 ```
 
-### Wallpaper picker shows no images
+### Quick Wallpaper Switch shows no images
 
-Check which directory is used: `kolira wallpaper dir`. Default:
-`$(xdg-user-dir PICTURES)/Wallpaper` (`~/Изображения/Wallpaper` on a Russian
-locale, `~/Pictures/Wallpaper` otherwise); the GUI setting `wallpaper_directory`
-wins over it. Override with:
+Select **All** to include files and subfolders under
+`kolira wallpaper library-dir`. The default is `~/.local/share/wallpapers/Kolira`.
+For an existing Pictures wallpaper folder, use the migration commands:
 
 ```bash
-export WALLPAPER_DIR="$HOME/Pictures/MyWallpapers"
+kolira wallpaper migrate         # inspect the proposed copy paths
+kolira wallpaper migrate --apply
 ```
 
-You can add this to your `~/.config/fish/config.fish` for persistence.
+The old wallpaper files are retained for restoring earlier snapshots.
 
 ## Сессии Inspector
 

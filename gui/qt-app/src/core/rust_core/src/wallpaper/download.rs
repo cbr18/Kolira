@@ -3,7 +3,6 @@
 use std::fs;
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, ToSocketAddrs};
-use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -39,6 +38,17 @@ pub struct Job {
     process_start: String,
 }
 
+impl Job {
+    pub(super) fn problem(&self) -> Option<&str> {
+        match self.status {
+            Status::Error | Status::Unavailable | Status::Interrupted => {
+                Some(self.error.as_deref().unwrap_or("Wallpaper download failed"))
+            }
+            _ => None,
+        }
+    }
+}
+
 fn root() -> PathBuf {
     super::storage_dir().join("downloads")
 }
@@ -56,6 +66,53 @@ fn key(entry: &Entry) -> Option<String> {
     ))
 }
 
+fn theme_key(theme: &str, entry: &Entry) -> Option<String> {
+    Some(crate::share::sha256_hex(
+        format!("{theme}:{}", key(entry)?).as_bytes(),
+    ))
+}
+
+#[derive(Deserialize, Serialize)]
+struct Placement {
+    theme: String,
+    default: bool,
+}
+
+impl Placement {
+    fn folder(&self, kind: Kind) -> Result<PathBuf> {
+        super::library::theme_folder(
+            &self.theme,
+            super::library::folder(kind, true, self.default),
+        )
+    }
+}
+
+fn filename(entry: &Entry, extension: &str) -> String {
+    let title = Path::new(&entry.title);
+    let title = if entry.kind.accepts(title) {
+        title
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .unwrap_or(&entry.title)
+    } else {
+        &entry.title
+    };
+    let name: String = title
+        .chars()
+        .take(48)
+        .map(|ch| match ch {
+            '/' | '\\' => '_',
+            other if other.is_control() => '_',
+            other => other,
+        })
+        .collect();
+    let name = name.trim_matches(|ch: char| ch == '.' || ch.is_whitespace());
+    format!(
+        "{}.{extension}",
+        if name.is_empty() { &entry.id } else { name }
+    )
+}
+
 fn directory(id: &str) -> Result<PathBuf> {
     ensure!(
         id.len() == 64
@@ -70,15 +127,55 @@ fn directory(id: &str) -> Result<PathBuf> {
 }
 
 fn media(dir: &Path) -> Option<PathBuf> {
+    if let Ok(bytes) = fs::read(dir.join("published.json")) {
+        let path: PathBuf = serde_json::from_slice(&bytes).ok()?;
+        let relative = path
+            .strip_prefix(catalog::library_dir())
+            .or_else(|_| path.strip_prefix(catalog::former_library_dir()))
+            .or_else(|_| path.strip_prefix(catalog::legacy_library_dir()))
+            .ok()?;
+        if path.is_file()
+            && relative
+                .components()
+                .all(|part| matches!(part, std::path::Component::Normal(_)))
+            && !path
+                .ancestors()
+                .take(relative.components().count())
+                .any(Path::is_symlink)
+        {
+            return Some(path);
+        }
+        return None;
+    }
     EXTENSIONS
         .iter()
         .map(|ext| dir.join(format!("media.{ext}")))
         .find(|path| !path.is_symlink() && path.is_file())
 }
 
-pub fn cached_file(entry: &Entry) -> Option<PathBuf> {
-    let dir = directory(&key(entry)?).ok()?;
-    let file = media(&dir)?;
+pub(super) fn published_records() -> Result<Vec<PathBuf>> {
+    let entries = match fs::read_dir(root()) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(error.into()),
+    };
+    Ok(entries
+        .filter_map(|entry| {
+            let name = entry.ok()?.file_name();
+            let dir = directory(name.to_str()?).ok()?;
+            let path = dir.join("published.json");
+            (path.is_file() && !path.is_symlink()).then_some(path)
+        })
+        .collect())
+}
+
+pub fn cached_file(theme: &str, entry: &Entry) -> Option<PathBuf> {
+    let dir = directory(&theme_key(theme, entry)?).ok()?;
+    let file = if dir.join("published.json").is_file() {
+        media(&dir)
+    } else {
+        media(&directory(&key(entry)?).ok()?)
+    }?;
     if let Source::Remote {
         size: Some(size), ..
     } = &entry.source
@@ -117,13 +214,15 @@ pub fn state(id: &str) -> Result<Job> {
     Ok(job)
 }
 
-pub fn entry_state(entry: &Entry) -> Option<Job> {
-    state(&key(entry)?).ok()
+pub fn entry_state(theme: &str, entry: &Entry) -> Option<Job> {
+    state(&theme_key(theme, entry)?)
+        .ok()
+        .or_else(|| state(&key(entry)?).ok())
 }
 
 /// True when a download worker for `entry` is currently running.
-pub(crate) fn is_running(entry: &Entry) -> bool {
-    matches!(entry_state(entry), Some(job) if job.status == Status::Running)
+pub(crate) fn is_running(theme: &str, entry: &Entry) -> bool {
+    matches!(entry_state(theme, entry), Some(job) if job.status == Status::Running)
 }
 
 pub fn jobs() -> Result<Vec<Job>> {
@@ -146,19 +245,23 @@ pub fn jobs() -> Result<Vec<Job>> {
 
 pub fn start(theme: Option<&str>, item: &str) -> Result<Job> {
     let catalog = catalog::list(theme)?;
+    let placement = Placement {
+        theme: catalog.theme,
+        default: catalog.default_id.as_deref() == Some(item),
+    };
     let entry = catalog
         .items
         .into_iter()
         .find(|card| card.entry.id == item)
         .context("Wallpaper not found")?
         .entry;
-    let id = key(&entry).context("Wallpaper has no remote source")?;
+    let id = theme_key(&placement.theme, &entry).context("Wallpaper has no remote source")?;
     let dir = directory(&id)?;
     let _lock = registry::lock(&format!("wallpaper-download:{id}"))?;
     if let Ok(current) = state(&id) {
         if current.status == Status::Ready {
             ensure!(
-                cached_file(&entry).is_some(),
+                cached_file(&placement.theme, &entry).is_some(),
                 "Cached wallpaper size differs from its manifest"
             );
             return Ok(current);
@@ -167,9 +270,12 @@ pub fn start(theme: Option<&str>, item: &str) -> Result<Job> {
             return Ok(current);
         }
     }
+    if let Some(job) = copy_ready(&dir, &id, &placement, &entry)? {
+        return Ok(job);
+    }
     ensure!(net::network_enabled(), "Network is disabled");
     fs::create_dir_all(&dir)?;
-    for name in ["cancel", "media.part"] {
+    for name in ["cancel", "published.json"] {
         match fs::remove_file(dir.join(name)) {
             Ok(()) => {}
             Err(error) if error.kind() == io::ErrorKind::NotFound => {}
@@ -177,6 +283,7 @@ pub fn start(theme: Option<&str>, item: &str) -> Result<Job> {
         }
     }
     registry::atomic_json(&dir.join("entry.json"), &entry)?;
+    registry::atomic_json(&dir.join("placement.json"), &placement)?;
     let mut child = Command::new(std::env::current_exe()?)
         .args(["wallpaper", "__download", &id])
         .stdin(Stdio::null())
@@ -204,6 +311,67 @@ pub fn start(theme: Option<&str>, item: &str) -> Result<Job> {
     result
 }
 
+pub(super) fn materialize_existing(theme: &str, entry: &Entry, default: bool) -> Result<()> {
+    let Some(id) = theme_key(theme, entry) else {
+        return Ok(());
+    };
+    if cached_file(theme, entry).is_none() {
+        return Ok(());
+    }
+    let dir = directory(&id)?;
+    let _lock = registry::lock(&format!("wallpaper-download:{id}"))?;
+    if state(&id).is_ok_and(|job| job.status == Status::Running) {
+        return Ok(());
+    }
+    let placement = Placement {
+        theme: theme.to_owned(),
+        default,
+    };
+    copy_ready(&dir, &id, &placement, entry)?;
+    Ok(())
+}
+
+fn copy_ready(dir: &Path, id: &str, placement: &Placement, entry: &Entry) -> Result<Option<Job>> {
+    let Some(source) = cached_file(&placement.theme, entry) else {
+        return Ok(None);
+    };
+    let folder = placement.folder(entry.kind)?;
+    if source.parent() == Some(&folder) {
+        if let Ok(job) = state(id) {
+            return Ok(Some(job));
+        }
+    }
+    let extension = source
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .context("Wallpaper has no extension")?;
+    let target =
+        super::library::copy_named(&folder, &source, Path::new(&filename(entry, extension)))?;
+    let previous = media(dir);
+    fs::create_dir_all(dir)?;
+    registry::atomic_json(&dir.join("published.json"), &target)?;
+    let size = fs::metadata(&target)?.len();
+    let job = Job {
+        id: id.to_owned(),
+        status: Status::Ready,
+        received: size,
+        total: Some(size),
+        error: None,
+        pid: 0,
+        process_start: String::new(),
+    };
+    save(dir, &job)?;
+    // A live or historical wallpaper can still point to the old location.
+    if previous.as_ref() == Some(&source)
+        && target != source
+        && pinned(id, &source).ok() == Some(false)
+        && shared(id, &source).ok() == Some(false)
+    {
+        let _ = fs::remove_file(source);
+    }
+    Ok(Some(job))
+}
+
 pub fn cancel(id: &str) -> Result<Job> {
     let dir = directory(id)?;
     let _lock = registry::lock(&format!("wallpaper-download:{id}"))?;
@@ -227,13 +395,14 @@ pub fn remove_cached(id: &str) -> Result<()> {
     let _download = registry::lock(&format!("wallpaper-download:{id}"))?;
     let file = media(&dir).context("No downloaded copy exists")?;
     ensure!(
-        !super::manager::live_contains(id)?
-            && !crate::undo::wallpaper_cache_pinned(id)?
-            && !crate::operation::wallpaper_cache_pinned(id)?
-            && !crate::restore_points::wallpaper_cache_pinned(id)?,
+        !pinned(id, &file)?,
         "Downloaded wallpaper is referenced by Plasma or an available restore point"
     );
-    fs::remove_file(file)?;
+    if shared(id, &file)? {
+        registry::atomic_json(&dir.join("published.json"), &Option::<PathBuf>::None)?;
+    } else {
+        fs::remove_file(file)?;
+    }
     let mut job = load(&dir)?;
     job.status = Status::Interrupted;
     job.received = 0;
@@ -241,6 +410,34 @@ pub fn remove_cached(id: &str) -> Result<()> {
     job.error = None;
     save(&dir, &job)?;
     Ok(())
+}
+
+fn pinned(id: &str, file: &Path) -> Result<bool> {
+    let path = file.to_string_lossy();
+    let uri = super::image_url(&path);
+    for reference in [id, &uri, &path] {
+        if super::manager::live_contains(reference)?
+            || crate::undo::wallpaper_cache_pinned(reference)?
+            || crate::operation::wallpaper_cache_pinned(reference)?
+            || crate::restore_points::wallpaper_cache_pinned(reference)?
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn shared(id: &str, file: &Path) -> Result<bool> {
+    for entry in fs::read_dir(root())? {
+        let entry = entry?;
+        if entry.file_name() != id
+            && !entry.path().is_symlink()
+            && media(&entry.path()).as_deref() == Some(file)
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn public_address(address: IpAddr) -> bool {
@@ -304,7 +501,7 @@ pub(crate) fn validate_media(path: &Path, kind: Kind) -> Result<()> {
     Ok(())
 }
 
-fn fetch(dir: &Path, entry: &Entry, job: &mut Job) -> Result<&'static str> {
+fn fetch(dir: &Path, entry: &Entry, job: &mut Job, file: &mut fs::File) -> Result<&'static str> {
     let Source::Remote { url, size, sha256 } = &entry.source else {
         bail!("Wallpaper has no remote source");
     };
@@ -369,6 +566,14 @@ fn fetch(dir: &Path, entry: &Entry, job: &mut Job) -> Result<&'static str> {
         }
     }
     let response = response.context("Too many wallpaper download redirects")?;
+    if response.header("Content-Type").is_some_and(|value| {
+        let media = value.split(';').next().unwrap_or("").trim();
+        media.eq_ignore_ascii_case("text/html")
+            || media.eq_ignore_ascii_case("application/xhtml+xml")
+    }) {
+        job.status = Status::Unavailable;
+        bail!("Use a direct link to an image or video; the source returned a web page");
+    }
     let length = response
         .header("Content-Length")
         .map(str::parse::<u64>)
@@ -387,11 +592,6 @@ fn fetch(dir: &Path, entry: &Entry, job: &mut Job) -> Result<&'static str> {
     save(dir, job)?;
 
     let mut reader = response.into_reader();
-    let mut file = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(dir.join("media.part"))?;
     let mut hash = Sha256::new();
     let mut sample = Vec::new();
     let mut buffer = [0u8; 65536];
@@ -434,7 +634,7 @@ fn fetch(dir: &Path, entry: &Entry, job: &mut Job) -> Result<&'static str> {
 
 pub fn worker(id: &str) -> Result<()> {
     let dir = directory(id)?;
-    let (entry, mut job) = {
+    let (entry, placement, mut job) = {
         let _lock = registry::lock(&format!("wallpaper-download:{id}"))?;
         let job = load(&dir)?;
         ensure!(
@@ -442,22 +642,30 @@ pub fn worker(id: &str) -> Result<()> {
             "Unexpected wallpaper worker"
         );
         let entry: Entry = serde_json::from_slice(&fs::read(dir.join("entry.json"))?)?;
+        let placement: Placement = serde_json::from_slice(&fs::read(dir.join("placement.json"))?)?;
         ensure!(
-            key(&entry).as_deref() == Some(id),
+            theme_key(&placement.theme, &entry).as_deref() == Some(id),
             "Wallpaper worker source changed"
         );
-        (entry, job)
+        (entry, placement, job)
     };
-    let result = fetch(&dir, &entry, &mut job);
+    let result = (|| -> Result<_> {
+        let folder = placement.folder(entry.kind)?;
+        fs::create_dir_all(&folder)?;
+        let mut temporary = tempfile::Builder::new()
+            .prefix(".kolira-download-")
+            .tempfile_in(folder)?;
+        let extension = fetch(&dir, &entry, &mut job, temporary.as_file_mut())?;
+        Ok((temporary, extension))
+    })();
     let _lock = registry::lock(&format!("wallpaper-download:{id}"))?;
-    let temporary = dir.join("media.part");
     if dir.join("cancel").exists() {
         job.status = Status::Cancelled;
     } else {
-        match result.and_then(|extension| {
-            fs::rename(&temporary, dir.join(format!("media.{extension}")))?;
-            fs::File::open(&dir)?.sync_all()?;
-            Ok(())
+        match result.and_then(|(temporary, extension)| {
+            let target =
+                super::library::publish(temporary, Path::new(&filename(&entry, extension)))?;
+            registry::atomic_json(&dir.join("published.json"), &target)
         }) {
             Ok(()) => {
                 job.status = Status::Ready;
@@ -471,10 +679,12 @@ pub fn worker(id: &str) -> Result<()> {
             }
         }
     }
-    if temporary.exists() {
-        fs::remove_file(temporary)?;
+    save(&dir, &job)?;
+    if job.status == Status::Ready {
+        drop(_lock);
+        let _ = super::library::sync_theme(&placement.theme);
     }
-    save(&dir, &job)
+    Ok(())
 }
 
 #[cfg(test)]

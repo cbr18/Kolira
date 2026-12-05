@@ -1,5 +1,12 @@
 """Russian UI audit additions; consumed by gen_i18n_strings.py."""
 CORE_MESSAGES = {
+    "Wallpaper file is missing": "Файл обоев отсутствует",
+    "Invalid wallpaper URL": "Некорректная ссылка на обои",
+    "Wallpaper URL must use HTTPS without credentials or a fragment": "Нужна HTTPS-ссылка без учётных данных и фрагмента",
+    "Use a direct link to an image or video; the source returned a web page": "Источник вернул веб-страницу. Укажите прямую ссылку на фото или видео.",
+    "A selected personal wallpaper is no longer available": "Один из выбранных файлов обоев больше недоступен",
+    "Invalid wallpaper collection": "Ошибка в описании коллекции обоев",
+
     "Settings file not found: %1": "Файл настроек не найден: %1",
     "%1 does not expose the current theme": "%1 не предоставляет сведения о текущей теме",
     "%1 themes cannot be enumerated": "Нельзя получить список тем %1",
@@ -74,6 +81,15 @@ UI_TRANSLATIONS.setdefault("ApplyPreviewDialog", {}).update({
     "Saved application settings still restore. Skip additional palette generation and cached editor installation.": "Сохранённые настройки приложений будут восстановлены. Пропустить дополнительную генерацию из палитры и установку кэша редакторов.",
 })
 UI_TRANSLATIONS["Main"].update({
+    "Include wallpapers": "Включить обои",
+    "Public archive": "Публичный архив",
+    "Include my wallpapers": "Включить мои обои",
+    "Preparing preview…": "Подготовка предпросмотра…",
+    "File": "Файл",
+    "Link": "Ссылка",
+    "Omitted": "Пропущено",
+    "Export": "Экспортировать",
+
     "Matches saved theme: %1": "Совпадает с темой «%1»",
     "Matching saved themes: %1": "Совпадающие темы (%1)",
     "Appearance has changed since the last theme was applied.": "Оформление изменилось после применения темы.",
@@ -111,7 +127,12 @@ UI_TRANSLATIONS.setdefault("ThemeApplicationsPage", {}).update({
     "Discard application changes": "Сбросить правки приложений",
     "Staged — press Apply to write it": "В черновике. Нажмите «Применить»",
 })
-UI_TRANSLATIONS.setdefault("ProfileController", {})["The draft is unavailable"] = "Черновик недоступен"
+UI_TRANSLATIONS.setdefault("ProfileController", {}).update({
+    "The draft is unavailable": "Черновик недоступен",
+    "Theme exported": "Тема экспортирована",
+    "No export file chosen": "Файл для экспорта не выбран",
+})
+UI_TRANSLATIONS.setdefault("WallpaperController", {})["Could not open the theme folder"] = "Не удалось открыть папку темы"
 UI_TRANSLATIONS["AuditPage"]["Re-apply"] = "Применить заново"
 UI_TRANSLATIONS["AuditPage"].update({
     "Applications": "Применения",
@@ -320,7 +341,6 @@ UI_TRANSLATIONS.setdefault("QuickSwitchController", {}).update({
     "Could not read the wallpaper collection.": "Не удалось прочитать коллекцию обоев.",
     "Wallpaper download action failed.": "Не удалось выполнить действие с загрузкой обоев.",
     "Compatible provider unavailable": "Совместимый провайдер недоступен",
-    "Wallpaper is still applying. Esc hides the overlay.": "Обои ещё применяются. Esc скроет оверлей.",
 })
 
 _wallpaper_status = {
@@ -333,6 +353,7 @@ _wallpaper_status = {
 }
 UI_TRANSLATIONS.setdefault("QuickSwitchContent", {}).update({
     **_wallpaper_status,
+    "Theme": "Тема", "All": "Все",
     "No wallpapers of this type": "Нет обоев этого типа",
     "← → select · Tab change type · Enter confirm · Esc close": "← → выбор · Tab сменить тип · Enter подтвердить · Esc закрыть",
 })
@@ -344,6 +365,11 @@ UI_TRANSLATIONS.setdefault("WallpapersPage", {}).update({
     **_wallpaper_status,
     "Hidden": "Скрыто", "Theme collection": "Коллекция темы", "Add file…": "Добавить файл…",
     "Add link…": "Добавить ссылку…", "Show hidden": "Показать скрытые",
+    "Open theme folder": "Открыть папку темы",
+    "Wallpaper errors (%1)": "Ошибки обоев (%1)",
+    "Copy link": "Копировать ссылку",
+    "Title (optional)": "Название (необязательно)",
+
     "Keep scaling": "Сохранить масштабирование", "Crop": "Обрезать", "Fit": "Вписать",
     "Stretch": "Растянуть", "Tile": "Замостить", "Tile vertically": "Замостить по вертикали",
     "Tile horizontally": "Замостить по горизонтали", "Center": "По центру", "Wallpaper scaling": "Масштабирование обоев",

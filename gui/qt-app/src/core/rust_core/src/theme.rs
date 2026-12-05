@@ -395,9 +395,48 @@ pub fn is_package(dir: &Path) -> bool {
 }
 
 pub fn load(dir: &Path) -> Result<Package> {
+    load_with_wallpaper_issues(dir).map(|(package, _)| package)
+}
+
+pub(crate) fn load_strict(dir: &Path) -> Result<Package> {
     let bytes = fs::read(dir.join(MANIFEST))
         .with_context(|| format!("no {MANIFEST} in {}", dir.display()))?;
     parse_package(&bytes)
+}
+
+/// Installed themes keep working when an individual wallpaper entry is damaged.
+/// Imports and explicit validation still use the strict manifest checks.
+pub(crate) fn load_with_wallpaper_issues(dir: &Path) -> Result<(Package, Vec<serde_json::Value>)> {
+    let bytes = fs::read(dir.join(MANIFEST))
+        .with_context(|| format!("no {MANIFEST} in {}", dir.display()))?;
+    match parse_package(&bytes) {
+        Ok(package) => Ok((package, Vec::new())),
+        Err(strict_error) => {
+            let Ok(mut raw) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+                return Err(strict_error);
+            };
+            let Some(collection) = raw
+                .as_object_mut()
+                .and_then(|object| object.remove("wallpaper_collection"))
+            else {
+                return Err(strict_error);
+            };
+            // Re-serializing a JSON object can hide duplicate non-wallpaper
+            // fields. Recover only when the collection itself is invalid.
+            if serde_json::from_value::<Option<crate::wallpaper::catalog::Collection>>(
+                collection.clone(),
+            )
+            .is_ok_and(|collection| collection.is_none_or(|value| value.validate().is_ok()))
+            {
+                return Err(strict_error);
+            }
+            let mut package =
+                parse_package(&serde_json::to_vec(&raw)?).map_err(|_| strict_error)?;
+            let (collection, errors) = crate::wallpaper::catalog::decode_collection(&collection);
+            package.wallpaper_collection = Some(collection);
+            Ok((package, errors))
+        }
+    }
 }
 
 pub(crate) fn parse_package(bytes: &[u8]) -> Result<Package> {
@@ -1346,6 +1385,7 @@ pub fn save(name: &str, options: &SaveOptions) -> Result<Package> {
     package.gsettings_gtk_theme =
         crate::undo::live_gtk_theme().filter(|live| ini.as_deref() != Some(live.as_str()));
     write_manifest(&target, &package)?;
+    crate::wallpaper::library::sync_after_publish(name);
     Ok(package)
 }
 
@@ -1398,6 +1438,7 @@ pub fn capture_live(
     }
     write_manifest(snapshot, &package)?;
     fs::rename(snapshot, destination)?;
+    crate::wallpaper::library::sync_after_publish(name);
     Ok(package)
 }
 
@@ -2193,7 +2234,7 @@ fn prepare_editor_caches(dir: &Path, package: &mut Package) -> Result<()> {
 pub fn check(name: &str) -> Result<Vec<Missing>> {
     validate_profile_name(name)?;
     let dir = profile_dir(name)?;
-    let package = load(&dir)?;
+    let package = load_strict(&dir)?;
     Ok(missing_resources(&dir, &package))
 }
 

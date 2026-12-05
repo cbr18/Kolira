@@ -1,6 +1,6 @@
 [package]
 name = "kolira_core"
-version = "0.9.7"
+version = "0.9.8"
 edition = "2021"
 description = "Kolira - Rust core and CLI for KDE appearance"
 license = "MIT"
@@ -54,6 +54,7 @@ chrono = { version = "0.4", features = ["serde"] }
 anyhow = "1.0"
 toml_edit = "0.22"
 ureq = "2.10"
+percent-encoding = "2"
 url = "2"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp"] }
 flate2 = "1"

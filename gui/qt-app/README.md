@@ -125,7 +125,9 @@ changes from KDE System Settings, the CLI, or the GUI reach the open window.
   Look & Feel resource is written into the package. The current desktop,
   active marker and draft stay intact.
 - **Wallpapers** has its own page for the current image, picker, and navigation.
-  Preview decoding and wallpaper operations run off the UI thread.
+  Open the selected theme folder or add media from a direct HTTPS link. The
+  gallery watches its open theme folder and lists source errors with retry
+  controls. Preview decoding and wallpaper operations run off the UI thread.
 
 ## Screenshots
 
@@ -337,7 +339,7 @@ was pressed mid-transaction. The probe fails open — an unreachable core never
 blocks the overlay.
 
 The automatic close timer uses the same guard as the hotkey. If applying
-takes 45 seconds, the overlay offers to hide with Esc while the Rust process
+a theme takes 45 seconds, the overlay offers to hide with Esc while the Rust process
 finishes. The overlay exits on success and reappears on error. Progress uses
 one outstanding paged `operation.list` request at a time, which skips
 verification of backup contents.
@@ -742,4 +744,13 @@ The Wallpapers page and `kolira-quick-switch --wallpapers` consume the same
 Rust catalog and job state. QML displays readiness, provider availability
 and download progress and uses a single Qt Multimedia player for explicit
 video preview. The local file dialog starts in KDE's XDG wallpaper library.
+The Rust model supplies a cached JPEG frame from a background FFmpeg worker
+for available videos without a bundled poster. Both views use that same
+frame. Quick Switch can browse the active theme or the entire library. The
+poster map updates independently from the carousel model and selected index.
+Both modes read installed and downloaded media from the per-theme library.
+In Wallpaper Quick Switch, confirming hides all overlay windows before starting
+the Rust process. Plasma Image handles the fade on the desktop, and video
+transitions follow their provider. The overlay process waits for the result
+and shows its windows again if applying fails.
 See the [Wallpaper Manager contract](../../docs/WALLPAPER_MANAGER.md).

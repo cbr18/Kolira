@@ -30,6 +30,21 @@ fn wallpaper_catalog_cmd(args: &[String]) -> ExitCode {
         match args.as_slice() {
             ["list"] => ("wallpaper.catalog", json!({})),
             ["list", name] => ("wallpaper.catalog", json!({"theme": name})),
+            ["library"] => ("wallpaper.model", json!({"scope": "all"})),
+            ["sync-library"] => ("wallpaper.sync_library", json!({})),
+            ["sync-library", theme] => ("wallpaper.sync_library", json!({"theme": theme})),
+            ["apply-library", id] => ("wallpaper.apply_library", json!({"id": id})),
+            ["migrate"] => ("wallpaper.migrate", json!({})),
+            ["migrate", "--apply"] => ("wallpaper.migrate", json!({"apply": true})),
+            ["migrate-library"] => ("wallpaper.migrate_library", json!({})),
+            ["migrate-library", "--apply"] => ("wallpaper.migrate_library", json!({"apply": true})),
+            ["release-picker"] => ("wallpaper.release_picker", json!({})),
+            ["__posters", paths @ ..] => {
+                return match kolira_core::wallpaper::poster::worker(paths) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(error) => fail(error),
+                }
+            }
             ["download", name, id] => ("wallpaper.download", json!({"theme": name, "id": id})),
             ["cancel", id] => ("wallpaper.cancel", json!({"id": id})),
             ["jobs"] => ("wallpaper.jobs", json!({})),
@@ -72,7 +87,7 @@ fn wallpaper_catalog_cmd(args: &[String]) -> ExitCode {
                 json!({"theme": name, "id": id}),
             ),
             _ => return fail(
-                "Usage error: wallpaper <list|add|remove|hide|show|default|download|prefetch|cancel|jobs>",
+                "Usage error: wallpaper <list|library|apply-library|migrate|add|remove|hide|show|default|download|prefetch|cancel|jobs>",
             ),
         };
     match kolira_core::gui_api::request(method, &request) {
@@ -1140,6 +1155,7 @@ fn dispatch() -> ExitCode {
             let options = share::ExportOptions {
                 include_wallpaper: !args.iter().any(|a| a == "--no-wallpaper"),
                 public: args.iter().any(|a| a == "--public"),
+                ..Default::default()
             };
             let dir = args.iter().find_map(|a| a.strip_prefix("--dir="));
             let result = match dir {

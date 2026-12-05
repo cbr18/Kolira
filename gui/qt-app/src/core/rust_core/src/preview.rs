@@ -191,6 +191,7 @@ fn build_impl(args: &Value, include_text_diff: bool) -> Result<Value> {
     }
     profile::plan_restore(name, &source, &rels, &mut plan)?;
     profile::plan_post_restore(
+        name,
         &source,
         &rels,
         keep_wallpaper

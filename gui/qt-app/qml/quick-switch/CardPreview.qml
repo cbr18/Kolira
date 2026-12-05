@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.kirigami 2.20 as Kirigami
 
 // One card's face: wallpaper, a small mock window carrying the theme's real
 // colours, fonts and opacity, and the name with the palette. The shape is
@@ -44,7 +45,9 @@ Item {
     readonly property real mockHeight: Math.round(root.height * 0.34)
 
     // Cached, downscaled wallpaper when we have one; the original otherwise.
+    property var posterOverride
     readonly property string previewSource: {
+        if (root.posterOverride !== undefined) return root.posterOverride
         if (root.theme && root.theme.poster) return root.theme.poster
         if (root.theme && root.theme.thumbPath) return "file://" + root.theme.thumbPath
         if (root.theme && root.theme.preview && root.theme.preview.path)
@@ -87,6 +90,14 @@ Item {
             Math.min(900, Math.max(1, Math.ceil(root.height * Screen.devicePixelRatio))))
         opacity: status === Image.Ready ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 220 } }
+    }
+
+    Kirigami.Icon {
+        anchors.centerIn: parent
+        width: Kirigami.Units.iconSizes.huge
+        height: width
+        source: "video-x-generic"
+        visible: root.theme && root.theme.type === "video" && wallpaper.status !== Image.Ready
     }
 
     Rectangle {

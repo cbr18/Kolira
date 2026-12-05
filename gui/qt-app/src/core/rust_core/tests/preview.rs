@@ -380,7 +380,7 @@ fn all_bundled_previews_match_the_applied_files() {
         h.assert_files(&report);
         count += 1;
     }
-    assert_eq!(count, 10);
+    assert_eq!(count, 9);
 }
 
 #[test]
@@ -629,25 +629,35 @@ fn missing_wallpaper_returns_to_baseline_and_explicit_keep_preserves_its_file() 
         h.theme("empty", true);
         let apple = kolira_core::wallpaper::APPLETSRC_REL;
         let a = h.path("Pictures/A.jpg");
-        let b = h.path("Pictures/B.jpg");
+        let original_b = h.path("Pictures/B.jpg");
+        let b = h.path(".local/share/wallpapers/Kolira/next/default/B.jpg");
         h.write("Pictures/A.jpg", "A bytes");
         let layout = |path: &std::path::Path| {
             format!("[Containments][1]\nplugin=org.kde.plasma.folder\nwallpaperplugin=org.kde.image\n\n[Containments][1][Wallpaper][org.kde.image][General]\nImage={}\n",path.display())
         };
         h.write(apple, &layout(&a));
-        h.write(&format!(".config/kolira/themes/next/{apple}"), &layout(&b));
+        h.write(
+            &format!(".config/kolira/themes/next/{apple}"),
+            &layout(&original_b),
+        );
         h.write(".config/kolira/themes/next/wallpaper/B.jpg", "B bytes");
         h.write(
             ".config/kolira/themes/next/wallpaper/source",
-            b.to_str().unwrap(),
+            original_b.to_str().unwrap(),
         );
         h.write(
             ".config/kolira/themes/next/theme.json",
-            &json!({"schema":"kolira/theme@2","name":"next","wallpaper":"wallpaper/B.jpg"})
+            &json!({"schema":"kolira/theme@2","name":"before-rename","wallpaper":"wallpaper/B.jpg"})
                 .to_string(),
         );
         h.apply_reviewed(&h.preview("next", false));
         assert!(b.is_file());
+        assert!(!original_b.exists());
+        assert!(!h
+            .path(".local/share/wallpapers/Kolira/before-rename")
+            .exists());
+        let catalog = h.rpc("wallpaper.catalog", json!({"theme": "next"}));
+        assert_eq!(catalog["items"][0]["local_path"], b.to_str().unwrap());
         let back = h.preview("empty", keep);
         h.apply_reviewed(&back);
         h.assert_files(&back);

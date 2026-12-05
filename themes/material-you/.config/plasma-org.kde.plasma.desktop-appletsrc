@@ -6,8 +6,7 @@ plugin=org.kde.plasma.folder
 wallpaperplugin=org.kde.image
 
 [Containments][281][Wallpaper][org.kde.image][General]
-Image=file://$HOME/Изображения/Wallpaper/dracula-kde.png
-SlidePaths=$HOME/.local/share/wallpapers/,/usr/share/wallpapers/
+SlidePaths=$HOME/.local/share/wallpapers/Kolira/,/usr/share/wallpapers/
 
 [Containments][282]
 formfactor=0
@@ -17,7 +16,6 @@ plugin=org.kde.plasma.folder
 wallpaperplugin=org.kde.image
 
 [Containments][282][Wallpaper][org.kde.image][General]
-Image=file://$HOME/Изображения/Wallpaper/dracula-kde.png
 
 [Containments][306]
 formfactor=3

@@ -56,7 +56,7 @@
     ".config/nvim/kolira-palette.json": "e51fc345b715c320d402a6824034613ea3beb514756f233e975cf84133c6c1ba",
     ".config/oh-my-posh/kolira.omp.json": "2f300b9552702594bde28b9d48b33ca2a1866699229ef0083e5181a2bb33bf2c",
     ".config/opencode/cli.json": "a06cbf87717f006662f314c37f74b7a77d39c7b7d294e59e2d77e8126693bd21",
-    ".config/plasma-org.kde.plasma.desktop-appletsrc": "d1f79c81a2e59d8c1dd26addd664a945d8f1e1d6c1b8de6b12963847fefd11f2",
+    ".config/plasma-org.kde.plasma.desktop-appletsrc": "c59de3807a1a4ebe43f642efe915963deda839ccf921c8f113c4b15bb6aaa5dc",
     ".config/plasmarc": "39b8beb745703c17d0f44096c4d884b96cdb97507d097fe0a17c8fcf8ce833e2",
     ".config/plasmashellrc": "0d2631c02c848f1692dd16c7f4619683ec959a498da0f46feafd5d6e61d393a8",
     ".config/rofi/themes/kolira.rasi": "ba3935afce81010d4913a3420d42e95dab5c28cb31d4d3778fdad34e3a3f60bc",
@@ -97,8 +97,8 @@
     "manifest.json": "1bb690efbd7c21134247e7da5d2fa9b2b0dc881d09d10f88a83f722969fbc5cb",
     "manifest.txt": "176eac5f4c7ebd2d50f8c8551c3ab63630f2e21c6aaeb5a9dde5d5742455c36c",
     "obsidian/vault/.obsidian/appearance.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "theme.json": "297f336c2370fc779e1dd08fc961a80225ccdec393dc63c8e3da62b62f1132eb",
-    "wallpaper/frutiger-aero-bubble.jpg": "3c3a5d0326bd889443cdbe00ba67472440d719f2283cc45b60fb6c95570b1d79",
-    "wallpaper/source": "1c9fff0c108759b859903530aaa29e3a5c0b564a5f2d97bdab9d8fc0187b2a50"
+    "theme.json": "80e24609660e1b8132c4a137076b62bc886f30a8ee01de3532b817cc5965890d",
+    "wallpaper-collection/Majestic Hilltop Tree.jpg": "0c5caa8d93a0fb023eed9432b2d89f7dbd2aee05c405f8e318a0f93cd72e5c84",
+    "wallpaper/frutiger-aero-bubble.jpg": "3c3a5d0326bd889443cdbe00ba67472440d719f2283cc45b60fb6c95570b1d79"
   }
 }

@@ -371,8 +371,9 @@ fi
 
 rm "$WP_HOME/Pictures/Wallpaper/forest one.jpg"
 wp_cli apply wp-test >/dev/null 2>&1
-if [ "$(cat "$WP_HOME/Pictures/Wallpaper/forest one.jpg" 2>/dev/null)" = "jpeg" ]; then
-  ok "apply restores a deleted wallpaper from the profile copy"
+WP_DEFAULT="$WP_HOME/.local/share/wallpapers/Kolira/wp-test/default/forest one.jpg"
+if [ "$(cat "$WP_DEFAULT" 2>/dev/null)" = "jpeg" ] && [ ! -e "$WP_HOME/Pictures/Wallpaper/forest one.jpg" ]; then
+  ok "apply restores a deleted wallpaper into the theme library"
 else
   fail "apply did not restore the deleted wallpaper"
 fi
@@ -398,7 +399,7 @@ else
 fi
 set_live_wallpaper other.jpg
 wp_live apply wp-test >/dev/null 2>&1
-if grep -q "forest%20one.jpg" "$WP_HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"; then
+if [ "$(wp_cli wallpaper current)" = "$WP_DEFAULT" ]; then
   ok "a theme with a wallpaper applies it (restored desktop layout)"
 else
   fail "the theme wallpaper was not applied"
@@ -482,7 +483,7 @@ else
 fi
 # Palette from colours (Kirigami.ImageColors shape) and from an image.
 if echo '{"colors":[{"color":"#1f3326","ratio":0.6},{"color":"#8fb573","ratio":0.3}],"name":"Fx"}' |
-  pal_cli palette from-colors - | grep -qx "name=Fx" && pal_cli palette show | grep -qx "variant=dark"; then
+  pal_cli palette from-colors - | grep -x "name=Fx" >/dev/null && pal_cli palette show | grep -x "variant=dark" >/dev/null; then
   ok "palette from-colors builds a dark palette from ImageColors-style JSON"
 else
   fail "palette from-colors failed"
@@ -2171,7 +2172,7 @@ DZIP="$TMP_ROOT/dune.ktmtheme.zip"
 la export dune --out="$DZIP" >/dev/null 2>&1
 lu import "$DZIP" --apply >/dev/null 2>&1
 LIVE_RC="$LU/.config/plasma-org.kde.plasma.desktop-appletsrc"
-if grep -q "Wallpaper/dune.jpg" "$LIVE_RC" && grep -q "icon=start-here" "$LIVE_RC" && ! grep -q "author-logo\|mine.jpg" "$LIVE_RC" &&
+if grep -q "wallpapers/Kolira/dune/default/dune.jpg" "$LIVE_RC" && grep -q "icon=start-here" "$LIVE_RC" && ! grep -q "author-logo\|mine.jpg" "$LIVE_RC" &&
   grep -q "favorites=my-app.desktop" "$LIVE_RC" && grep -q "AppletOrder=22;21" "$LIVE_RC" && grep -q "org.kde.plasma.icontasks" "$LIVE_RC" &&
   ! grep -q "weather\|author-app\|Containments\]\[2\]" "$LIVE_RC"; then
   ok "apply brings the wallpaper and preserves the launcher in the user's own layout (widgets, order, favourites kept)"
@@ -2425,9 +2426,14 @@ printf '[Theme]\nname=default\n' >"$MS/.config/plasmarc"
 printf '[org.kde.kdecoration2]\nlibrary=org.kde.breeze\ntheme=Breeze\n' >"$MS/.config/kwinrc"
 printf '[Settings]\ngtk-theme-name=Breeze\ngtk-icon-theme-name=breeze\n' >"$MS/.config/gtk-3.0/settings.ini"
 ms() { env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u WALLPAPER_DIR HOME="$MS" XDG_DATA_DIRS="$MS/none" PATH="$SAFE_BIN:/usr/bin:/bin" KTM_THEME_NO_APPLY=1 "$CLI_DIR/kolira" "$@"; }
-ms import "$SCRIPT_DIR/themes/frutiger-aero" >/dev/null 2>&1
-report="$(ms apply frutiger-aero --json 2>/dev/null)"
-if [ -d /usr/share/icons/Windows-7 ] || [ -d /usr/share/aurorae/themes/Se7enAero ]; then
+ms import "$SCRIPT_DIR/themes/frutiger-aero-light" >/dev/null 2>&1
+# The light theme bundles its decoration. Ask for an absent decoration in the
+# imported test copy so the check still covers all four missing resources.
+missing_theme="$MS/.config/kolira/themes/frutiger-aero-light"
+sed -i 's/__aurorae__svg__Se7enAeroLight/__aurorae__svg__KoliraMissingDecoration/g' \
+  "$missing_theme/.config/kwinrc" "$missing_theme/theme.json"
+report="$(ms apply frutiger-aero-light --json 2>/dev/null)"
+if [ -d /usr/share/icons/Windows-7 ]; then
   echo "  ⏭️  the theme's assets are installed system-wide — skipping"
 elif grep -qx "Theme=breeze" "$MS/.config/kdeglobals" && grep -qx "library=org.kde.breeze" "$MS/.config/kwinrc" &&
   grep -qx "name=default" "$MS/.config/plasmarc" &&
@@ -2436,7 +2442,7 @@ elif grep -qx "Theme=breeze" "$MS/.config/kdeglobals" && grep -qx "library=org.k
 else
   fail "theme switched to what is missing: $(grep -h "Theme=\|library=\|^name=\|cursorTheme=" "$MS/.config/kdeglobals" "$MS/.config/kwinrc" "$MS/.config/plasmarc" "$MS/.config/kcminputrc" | tr '\n' ' ')"
 fi
-if [ -s "$MS/.config/kolira/apply.log" ] && grep -q "apply frutiger-aero: done" "$MS/.config/kolira/apply.log"; then
+if [ -s "$MS/.config/kolira/apply.log" ] && grep -q "apply frutiger-aero-light: done" "$MS/.config/kolira/apply.log"; then
   ok "every apply leaves a step log to read after a freeze"
 else
   fail "no apply log: $(ls "$MS/.config/kolira")"
@@ -2671,10 +2677,13 @@ RT="$TMP_ROOT/friend-home"
 rt() { env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME -u WALLPAPER_DIR HOME="$RT" KTM_THEME_NO_APPLY=1 "$CLI_DIR/kolira" "$@"; }
 bash "$SCRIPT_DIR/tests/e2e/make-friend-home.sh" "$RT"
 rt save my-look >/dev/null 2>&1
+# A clean install creates the bundled wallpaper library before switching themes.
+for theme in "$SCRIPT_DIR"/themes/*/; do
+  rt import "$theme" >/dev/null 2>&1
+done
 python3 "$SCRIPT_DIR/tests/e2e/snapshot.py" "$RT" "$TMP_ROOT/rt-before.json"
 for theme in "$SCRIPT_DIR"/themes/*/; do
   name="$(basename "$theme")"
-  rt import "$theme" >/dev/null 2>&1
   rt apply "$name" >/dev/null 2>&1
   rt apply my-look >/dev/null 2>&1
   python3 "$SCRIPT_DIR/tests/e2e/snapshot.py" "$RT" "$TMP_ROOT/rt-after.json"

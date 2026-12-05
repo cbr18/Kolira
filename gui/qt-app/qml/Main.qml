@@ -1320,6 +1320,7 @@ Kirigami.ApplicationWindow {
     // ── Export / import (.ktmtheme.zip) ──────────────────────────────────
     FileDialog {
         id: exportFileDialog
+        objectName: "exportFileDialog"
         property string profileName: ""
         title: qsTr("Export theme \"%1\"").arg(profileName)
         fileMode: FileDialog.SaveFile
@@ -1330,9 +1331,41 @@ Kirigami.ApplicationWindow {
 
     AppDialog {
         id: exportOptionsDialog
+        objectName: "exportOptionsDialog"
         title: qsTr("Export Theme")
-        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
-        preferredWidth: 440
+        preferredWidth: 540
+        property int request: 0
+        property bool loading: false
+        property string previewError: ""
+        property var rows: []
+        property var personal: []
+
+        function refreshPreview() {
+            if (!visible)
+                return
+            loading = true
+            previewError = ""
+            profileController.previewThemeExport(++request, exportFileDialog.profileName,
+                                                 exportWallpaperBox.checked, publicExportBox.checked)
+        }
+
+        onOpened: {
+            personal = []
+            includePersonalBox.checked = false
+            publicExportBox.checked = false
+            refreshPreview()
+        }
+
+        Connections {
+            target: profileController
+            function onExportPreviewReady(request, rows, error) {
+                if (request !== exportOptionsDialog.request)
+                    return
+                exportOptionsDialog.rows = rows
+                exportOptionsDialog.previewError = error
+                exportOptionsDialog.loading = false
+            }
+        }
 
         background: Rectangle {
             color: ThemeColors.dialogBg(root.glassMode)
@@ -1341,26 +1374,103 @@ Kirigami.ApplicationWindow {
             border.color: ThemeColors.cardBorder(root.glassMode)
         }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            Label {
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                color: ThemeColors.fgColor(root.glassMode)
-                text: qsTr("The archive holds the theme's appearance files; your home folder is written as $HOME and desktop icon positions are left out.")
+        footer: DialogButtonBox {
+            Button {
+                text: qsTr("Export")
+                highlighted: true
+                enabled: !exportOptionsDialog.loading && !exportOptionsDialog.previewError
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
             }
-            CheckBox {
-                id: exportWallpaperBox
-                checked: true
-                text: qsTr("Include the wallpaper")
-                ToolTip.text: qsTr("Leave it out if you may not share the image")
-                ToolTip.visible: hovered
+            standardButtons: DialogButtonBox.Cancel
+            onRejected: exportOptionsDialog.reject()
+            onAccepted: {
+                profileController.exportProfile(exportFileDialog.profileName,
+                                                exportFileDialog.selectedFile.toString(),
+                                                exportWallpaperBox.checked, publicExportBox.checked,
+                                                includePersonalBox.checked && exportWallpaperBox.checked
+                                                    && !publicExportBox.checked ? exportOptionsDialog.personal : [])
+                exportOptionsDialog.accept()
             }
         }
 
-        onAccepted: profileController.exportProfile(exportFileDialog.profileName,
-                                                    exportFileDialog.selectedFile.toString(),
-                                                    exportWallpaperBox.checked)
+        ColumnLayout {
+            Layout.fillWidth: true
+            CheckBox {
+                id: exportWallpaperBox
+                checked: true
+                text: qsTr("Include wallpapers")
+                onToggled: exportOptionsDialog.refreshPreview()
+            }
+            CheckBox {
+                id: publicExportBox
+                text: qsTr("Public archive")
+                onToggled: exportOptionsDialog.refreshPreview()
+            }
+            CheckBox {
+                id: includePersonalBox
+                visible: exportWallpaperBox.checked && !publicExportBox.checked
+                    && exportOptionsDialog.rows.some(row => row.personal)
+                text: qsTr("Include my wallpapers")
+                onVisibleChanged: if (!visible) checked = false
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: exportOptionsDialog.loading || !!exportOptionsDialog.previewError
+                wrapMode: Text.Wrap
+                text: exportOptionsDialog.loading ? qsTr("Preparing preview…") : exportOptionsDialog.previewError
+                textFormat: Text.PlainText
+            }
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(240, exportRows.implicitHeight)
+                visible: !exportOptionsDialog.loading && !exportOptionsDialog.previewError && exportRows.implicitHeight > 0
+                contentWidth: availableWidth
+                ColumnLayout {
+                    id: exportRows
+                    width: parent ? parent.width : 0
+                    Repeater {
+                        model: exportOptionsDialog.rows
+                        delegate: RowLayout {
+                            id: exportRow
+                            required property var modelData
+                            Layout.fillWidth: true
+                            readonly property bool selected: modelData.personal && includePersonalBox.checked
+                                && exportOptionsDialog.personal.includes(modelData.id)
+                            CheckBox {
+                                visible: exportRow.modelData.personal && includePersonalBox.checked
+                                checked: exportRow.selected
+                                Accessible.name: exportRow.modelData.title
+                                onToggled: {
+                                    const id = exportRow.modelData.id
+                                    const selected = exportOptionsDialog.personal.filter(item => item !== id)
+                                    exportOptionsDialog.personal = checked ? selected.concat(id) : selected
+                                }
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: exportRow.modelData.title
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                ToolTip.text: text
+                                ToolTip.visible: exportTitleHover.hovered && truncated
+                                HoverHandler { id: exportTitleHover }
+                            }
+                            Label {
+                                text: {
+                                    const status = exportRow.selected ? "file" : exportRow.modelData.disposition
+                                    if (status === "file") return qsTr("File")
+                                    if (status === "link") return qsTr("Link")
+                                    return qsTr("Omitted")
+                                }
+                                ToolTip.visible: exportStatusHover.hovered && !!exportRow.modelData.reason
+                                ToolTip.text: qsTranslate("Core", exportRow.modelData.reason || "")
+                                HoverHandler { id: exportStatusHover }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     FileDialog {

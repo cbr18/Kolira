@@ -258,10 +258,8 @@
         "title": "Colorful landscape painting in watercolor art on paper - North East Netherlands by Dutch painter Fons Heijnsbroek.jpg",
         "type": "image",
         "source": {
-          "kind": "remote",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Colorful_landscape_painting_in_watercolor_art_on_paper_-_North_East_Netherlands_by_Dutch_painter_Fons_Heijnsbroek.jpg",
-          "size": 7228317,
-          "sha256": "457e6099d019a92b5085451aee79fa9ff62423064779d101f81126137ee7d45d"
+          "kind": "bundled",
+          "path": "wallpaper-collection/Colorful landscape painting in watercolor art on.jpg"
         },
         "metadata": {
           "author": "Fons Heijnsbroek",
@@ -279,10 +277,8 @@
         "title": "Landscape 1. - abstract colorful watercolor painting on paper - artist Fons Heijnsbroek.jpg",
         "type": "image",
         "source": {
-          "kind": "remote",
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Landscape_1._-_abstract_colorful_watercolor_painting_on_paper_-_artist_Fons_Heijnsbroek.jpg/3840px-Landscape_1._-_abstract_colorful_watercolor_painting_on_paper_-_artist_Fons_Heijnsbroek.jpg",
-          "size": 820741,
-          "sha256": "7b75a683eb7474a59fb16476742085c3b4b7beb5487cd22c0ae0ca0555441ee7"
+          "kind": "bundled",
+          "path": "wallpaper-collection/Landscape 1. - abstract colorful watercolor pain.jpg"
         },
         "metadata": {
           "author": "Fons Heijnsbroek",
@@ -300,10 +296,8 @@
         "title": "Haymaking - Impressionist Watercolor, Figures in Landscape by Henri Duhem c1920.jpg",
         "type": "image",
         "source": {
-          "kind": "remote",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Haymaking_-_Impressionist_Watercolor%2C_Figures_in_Landscape_by_Henri_Duhem_c1920.jpg",
-          "size": 453407,
-          "sha256": "fd264e7eb6c00884357fdc310b9bbbbcd09e3ca7dd5fcdcbeb79c56d3db9b02a"
+          "kind": "bundled",
+          "path": "wallpaper-collection/Haymaking - Impressionist Watercolor, Figures in.jpg"
         },
         "metadata": {
           "author": "Henri Duhem (1860 - 1941, French)",
@@ -314,6 +308,24 @@
           "height": 1554,
           "redistributable": true,
           "preview_redistributable": false
+        }
+      },
+      {
+        "id": "paper-sakura-ink",
+        "title": "Sakura Ink",
+        "type": "image",
+        "source": {
+          "kind": "bundled",
+          "path": "wallpaper-collection/sakura-ink.png"
+        },
+        "metadata": {
+          "author": "Oyasumi",
+          "license": "CC0-1.0",
+          "original_url": "https://opengameart.org/content/japanese-style-simple-backgrounds",
+          "attribution": "Sakura Ink by Oyasumi, CC0-1.0.",
+          "width": 1920,
+          "height": 1080,
+          "redistributable": true
         }
       }
     ]

@@ -317,7 +317,6 @@ fn bundled_wallpaper_accent_metadata_stays_consistent() {
         "Paper",
         "dracula",
         "everforest",
-        "frutiger-aero",
         "frutiger-aero-light",
         "glass",
         "material-you",

@@ -12,6 +12,7 @@ Item {
     id: card
 
     property var theme: ({})
+    property var posterOverride
     property bool active: false
     property string shape: "rounded"
     property real cardHeight: 400
@@ -64,6 +65,7 @@ Item {
         CardPreview {
             anchors.fill: parent
             theme: card.theme
+            posterOverride: card.posterOverride
             active: card.active
             shape: card.shape
             skew: card.skew

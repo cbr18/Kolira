@@ -71,7 +71,7 @@ key is present), and every wofi `border-radius` (outer window, `#input`,
 `#entry`, `#img`). The Aurorae SVG geometry (`Se7enAero`) is baked into the
 asset and is not a config key. Current R: glass/dracula/everforest 10,
 material-you 14, sakura-dream 12, minecraft-overworld-dark 0, Paper 0,
-frutiger-aero 10, frutiger-aero-light 10.
+frutiger-aero-light 10.
 
 VS Code, Code - OSS, Cursor, btop and Zed also overlay their supplied appearance
 keys on the restored baseline. A profile that sets only the app's theme
@@ -234,7 +234,7 @@ Obsidian vault selection, browser restrictions, editor registration and runtime 
 | `name`, `description`, `created`, `generator` | metadata (`description` here is authoritative) |
 | `values` | field id → value, read from the snapshot through the shared registry `gui/qt-app/src/core/theme_fields.json`: what the GUI's profile view shows and what `check` verifies. Informational: apply restores the files. |
 | `palette` | base16 palette + accent (see `docs/PALETTE.md`) when the colour scheme is generated from it, else `null` |
-| `wallpaper` | `wallpaper/<file>`, or `null` → restore the previous theme's changes and leave the baseline wallpaper; explicit `--keep-wallpaper` preserves the current one |
+| `wallpaper` | Portable path `wallpaper/<file>`; the installed default lives under `$XDG_DATA_HOME/wallpapers/Kolira/<theme>/default/`. `null` leaves the baseline wallpaper unless a collection entry applies. Explicit `--keep-wallpaper` preserves the current wallpaper. |
 | `wallpaper_collection` | Optional portable image and video entries, local posters and a default ID. Existing `wallpaper` can supply a static fallback. See [Wallpaper Manager](WALLPAPER_MANAGER.md). |
 | `assets[]` | `{kind, name, path, origin: generated\|user, redistributable}` — local assets, `path` inside the theme |
 | `sources` | field id → `{store, id, url}`: editor-theme extensions (`vscode-marketplace`, `open-vsx`, `zed`) |
@@ -534,6 +534,7 @@ portable copy of a theme:
 | tracked appearance files | every file the theme restores (`.config/…`, `.local/share/…`, `.zen/…`, …) |
 | library folders | from `color-schemes`, `Kvantum`, `look-and-feel`, `desktoptheme`, `aurorae/themes`, `btop/themes`, `zed/themes` only the entries the theme uses (its `assets`) — not every installed theme |
 | `wallpaper/` | unless `--no-wallpaper` (then `theme.json` has `wallpaper: null`) |
+| `wallpaper-collection/` | files and posters used by the portable collection, including ready personal wallpapers explicitly selected in the GUI for a private archive |
 | left out | `metadata/` (diagnostics), files the theme no longer tracks, symlinks |
 
 Portability: in every text file the home directory becomes the literal `$HOME`
@@ -561,11 +562,19 @@ its Open VSX link, `deps --install` installed it into Cursor, and applying set
 Cursor to Dracula while keeping the user's other Cursor settings.
 
 It writes into a temporary `profiles/.import-*` directory and renames it into
-place, so a refused import leaves nothing behind. The result lists what the
+place. If a forced import fails to publish the replacement, Kolira tries to
+restore the original from its backup and reports the backup path if recovery
+fails. The result lists what the
 theme references but this machine lacks (`missing`, with where to get it);
 `--apply` applies the theme right away. GUI: card menu → *Export…*,
 *Import theme…* next to *Save current…* (name conflict → new name or replace),
 then the *Missing Theme Parts* dialog. MCP: `export_theme`, `import_theme`.
+
+Before writing a ZIP, the GUI shows which wallpapers are included as files,
+which remain links and which are omitted. Enable **Include my wallpapers**
+in a private export to select local copies. The exporter stores each selected
+copy as a portable collection entry and the importer puts it in the receiving
+theme's library. Public archives continue to respect redistribution flags.
 
 ## Licensing and publishing
 

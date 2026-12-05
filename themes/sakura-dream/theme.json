@@ -250,10 +250,8 @@
         "title": "Pink cherry blossom in Bemmel.jpg",
         "type": "image",
         "source": {
-          "kind": "remote",
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Pink_cherry_blossom_in_Bemmel.jpg/3840px-Pink_cherry_blossom_in_Bemmel.jpg",
-          "size": 3557579,
-          "sha256": "ef16847340aa215c91a827b47bb523225ce0a62a868e1457afa9745bbee4266a"
+          "kind": "bundled",
+          "path": "wallpaper-collection/Pink cherry blossom in Bemmel.jpg"
         },
         "metadata": {
           "author": "Industrees",
@@ -267,68 +265,73 @@
         }
       },
       {
-        "id": "sakura-dream-wall-2",
-        "title": "Pink cherry blossoms in Tuntorp 1.jpg",
+        "id": "sakura-dream-pastel-train-goodbye",
+        "title": "Pastel Train Goodbye",
         "type": "image",
         "source": {
-          "kind": "remote",
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Pink_cherry_blossoms_in_Tuntorp_1.jpg/3840px-Pink_cherry_blossoms_in_Tuntorp_1.jpg",
-          "size": 3035203,
-          "sha256": "788742ce23d7f316b1811d626a4ee08e5470bd18385bcfa00a53391362a0e268"
+          "kind": "bundled",
+          "path": "wallpaper-collection/pastel-train-goodbye.jpg"
         },
         "metadata": {
-          "author": "W.carter",
-          "license": "CC BY-SA 4.0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:Pink_cherry_blossoms_in_Tuntorp_1.jpg",
-          "attribution": "\"Pink cherry blossoms in Tuntorp 1.jpg\" by W.carter, CC BY-SA 4.0.",
-          "width": 4529,
-          "height": 3019,
-          "redistributable": true,
-          "preview_redistributable": false
+          "author": "StockCake (AI-generated)",
+          "license": "CC0-1.0",
+          "original_url": "https://stockcake.com/i/pastel-train-goodbye_5306724_2160569",
+          "attribution": "Pastel Train Goodbye by StockCake (AI-generated), CC0-1.0.",
+          "width": 1888,
+          "height": 1056,
+          "redistributable": true
         }
       },
       {
-        "id": "sakura-dream-wall-3",
-        "title": "Three pink cherry blossoms in Tuntorp.jpg",
+        "id": "sakura-dream-pastel-waves",
+        "title": "Pastel Waves",
         "type": "image",
         "source": {
           "kind": "remote",
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Three_pink_cherry_blossoms_in_Tuntorp.jpg/3840px-Three_pink_cherry_blossoms_in_Tuntorp.jpg",
-          "size": 1125509,
-          "sha256": "a45a7429045c4a40f00ef9915cc52b490ba0c9ad8a7d4621d2f1c5b3c68f8c4e"
+          "url": "https://raw.githubusercontent.com/jalexsan/wallpapers/master/Material_Sakura/04.Material_Sakura.jpg",
+          "size": 158624,
+          "sha256": "c8d58d2e564c9010ff5300e62cb878434bfc942f43811368416c267c2b844006"
         },
         "metadata": {
-          "author": "W.carter",
-          "license": "CC BY 4.0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:Three_pink_cherry_blossoms_in_Tuntorp.jpg",
-          "attribution": "\"Three pink cherry blossoms in Tuntorp.jpg\" by W.carter, CC BY 4.0.",
-          "width": 4721,
-          "height": 3148,
-          "redistributable": true,
-          "preview_redistributable": false
+          "original_url": "https://github.com/jalexsan/wallpapers/blob/master/Material_Sakura/04.Material_Sakura.jpg",
+          "width": 1920,
+          "height": 1080,
+          "redistributable": false
         }
       },
       {
-        "id": "sakura-dream-petals",
-        "title": "Sakura petals (Hanafubuki)",
-        "type": "video",
+        "id": "sakura-dream-cherry-blossom-umbrella",
+        "title": "Cherry Blossom Umbrella",
+        "type": "image",
         "source": {
           "kind": "remote",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Hanafubuki-bukyokuarea-march31-2018.webm",
-          "size": 11967828,
-          "sha256": "69c5e2f50b89d27013f9cbf5e02038b2f4bea237d11148eea1181a623f11ff38"
+          "url": "https://backiee.com/static/wallpapers/3840x2160/330152.jpg",
+          "size": 1394517,
+          "sha256": "e86291e304443f07a36f21ffedc5e393d1e6c0cd9097d45beaf1145cf16c35b9"
         },
-        "preview": "wallpaper-collection/sakura-petals.jpg",
         "metadata": {
-          "author": "Nesnad",
-          "license": "CC BY-SA 4.0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:Hanafubuki-bukyokuarea-march31-2018.webm",
-          "attribution": "Poster is a frame from Hanafubuki by Nesnad, licensed CC BY-SA 4.0.",
-          "width": 720,
-          "height": 900,
-          "duration_ms": 30000,
-          "redistributable": true,
-          "preview_redistributable": true
+          "original_url": "https://backiee.com/wallpaper/cherry-blossom-serenity-with-anime-schoolgirl/230152",
+          "width": 3840,
+          "height": 2160,
+          "redistributable": false
+        }
+      },
+      {
+        "id": "local-kawaii-geisha-girl-a6957b13142a",
+        "title": "Kawaii Geisha Girl",
+        "type": "image",
+        "metadata": {
+          "author": "StockCake (AI-generated)",
+          "license": "CC0-1.0",
+          "original_url": "https://stockcake.com/i/kawaii-geisha-girl_4461159_1944905",
+          "attribution": "Kawaii Geisha Girl by StockCake (AI-generated), CC0 1.0.",
+          "width": 1376,
+          "height": 768,
+          "redistributable": true
+        },
+        "source": {
+          "kind": "bundled",
+          "path": "wallpaper-collection/Kawaii Geisha Girl.jpg"
         }
       }
     ]

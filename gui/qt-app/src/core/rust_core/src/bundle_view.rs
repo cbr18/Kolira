@@ -388,6 +388,7 @@ pub fn live_matches(args: &Value) -> Result<Value> {
             }
             profile::plan_restore(name, &dir, &tracked, &mut plan)?;
             profile::plan_post_restore(
+                name,
                 &dir,
                 &tracked,
                 package.wallpaper.is_none(),

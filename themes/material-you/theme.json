@@ -90,7 +90,7 @@
     "accent": "#7aaeef",
     "source": "theme:wallpaper/dracula-kde.png"
   },
-  "wallpaper": "wallpaper/dracula-kde.png",
+  "wallpaper": "wallpaper/shallow-waters-tinos.jpg",
   "assets": [
     {
       "kind": "look-and-feel",
@@ -110,12 +110,12 @@
     },
     {
       "kind": "wallpaper",
-      "name": "dracula-kde.png",
-      "path": "wallpaper/dracula-kde.png",
+      "name": "Shallow waters, Isternion Beach, Tinos, Greece",
+      "path": "wallpaper/shallow-waters-tinos.jpg",
       "origin": "user",
       "redistributable": true,
-      "license": "MIT (Dracula Theme)",
-      "source": "https://github.com/dracula/wallpaper"
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Shallow_waters,_Isternion_Beach,_Tinos,_Greece_julesvernex2.jpg"
     },
     {
       "kind": "color-scheme",
@@ -300,10 +300,8 @@
         "title": "Pixellated Gradient Blue (7251980982).jpg",
         "type": "image",
         "source": {
-          "kind": "remote",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Pixellated_Gradient_Blue_%287251980982%29.jpg",
-          "size": 243137,
-          "sha256": "d0b141c238570859c5a68e654ba0afd9f4771bc483557ad6312a31f887754365"
+          "kind": "bundled",
+          "path": "wallpaper-collection/Pixellated Gradient Blue (7251980982).jpg"
         },
         "metadata": {
           "author": "Alexandru Panoiu from Bucharest, Romania",
@@ -317,35 +315,12 @@
         }
       },
       {
-        "id": "material-you-wall-2",
-        "title": "Shallow waters, Isternion Beach, Tinos, Greece julesvernex2.jpg",
-        "type": "image",
-        "source": {
-          "kind": "remote",
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Shallow_waters%2C_Isternion_Beach%2C_Tinos%2C_Greece_julesvernex2.jpg/3840px-Shallow_waters%2C_Isternion_Beach%2C_Tinos%2C_Greece_julesvernex2.jpg",
-          "size": 3231511,
-          "sha256": "9e95494d54bb7b15797e98d4bd02d2653d342b6fefc0cbbc52f2036835ff6c0f"
-        },
-        "metadata": {
-          "author": "Jules Verne Times Two",
-          "license": "CC BY-SA 4.0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:Shallow_waters,_Isternion_Beach,_Tinos,_Greece_julesvernex2.jpg",
-          "attribution": "\"Shallow waters, Isternion Beach, Tinos, Greece julesvernex2.jpg\" by Jules Verne Times Two, CC BY-SA 4.0.",
-          "width": 4160,
-          "height": 6203,
-          "redistributable": true,
-          "preview_redistributable": false
-        }
-      },
-      {
         "id": "material-you-wall-3",
         "title": "Blue-pink-orange sky at sunset, Woodbine Beach, Toronto, Canada.jpg",
         "type": "image",
         "source": {
-          "kind": "remote",
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Blue-pink-orange_sky_at_sunset%2C_Woodbine_Beach%2C_Toronto%2C_Canada.jpg/3840px-Blue-pink-orange_sky_at_sunset%2C_Woodbine_Beach%2C_Toronto%2C_Canada.jpg",
-          "size": 1791712,
-          "sha256": "c78250e23ad09dd3c2544cd70beda72caa6b7185a032468077951a9186fad23b"
+          "kind": "bundled",
+          "path": "wallpaper-collection/Blue-pink-orange sky at sunset, Woodbine Beach,.jpg"
         },
         "metadata": {
           "author": "Benson Kua",

@@ -134,6 +134,8 @@ Item {
 
                 sourceComponent: ThemeCard {
                     theme: slot.modelData ? slot.modelData.theme : ({})
+                    posterOverride: quickSwitch.wallpaperMode
+                        ? (quickSwitch.wallpaperPosters[theme.id] || "") : undefined
                     index: slot.modelData ? slot.modelData.index : 0
                     shape: root.shape
                     cardHeight: root.cardHeight
@@ -181,7 +183,25 @@ Item {
         }
     }
 
-    // ── footer ───────────────────────────────────────────────────────────────
+    Row {
+        anchors.left: parent.left
+        anchors.leftMargin: Math.round(root.width * 0.04)
+        anchors.top: parent.top
+        anchors.topMargin: Math.round(root.height * 0.05)
+        visible: quickSwitch.wallpaperMode && root.phase === "select" && root.primary
+        spacing: 8
+        Button {
+            text: qsTr("Theme")
+            highlighted: quickSwitch.wallpaperScope === "theme"
+            onClicked: quickSwitch.selectWallpaperScope("theme")
+        }
+        Button {
+            text: qsTr("All")
+            highlighted: quickSwitch.wallpaperScope === "all"
+            onClicked: quickSwitch.selectWallpaperScope("all")
+        }
+    }
+
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
@@ -295,12 +315,13 @@ Item {
         id: applyScreen
         anchors.fill: parent
         opacity: 0
-        visible: opacity > 0.01
+        visible: !quickSwitch.wallpaperMode && opacity > 0.01
 
         current: root.current
         accent: root.accent
         swatches: (root.current && root.current.swatches) ? root.current.swatches : []
-        running: (root.phase === "applying" || root.phase === "preparing")
+        running: !quickSwitch.wallpaperMode
+                 && (root.phase === "applying" || root.phase === "preparing")
                  && quickSwitch.settings.apply_animation !== false
                  && !quickSwitch.reducedMotion
         stage: quickSwitch.stage
@@ -415,9 +436,8 @@ Item {
             return
         }
         if (phase === "applying" || phase === "preparing") {
-            // The closing animation already reached full black; keep it and
-            // show the apply screen for the whole transaction.
-            applyScreen.opacity = 1
+            // A theme keeps the blackout for the whole transaction.
+            applyScreen.opacity = quickSwitch.wallpaperMode ? 0 : 1
             return
         }
         // attention, error and select: drop the blackout.
@@ -512,6 +532,11 @@ Item {
             event.accepted = true
         } else if (event.key === Qt.Key_Right) {
             quickSwitch.step(1)
+            event.accepted = true
+        } else if ((event.key === Qt.Key_Backtab ||
+                    (event.key === Qt.Key_Tab && event.modifiers & Qt.ShiftModifier))
+                   && quickSwitch.wallpaperMode) {
+            quickSwitch.selectWallpaperScope(quickSwitch.wallpaperScope === "theme" ? "all" : "theme")
             event.accepted = true
         } else if (event.key === Qt.Key_Tab && quickSwitch.wallpaperMode) {
             quickSwitch.nextWallpaperType()

@@ -197,112 +197,92 @@
   "wallpaper_collection": {
     "items": [
       {
-        "id": "clouds-transformation",
-        "title": "Clouds transformation",
-        "type": "video",
+        "id": "everforest-misty-forest-path",
+        "title": "Misty Forest Path",
+        "type": "image",
         "source": {
-          "kind": "remote",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Clouds_transformation.webm",
-          "size": 478343,
-          "sha256": "e05df6f8fb46ade2961f88fbb1c105c26c8152513ef3370bf81c91d31dc94bb9"
+          "kind": "bundled",
+          "path": "wallpaper-collection/misty-forest-path.jpg"
         },
-        "preview": "wallpaper-collection/clouds.jpg",
         "metadata": {
-          "author": "Igor da Bari",
-          "license": "CC-BY-4.0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:Clouds_transformation.webm",
-          "attribution": "Poster is a resized frame from Clouds transformation by Igor da Bari, licensed CC BY 4.0.",
-          "width": 1920,
-          "height": 1080,
-          "duration_ms": 17066,
-          "redistributable": true,
-          "preview_redistributable": true
-        }
-      },
-      {
-        "id": "rainbow-murchison-falls",
-        "title": "Rainbow over Murchison Falls",
-        "type": "video",
-        "source": {
-          "kind": "remote",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/V8.webm",
-          "size": 3145371,
-          "sha256": "c6a21a3a7619ca7fbcbc1b4d012d7098d18f599f0200f735d31cae15a4772dd1"
-        },
-        "preview": "wallpaper-collection/rainbow.jpg",
-        "metadata": {
-          "author": "BMKME",
+          "author": "StockCake (AI-generated)",
           "license": "CC0-1.0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:V8.webm",
-          "attribution": "Poster is a resized frame from V8 by BMKME, dedicated to the public domain under CC0 1.0.",
-          "width": 1920,
-          "height": 1080,
-          "duration_ms": 6400,
-          "redistributable": true,
-          "preview_redistributable": true
+          "original_url": "https://stockcake.com/i/misty-forest-path_4551486_1971630",
+          "attribution": "Misty Forest Path by StockCake (AI-generated), CC0-1.0.",
+          "width": 1344,
+          "height": 752,
+          "redistributable": true
         }
       },
       {
-        "id": "everforest-wall-1",
-        "title": "Misty coniferous forest on a slope (Unsplash).jpg",
+        "id": "everforest-haunted-gothic-forest",
+        "title": "Haunted Gothic Forest",
         "type": "image",
         "source": {
-          "kind": "remote",
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Misty_coniferous_forest_on_a_slope_%28Unsplash%29.jpg/3840px-Misty_coniferous_forest_on_a_slope_%28Unsplash%29.jpg",
-          "size": 2785378,
-          "sha256": "65e50a3e8e2078b0e93c0540792b716fb1cfbe9d4ef02e277bfdd5a690003a88"
+          "kind": "bundled",
+          "path": "wallpaper-collection/haunted-gothic-forest.jpg"
         },
         "metadata": {
-          "author": "Jon Flobrant jonflobrant",
-          "license": "CC0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:Misty_coniferous_forest_on_a_slope_(Unsplash).jpg",
-          "attribution": "\"Misty coniferous forest on a slope (Unsplash).jpg\" by Jon Flobrant jonflobrant, CC0.",
-          "width": 5472,
-          "height": 3648,
-          "redistributable": true,
-          "preview_redistributable": false
+          "author": "StockCake (AI-generated)",
+          "license": "CC0-1.0",
+          "original_url": "https://stockcake.com/i/haunted-gothic-forest_5318533_2170198",
+          "attribution": "Haunted Gothic Forest by StockCake (AI-generated), CC0-1.0.",
+          "width": 2736,
+          "height": 1536,
+          "redistributable": true
         }
       },
       {
-        "id": "everforest-wall-2",
-        "title": "Misty shroud over a forest (Unsplash).jpg",
+        "id": "everforest-forest-steps",
+        "title": "Forest Steps",
         "type": "image",
         "source": {
           "kind": "remote",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Misty_shroud_over_a_forest_%28Unsplash%29.jpg",
-          "size": 2659783,
-          "sha256": "fecd2a682664c4d641043b99de0faf99d0effd3495e3221ee4ed709e5da57350"
+          "url": "https://raw.githubusercontent.com/atraxsrc/cool-wallpapers/main/everforest/forest-stairs-2560x1440.jpg",
+          "size": 1028606,
+          "sha256": "9f254a9d3241e747b504ec63efac9ddf67e3f7ec94f1bef90bc8bec4dacaf944"
         },
         "metadata": {
-          "author": "Jay Mantri jaymantri",
-          "license": "CC0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:Misty_shroud_over_a_forest_(Unsplash).jpg",
-          "attribution": "\"Misty shroud over a forest (Unsplash).jpg\" by Jay Mantri jaymantri, CC0.",
-          "width": 2200,
-          "height": 1467,
-          "redistributable": true,
-          "preview_redistributable": false
+          "original_url": "https://github.com/atraxsrc/cool-wallpapers/blob/main/everforest/forest-stairs-2560x1440.jpg",
+          "width": 2560,
+          "height": 1440,
+          "redistributable": false
         }
       },
       {
-        "id": "everforest-wall-3",
-        "title": "Green moss forest (52930618402).jpg",
+        "id": "local-dark-forest-mystery-d4c61bf724ad",
+        "title": "Dark Forest Mystery",
         "type": "image",
-        "source": {
-          "kind": "remote",
-          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Green_moss_forest_%2852930618402%29.jpg/3840px-Green_moss_forest_%2852930618402%29.jpg",
-          "size": 5181544,
-          "sha256": "ba74cee69d4bfc22ab37c2a309fd1509d34cbd34a0095f04338ff731d296c030"
-        },
         "metadata": {
-          "author": "Raita Futo from Tokyo, Japan",
-          "license": "CC BY 2.0",
-          "original_url": "https://commons.wikimedia.org/wiki/File:Green_moss_forest_(52930618402).jpg",
-          "attribution": "\"Green moss forest (52930618402).jpg\" by Raita Futo from Tokyo, Japan, CC BY 2.0.",
-          "width": 6763,
-          "height": 4509,
-          "redistributable": true,
-          "preview_redistributable": false
+          "author": "StockCake (AI-generated)",
+          "license": "CC0-1.0",
+          "original_url": "https://stockcake.com/i/dark-forest-mystery_3708788_1781554",
+          "attribution": "Dark Forest Mystery by StockCake (AI-generated), CC0 1.0.",
+          "width": 1376,
+          "height": 768,
+          "redistributable": true
+        },
+        "source": {
+          "kind": "bundled",
+          "path": "wallpaper-collection/Dark Forest Mystery.jpg"
+        }
+      },
+      {
+        "id": "local-moonlit-forest-silhouette-792237214db8",
+        "title": "Moonlit Forest Silhouette",
+        "type": "image",
+        "metadata": {
+          "author": "StockCake (AI-generated)",
+          "license": "CC0-1.0",
+          "original_url": "https://stockcake.com/i/moonlit-forest-silhouette_115351_11292",
+          "attribution": "Moonlit Forest Silhouette by StockCake (AI-generated), CC0 1.0.",
+          "width": 1456,
+          "height": 816,
+          "redistributable": true
+        },
+        "source": {
+          "kind": "bundled",
+          "path": "wallpaper-collection/Moonlit Forest Silhouette.jpg"
         }
       }
     ]

@@ -117,9 +117,99 @@ def test_wallpaper_quick_switch_lists_only_ready_items(controller, monkeypatch) 
     assert controller.current["id"] == "clip"
     assert requested == []
     controller.confirm()
-    assert controller.phase == "closing"
-    controller.beginApply()
     assert requested == [("apply", "clip")]
+
+
+def test_library_poster_updates_without_rebuilding_the_carousel(controller, monkeypatch, qtbot) -> None:
+    controller._wallpaper_mode = True
+    controller._set_phase("select")
+    requested = []
+    monkeypatch.setattr(controller, "_load_wallpapers", lambda: requested.append(controller.wallpaperScope))
+    controller.selectWallpaperScope("all")
+    assert requested == ["all"]
+    controller._wallpaper_type = "video"
+    controller._wallpaper_data = {"items": [
+        {"id": str(i), "title": f"Clip {i}", "type": "video",
+         "local_path": f"/tmp/{i}.mp4", "provider_available": True}
+        for i in range(2)
+    ]}
+    controller._update_wallpaper_cards()
+    controller._set_phase("select")
+    controller.selectIndex(1)
+    with qtbot.assertNotEmitted(controller.themesChanged), qtbot.waitSignal(controller.wallpaperPostersChanged):
+        controller._wallpaper_data["items"][1]["poster"] = "file:///tmp/frame.jpg"
+        controller._update_wallpaper_cards()
+    assert controller.index == 1
+    assert controller.wallpaperPosters["1"] == "file:///tmp/frame.jpg"
+
+
+@pytest.mark.parametrize("exit_code", [0, 1])
+def test_wallpaper_apply_hides_before_start_and_survives_until_result(
+    controller, monkeypatch, tmp_path, qtbot, exit_code
+) -> None:
+    from PySide6.QtCore import QProcess
+
+    stub = tmp_path / "kolira"
+    complete = tmp_path / "complete"
+    stub.write_text(
+        "#!/bin/sh\n"
+        'test "$*" = "wallpaper apply b still" || exit 2\n'
+        'while [ ! -f "$KOLIRA_TEST_COMPLETE" ]; do sleep .05; done\n'
+        + ("echo '{}'\n" if exit_code == 0 else "echo 'Wallpaper failed' >&2\n")
+        + f"exit {exit_code}\n"
+    )
+    stub.chmod(0o755)
+    monkeypatch.setenv("KOLIRA_TEST_COMPLETE", str(complete))
+    monkeypatch.setattr(qs, "resolve_cli_bin", lambda: str(stub))
+    controller._wallpaper_mode = True
+    controller._wallpaper_data = {
+        "theme": "b",
+        "active_theme": "b",
+        "providers": [{"types": ["image"]}],
+        "items": [
+            {"id": "still", "type": "image", "title": "Still",
+             "local_path": "/tmp/still.jpg", "provider_available": True},
+        ],
+    }
+    controller._set_phase(qs.SELECT)
+    controller.selectWallpaperType("image")
+
+    phases = []
+    visibility = []
+    closed = []
+    controller.phaseChanged.connect(lambda: phases.append(controller.phase))
+    controller.closed.connect(lambda: closed.append(True))
+
+    def record_visibility(visible):
+        process = controller._apply_process
+        visibility.append((visible, process.state() if process else None))
+
+    controller.overlayVisibilityChanged.connect(record_visibility)
+    try:
+        controller.confirm()
+        assert visibility == [(False, QProcess.NotRunning)]
+        assert phases == [qs.APPLYING]
+        assert not controller._poll.isActive()
+        assert not controller._slow_apply.isActive()
+        process = controller._apply_process
+        qtbot.waitUntil(lambda: process.state() == QProcess.Running)
+        controller.windowsClosed()
+        controller.requestToggle()
+        assert closed == []
+        assert process.state() == QProcess.Running
+    finally:
+        complete.touch()
+        qtbot.waitUntil(lambda: controller._apply_process is None)
+
+    if exit_code == 0:
+        assert closed == [True]
+        assert phases == [qs.APPLYING]
+        assert visibility == [(False, QProcess.NotRunning)]
+    else:
+        assert closed == []
+        assert phases == [qs.APPLYING, qs.ERROR]
+        assert visibility == [(False, QProcess.NotRunning), (True, None)]
+        assert controller.message == "Wallpaper failed"
 
 
 def test_wallpaper_progress_updates_do_not_rebuild_the_carousel(controller, monkeypatch) -> None:

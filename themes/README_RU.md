@@ -5,7 +5,7 @@
 Темы не трогают fastfetch и сохраняют меню запуска приложений пользователя
 (включая его значок/изображение кнопки). Simple Application Launcher не требуется.
 
-В Kolira входят десять тем, включая `sakura-dream` и `asuka-eva2`. Установщик добавляет новые и заменяет
+В Kolira входят девять тем, включая `sakura-dream` и `asuka-eva2`. Установщик добавляет новые и заменяет
 изменённые комплектом темы, если вы не меняли их сами (ничего не применяется);
 `install-kolira.sh --no-themes` пропускает их. Вручную:
 
@@ -15,10 +15,10 @@ kolira import themes/glass        # затем: kolira apply glass
 
 Темы оформляют собственные панели пользователя и никогда не приносят раскладку (`docs/THEMES.md`).
 
-Каждая тема также содержит коллекцию обоев: три свободных фото, подобранных под
-палитру (плюс видео с падающими лепестками для `sakura-dream`). Это удалённые
-записи, скачиваемые по запросу (фото активной темы докачиваются в фоне), а не
-вложенные файлы — см. [Wallpaper Manager](../docs/WALLPAPER_MANAGER.md).
+У каждой темы есть обои по умолчанию в `wallpaper/` и коллекция под её палитру.
+Дополнительные файлы в `wallpaper-collection/` доступны офлайн. Удалённые
+изображения для активной темы могут скачиваться в фоне.
+[Wallpaper Manager](../docs/WALLPAPER_MANAGER.md)
 
 Каждая папка использует формат экспорта Kolira. В ней лежат настройки внешнего
 вида (см. `docs/THEMES.md`), а пути к домашнему каталогу записаны через `$HOME`.
@@ -129,33 +129,6 @@ Everforest Dark Medium: матовая зелёная палитра, видже
 | kwin-effect | better_blur_dx | AUR | [ссылка](https://aur.archlinux.org/packages/kwin-effects-better-blur-dx) |
 | oh-my-posh | oh-my-posh (промптам обычно нужен Nerd Font) | AUR | [ссылка](https://ohmyposh.dev/docs/installation/linux) |
 
-## frutiger-aero
-
-Frutiger Aero: стеклянные заголовки окон Windows 7 (Se7en Aero), прозрачный стеклянный Kvantum (перекрашенный KvRoughGlass), полупрозрачные GTK 3 (Cyber Dusk) и libadwaita, значки Seven, курсоры Aero, аква-палитра, обои Frutiger Aero CC0
-
-**Включённые ресурсы**
-
-| Ресурс | Название | Лицензия | Источник |
-|---|---|---|---|
-| color-scheme | KoliraFrutigerAero | MIT (сгенерировано kolira) | — |
-| kvantum | KoliraFrutigerAero | GPL-3.0-or-later (перекрашено из Kvantum KvRoughGlass) | — |
-| konsole-scheme | KoliraFrutigerAero | MIT (сгенерировано kolira) | — |
-| wallpaper | frutiger-aero-bubble.jpg | CC0-1.0 (leeviaho12, через Wikimedia Commons) | [ссылка](https://commons.wikimedia.org/wiki/File:Frutiger_Aero_(1).jpg) |
-
-**Зависимости** (устанавливаются по запросу из их источника)
-
-| Тип | Название | Откуда | Ссылка |
-|---|---|---|---|
-| icons | Seven Icons for KDE | KDE Store | [ссылка](https://store.kde.org/p/1631627) |
-| cursors | Aero Mouse Cursors with Drop Shadow | KDE Store | [ссылка](https://store.kde.org/p/999972) |
-| gtk | Cyber Dusk Fedora | KDE Store | [ссылка](https://store.kde.org/p/2357650) |
-| aurorae | Se7en Aero Aurorae | KDE Store | [ссылка](https://store.kde.org/p/1406638) |
-| widget-style | kvantum | Пакет Arch | [ссылка](https://archlinux.org/packages/?q=kvantum) |
-| kwin-effect | better_blur_dx | AUR | [ссылка](https://aur.archlinux.org/packages/kwin-effects-better-blur-dx) |
-| discord-client | Vesktop (Discord с Vencord) — или установите Vencord в Discord: https://vencord.dev/download/ | AUR | [ссылка](https://vencord.dev/download/) |
-| oh-my-posh | oh-my-posh (промптам обычно нужен Nerd Font) | AUR | [ссылка](https://ohmyposh.dev/docs/installation/linux) |
-| plasma-theme | Se7en Aero Plasma Style | KDE Store | [ссылка](https://store.kde.org/p/1407084) |
-
 ## frutiger-aero-light
 
 Frutiger Aero Light — Windows 7 в исходном виде: белые окна с чёрным текстом, стеклянные заголовки Aero с чёрными светящимися надписями (Se7en Aero Light), светлый Kvantum, стеклянные GTK 3 и libadwaita, GTK Windows 7, значки Seven, курсоры Aero, обои Frutiger Aero CC0
@@ -223,9 +196,10 @@ Frutiger Aero Light — Windows 7 в исходном виде: белые ок�
 
 ## material-you
 
-Снимок Material You (тёмный): приглушённые графитовые поверхности, синий акцент из обоев, полупрозрачный рабочий стол в стиле Glass и обои Dracula. Сохранённая палитра включена; текущие обои повторно не считываются при Apply.
+Тёмный Material You с приглушёнными графитовыми поверхностями, синим акцентом из обоев, полупрозрачным рабочим столом в стиле Glass и фотографией мелководья на Тиносе. В комплект входит сохранённая палитра.
 
-Включённые ресурсы: цветовая схема KDE `KoliraMaterialYou` (MIT, сгенерировано), Look & Feel `glass` (MIT), тема btop `noctalia` (MIT), сгенерированные ресурсы цветов Zed/Konsole/Neovim и редакторов, а также `dracula-kde.png` (MIT, Dracula Theme; [источник](https://github.com/dracula/wallpaper)). Личные пути домашнего каталога, полные профили браузеров, копии библиотек значков и кэши сторонних расширений редакторов исключены из публичного пакета.
+В комплект входят цветовая схема KDE `KoliraMaterialYou` (MIT, сгенерировано), Look & Feel `glass` (MIT), тема btop `noctalia` (MIT), сгенерированные ресурсы цветов Zed/Konsole/Neovim и редакторов, а также `shallow-waters-tinos.jpg` от Jules Verne Times Two (CC BY-SA 4.0). [Источник и атрибуция](https://commons.wikimedia.org/wiki/File:Shallow_waters,_Isternion_Beach,_Tinos,_Greece_julesvernex2.jpg)
+Личные пути домашнего каталога, полные профили браузеров, копии библиотек значков и кэши сторонних расширений редакторов исключены из публичного пакета.
 
 Внешние зависимости сохраняют свои лицензии: значки YAMIS, Kvantum OrchisDark, Fluent-Dark GTK, декорация Klassy, Better Blur DX и Noto Sans. Их метаданные используют существующие источники в пакете; в репозиторий они не копируются.
 

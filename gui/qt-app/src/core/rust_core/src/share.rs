@@ -24,7 +24,7 @@ use std::fs;
 use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
 
-use anyhow::{anyhow, bail, Context, Result};
+use anyhow::{anyhow, bail, ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -89,6 +89,7 @@ pub struct ExportOptions {
     /// redistributable (`kolira license`), turn the others into
     /// dependencies with their source, drop Look & Feel preview screenshots.
     pub public: bool,
+    pub personal_wallpapers: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -205,7 +206,17 @@ fn walk(root: &Path, rel: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
 /// its own assets (only those from library folders) and, optionally, its
 /// wallpaper. Shared by export and by pruning stored themes.
 pub(crate) fn theme_files(dir: &Path, include_wallpaper: bool) -> Result<Vec<PathBuf>> {
-    theme_files_for(dir, include_wallpaper, include_wallpaper, false)
+    let package = theme::load(dir)?;
+    theme_files_for(
+        dir,
+        &package,
+        include_wallpaper,
+        package
+            .wallpaper_collection
+            .as_ref()
+            .filter(|_| include_wallpaper),
+        false,
+    )
 }
 
 /// Assets `export --public` leaves out (not marked redistributable).
@@ -219,11 +230,11 @@ fn withheld(package: &theme::Package) -> Vec<&theme::Asset> {
 
 fn theme_files_for(
     dir: &Path,
+    package: &theme::Package,
     include_wallpaper: bool,
-    include_collection: bool,
+    collection: Option<&crate::wallpaper::catalog::Collection>,
     public: bool,
 ) -> Result<Vec<PathBuf>> {
-    let package = theme::load(dir)?;
     let mut rels: Vec<PathBuf> = Vec::new();
     for rel in ["manifest.json", "manifest.txt", "LICENSE"] {
         if dir.join(rel).is_file() {
@@ -276,16 +287,7 @@ fn theme_files_for(
     if include_wallpaper && package.wallpaper.is_some() {
         roots.push("wallpaper".into());
     }
-    if let Some(collection) = package
-        .wallpaper_collection
-        .as_ref()
-        .filter(|_| include_collection)
-    {
-        let collection = if public {
-            collection.for_public_export()
-        } else {
-            collection.clone()
-        };
+    if let Some(collection) = collection {
         for relative in collection.resources() {
             crate::wallpaper::catalog::bundled_file(dir, relative)?;
             roots.push(relative.to_owned());
@@ -314,7 +316,7 @@ fn theme_files_for(
     let unused = crate::appearance::unused_files_in(dir);
     rels.retain(|rel| !unused.iter().any(|u| rel == Path::new(u)));
     if public {
-        let held: Vec<PathBuf> = withheld(&package)
+        let held: Vec<PathBuf> = withheld(package)
             .iter()
             .map(|a| PathBuf::from(&a.path))
             .collect();
@@ -325,18 +327,181 @@ fn theme_files_for(
     Ok(rels)
 }
 
+#[derive(Serialize)]
+struct ExportWallpaperRow {
+    id: String,
+    title: String,
+    disposition: &'static str,
+    personal: bool,
+}
+
+struct WallpaperExport {
+    include_default: bool,
+    collection: Option<crate::wallpaper::catalog::Collection>,
+    personal: Vec<(crate::wallpaper::catalog::Entry, PathBuf)>,
+    preview: Vec<ExportWallpaperRow>,
+}
+
+fn wallpaper_export(
+    name: &str,
+    dir: &Path,
+    package: &theme::Package,
+    options: &ExportOptions,
+    preview_personal: bool,
+) -> Result<WallpaperExport> {
+    use crate::wallpaper::catalog::{self, Source};
+
+    let include_default = options.include_wallpaper
+        && (!options.public
+            || package
+                .assets
+                .iter()
+                .any(|asset| asset.kind == "wallpaper" && asset.redistributable))
+        && package
+            .wallpaper
+            .as_ref()
+            .is_some_and(|path| catalog::bundled_file(dir, path).is_ok());
+    let mut preview = Vec::new();
+    if let Some(path) = &package.wallpaper {
+        preview.push(ExportWallpaperRow {
+            id: catalog::LEGACY_ID.into(),
+            title: Path::new(path)
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned(),
+            disposition: if include_default { "file" } else { "omitted" },
+            personal: false,
+        });
+    }
+    let collection = package
+        .wallpaper_collection
+        .as_ref()
+        .filter(|_| options.include_wallpaper);
+    let mut collection = collection.map(|collection| {
+        if options.public {
+            collection.for_public_export()
+        } else {
+            collection.clone()
+        }
+    });
+    if let Some(collection) = &mut collection {
+        collection.items.retain_mut(|entry| {
+            if entry
+                .preview
+                .as_ref()
+                .is_some_and(|path| catalog::bundled_file(dir, path).is_err())
+            {
+                entry.preview = None;
+            }
+            match &entry.source {
+                Source::Bundled { path } => catalog::bundled_file(dir, path).is_ok(),
+                _ => true,
+            }
+        });
+        collection.default_id = collection
+            .default_id
+            .take()
+            .filter(|id| collection.items.iter().any(|entry| &entry.id == id));
+    }
+    if let Some(original) = &package.wallpaper_collection {
+        for entry in &original.items {
+            let included = collection
+                .as_ref()
+                .is_some_and(|collection| collection.items.iter().any(|item| item.id == entry.id));
+            preview.push(ExportWallpaperRow {
+                id: entry.id.clone(),
+                title: entry.title.clone(),
+                personal: false,
+                disposition: match (&entry.source, included) {
+                    (_, false) => "omitted",
+                    (Source::Remote { .. }, true) => "link",
+                    _ => "file",
+                },
+            });
+        }
+    }
+    let mut personal = Vec::new();
+    let allow_personal = options.include_wallpaper && !options.public;
+    if preview_personal || (allow_personal && !options.personal_wallpapers.is_empty()) {
+        let candidates = catalog::list(Some(name))?.items;
+        let mut remaining: std::collections::BTreeSet<_> = options
+            .personal_wallpapers
+            .iter()
+            .map(String::as_str)
+            .collect();
+        for card in candidates.into_iter().filter(|card| {
+            !card.hidden && (card.user || matches!(card.entry.source, Source::Local { .. }))
+        }) {
+            let Some(path) = card.local_path else {
+                continue;
+            };
+            let selected = allow_personal && remaining.remove(card.entry.id.as_str());
+            preview.push(ExportWallpaperRow {
+                id: card.entry.id.clone(),
+                title: card.entry.title.clone(),
+                personal: true,
+                disposition: if selected { "file" } else { "omitted" },
+            });
+            if selected {
+                let extension = path
+                    .extension()
+                    .and_then(|ext| ext.to_str())
+                    .context("Wallpaper has no file extension")?;
+                let id = format!("personal-{}", &sha256_hex(card.entry.id.as_bytes())[..40]);
+                let resource = format!("wallpaper-collection/personal/{id}.{extension}");
+                let entry = catalog::Entry {
+                    id,
+                    title: card.entry.title,
+                    kind: card.entry.kind,
+                    source: Source::Bundled { path: resource },
+                    preview: None,
+                    metadata: catalog::Metadata::default(),
+                };
+                personal.push((entry, path));
+            }
+        }
+        ensure!(
+            !allow_personal || remaining.is_empty(),
+            "A selected personal wallpaper is no longer available"
+        );
+    }
+    Ok(WallpaperExport {
+        include_default,
+        collection,
+        personal,
+        preview,
+    })
+}
+
+pub fn export_preview(name: &str, options: &ExportOptions) -> Result<serde_json::Value> {
+    let dir = profile_dir(name)?;
+    let (package, errors) = theme::load_with_wallpaper_issues(&dir)?;
+    let mut rows =
+        serde_json::to_value(wallpaper_export(name, &dir, &package, options, true)?.preview)?;
+    if let Some(rows) = rows.as_array_mut() {
+        rows.extend(errors.into_iter().map(|mut issue| {
+            issue["disposition"] = "omitted".into();
+            issue["personal"] = false.into();
+            issue
+        }));
+    }
+    Ok(rows)
+}
+
 fn export_files(name: &str, dir: &Path, options: &ExportOptions) -> Result<Vec<(String, Vec<u8>)>> {
     let package = theme::load(dir)?;
-    let wallpaper_ok = !options.public
-        || package
-            .assets
-            .iter()
-            .any(|a| a.kind == "wallpaper" && a.redistributable);
-    let include_wallpaper = options.include_wallpaper && wallpaper_ok;
+    let WallpaperExport {
+        include_default: include_wallpaper,
+        mut collection,
+        personal,
+        ..
+    } = wallpaper_export(name, dir, &package, options, false)?;
     let rels = theme_files_for(
         dir,
+        &package,
         include_wallpaper,
-        options.include_wallpaper,
+        collection.as_ref(),
         options.public,
     )?;
 
@@ -370,7 +535,7 @@ fn export_files(name: &str, dir: &Path, options: &ExportOptions) -> Result<Vec<(
             let mut text = String::from_utf8(bytes).unwrap_or_default();
             if key == APPLETSRC_REL {
                 text = keep_desktop_icons(&text, "");
-                if !include_wallpaper || package.wallpaper_collection.is_some() {
+                if !include_wallpaper || (collection.is_some() || !personal.is_empty()) {
                     text = crate::layout::without_wallpaper(&text);
                 }
             }
@@ -402,7 +567,10 @@ fn export_files(name: &str, dir: &Path, options: &ExportOptions) -> Result<Vec<(
         json["app_targets"] = serde_json::to_value(&package.app_targets)?;
     }
     if options.public {
-        if let Some(editors) = json["editor_themes"].as_array_mut() {
+        if let Some(editors) = json
+            .get_mut("editor_themes")
+            .and_then(|value| value.as_array_mut())
+        {
             for editor in editors {
                 editor["local_path"] = "".into();
                 if editor["url"].as_str().is_none_or(str::is_empty) {
@@ -424,14 +592,46 @@ fn export_files(name: &str, dir: &Path, options: &ExportOptions) -> Result<Vec<(
         }
         json["dependencies"] = serde_json::to_value(&deps)?;
     }
-    if !options.include_wallpaper {
-        if let Some(manifest) = json.as_object_mut() {
-            manifest.remove("wallpaper_collection");
+    if !personal.is_empty() {
+        // Leave one entry for theme.json; export.json is written by the ZIP writer.
+        ensure!(
+            files.len() + personal.len() < MAX_FILES,
+            "Too many files in the theme archive"
+        );
+        let mut remaining =
+            MAX_BYTES.saturating_sub(files.iter().map(|(_, bytes)| bytes.len() as u64).sum());
+        let collection = collection.get_or_insert_with(Default::default);
+        for (entry, path) in personal {
+            let crate::wallpaper::catalog::Source::Bundled { path: relative } = &entry.source
+            else {
+                unreachable!("Personal wallpapers are exported as bundled files");
+            };
+            ensure!(
+                !files.iter().any(|(name, _)| name == relative),
+                "Personal wallpaper conflicts with a bundled file"
+            );
+            let file = fs::File::open(&path)
+                .with_context(|| format!("Read personal wallpaper {}", path.display()))?;
+            ensure!(
+                file.metadata()?.len() <= remaining,
+                "Theme archive exceeds the 1 GiB limit"
+            );
+            let mut bytes = Vec::new();
+            file.take(remaining + 1).read_to_end(&mut bytes)?;
+            ensure!(
+                bytes.len() as u64 <= remaining,
+                "Theme archive exceeds the 1 GiB limit"
+            );
+            remaining -= bytes.len() as u64;
+            files.push((relative.clone(), bytes));
+            collection.items.push(entry);
         }
-    } else if options.public {
-        if let Some(collection) = &package.wallpaper_collection {
-            json["wallpaper_collection"] = serde_json::to_value(collection.for_public_export())?;
-        }
+        collection.validate()?;
+    }
+    if let Some(collection) = collection {
+        json["wallpaper_collection"] = serde_json::to_value(collection)?;
+    } else if let Some(manifest) = json.as_object_mut() {
+        manifest.remove("wallpaper_collection");
     }
     if !include_wallpaper {
         json["wallpaper"] = serde_json::Value::Null;
@@ -470,6 +670,21 @@ pub fn export_zip(name: &str, out: &Path, options: &ExportOptions) -> Result<usi
     }
     let files = export_files(name, &dir, options)?;
     let manifest = manifest_for(name, &files);
+    let manifest_bytes = serde_json::to_string_pretty(&manifest)? + "\n";
+    if !options.personal_wallpapers.is_empty() && options.include_wallpaper && !options.public {
+        let total = files
+            .iter()
+            .map(|(_, bytes)| bytes.len() as u64)
+            .sum::<u64>();
+        ensure!(
+            files.len() < MAX_FILES,
+            "Too many files in the theme archive"
+        );
+        ensure!(
+            total + manifest_bytes.len() as u64 <= MAX_BYTES,
+            "Theme archive exceeds the 1 GiB limit"
+        );
+    }
 
     if let Some(parent) = out.parent().filter(|p| !p.as_os_str().is_empty()) {
         fs::create_dir_all(parent)?;
@@ -481,7 +696,7 @@ pub fn export_zip(name: &str, out: &Path, options: &ExportOptions) -> Result<usi
             .compression_method(zip::CompressionMethod::Deflated)
             .unix_permissions(0o644);
         zip.start_file(EXPORT_MANIFEST, opts)?;
-        zip.write_all((serde_json::to_string_pretty(&manifest)? + "\n").as_bytes())?;
+        zip.write_all(manifest_bytes.as_bytes())?;
         for (key, bytes) in &files {
             zip.start_file(key.as_str(), opts)?;
             zip.write_all(bytes)?;
@@ -698,6 +913,13 @@ pub fn sync_bundled(themes: &Path) -> Result<Vec<String>> {
         let kit = sha256_hex(serde_json::to_string(&manifest.files)?.as_bytes());
         let existing = case_duplicate_of(&name).unwrap_or_else(|| name.clone());
         let installed = profile_dir(&existing)?;
+        if installed.is_dir() {
+            if let Err(error) = crate::wallpaper::library::sync_theme(&existing) {
+                lines.push(format!(
+                    "Could not sync wallpaper for {existing}: {error:#}"
+                ));
+            }
+        }
         let force = if !installed.exists() {
             false
         } else {
@@ -869,7 +1091,18 @@ pub fn import(src: &Path, options: &ImportOptions) -> Result<ImportReport> {
         fs::rename(&target, &old)?;
         replaced = Some(old.display().to_string());
     }
-    fs::rename(&tmp, &target)?;
+    if let Err(error) = fs::rename(&tmp, &target) {
+        if let Some(backup) = &replaced {
+            fs::rename(backup, &target).with_context(|| {
+                format!(
+                    "Could not install theme {name}: {error}. Could not restore backup {backup}"
+                )
+            })?;
+        }
+        let _ = fs::remove_dir_all(&tmp);
+        return Err(error.into());
+    }
+    crate::wallpaper::library::sync_after_publish(&name);
     let missing = theme::check(&name)?;
     let dependencies = theme::needed(&name)?;
     Ok(ImportReport {

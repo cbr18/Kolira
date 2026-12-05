@@ -568,6 +568,21 @@ fn shortcut_keys(app: &str) -> Result<Vec<KeySequence>> {
     Ok(keys.into_iter().map(|(key,)| key).collect())
 }
 
+pub fn release_legacy_wallpaper_shortcut() -> Result<Value> {
+    let app = "net.local.wallpaper-picker.desktop";
+    let key = [0x10000058, 0, 0, 0]; // Qt::META | Qt::Key_X
+    let mut keys = shortcut_keys(app)?;
+    if !keys.contains(&key) {
+        return Ok(json!({"released": false}));
+    }
+    if shortcut_keys(WALLPAPER_HOTKEY_APP)?.is_empty() || !shortcut_is_active(WALLPAPER_HOTKEY_APP)? {
+        bail!("Activate Wallpaper Quick Switch before releasing Win+X");
+    }
+    keys.retain(|registered| registered != &key);
+    assign_shortcut(app, &keys)?;
+    Ok(json!({"released": true}))
+}
+
 fn key_args(key: &KeySequence) -> Vec<String> {
     std::iter::once("4".into())
         .chain(key.iter().map(i32::to_string))

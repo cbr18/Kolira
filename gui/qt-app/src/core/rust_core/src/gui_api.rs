@@ -211,6 +211,9 @@ pub fn request(method: &str, args: &Value) -> Result<Value> {
         }
 
         "wallpaper.directory" => Ok(json!(wallpaper::gui_wallpaper_dir())),
+        "wallpaper.theme_directory" => Ok(json!(wallpaper::catalog::ensure_theme_folder(
+            str_arg(args, "theme")?
+        )?)),
         "wallpaper.library_directory" => Ok(json!(wallpaper::catalog::library_dir())),
         "wallpaper.download" => Ok(json!(wallpaper::download::start(
             args["theme"].as_str(),
@@ -225,13 +228,18 @@ pub fn request(method: &str, args: &Value) -> Result<Value> {
         }
         "wallpaper.providers" => Ok(json!(wallpaper::provider::list())),
         "wallpaper.current_state" => wallpaper::manager::current(),
-        "wallpaper.model" => wallpaper::manager::model(args["theme"].as_str()),
+        "wallpaper.model" => wallpaper::manager::model(args["theme"].as_str(), args["scope"] == "all"),
         "wallpaper.prefetch" => wallpaper::manager::prefetch(args["theme"].as_str()),
         "wallpaper.apply" => wallpaper::manager::apply(
             args["theme"].as_str(),
             str_arg(args, "id")?,
             args["scaling"].as_str(),
         ),
+        "wallpaper.apply_library" => wallpaper::manager::apply_library(str_arg(args, "id")?),
+        "wallpaper.migrate" => wallpaper::manager::migrate(args["apply"].as_bool() == Some(true)),
+        "wallpaper.migrate_library" => wallpaper::manager::migrate_library(args["apply"].as_bool() == Some(true)),
+        "wallpaper.release_picker" => crate::quick_switch::release_legacy_wallpaper_shortcut(),
+        "wallpaper.sync_library" => Ok(json!(wallpaper::library::sync_library(args["theme"].as_str())?)),
         "wallpaper.catalog" => Ok(json!(wallpaper::catalog::list(args["theme"].as_str())?)),
         "wallpaper.catalog.add" => {
             let kind = serde_json::from_value(args["type"].clone())?;
@@ -262,6 +270,25 @@ pub fn request(method: &str, args: &Value) -> Result<Value> {
             Ok(Value::Null)
         }
 
+        "theme.export_preview" | "theme.export_zip" => {
+            let name = str_arg(args, "name")?;
+            let options = crate::share::ExportOptions {
+                include_wallpaper: args["include_wallpaper"].as_bool().unwrap_or(true),
+                public: args["public"].as_bool().unwrap_or(false),
+                personal_wallpapers: if args["personal_wallpapers"].is_null() {
+                    Vec::new()
+                } else {
+                    serde_json::from_value(args["personal_wallpapers"].clone())?
+                },
+            };
+            if method == "theme.export_preview" {
+                crate::share::export_preview(name, &options)
+            } else {
+                Ok(json!(crate::share::export_zip(
+                    name, Path::new(str_arg(args, "file")?), &options,
+                )?))
+            }
+        }
         "profile.summaries" => crate::bundle_view::summaries(args),
         "profile.live_summary" => Ok(crate::bundle_view::live_summary()),
         "profile.live_matches" => crate::bundle_view::live_matches(args),

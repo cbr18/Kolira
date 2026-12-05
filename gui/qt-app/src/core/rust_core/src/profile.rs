@@ -1936,7 +1936,7 @@ fn apply_with_paths_keeping_inner(
     app_paths.extend(obsidian_plan.after.keys().cloned());
     if !skip_legacy_wallpaper {
         let mut wallpaper_plan = crate::change_plan::Plan::default();
-        plan_wallpaper(&prepared, &mut wallpaper_plan)?;
+        plan_wallpaper(profile, &prepared, &mut wallpaper_plan)?;
         app_paths.extend(wallpaper_plan.after.keys().cloned());
     }
     if let Some(package) = apps {
@@ -2015,6 +2015,7 @@ fn apply_with_paths_keeping_inner(
             }
             let mut post = crate::change_plan::Plan::default();
             let wallpaper = plan_post_restore(
+                profile,
                 &dir,
                 rel_paths,
                 skip_legacy_wallpaper,
@@ -2438,7 +2439,7 @@ pub(crate) fn restore_appearance_point(
             "layout_preserved",
         )?;
     }
-    let wallpaper = plan_post_restore(source, &rels, false, &[], None, &mut plan)?;
+    let wallpaper = plan_post_restore(&package.name, source, &rels, false, &[], None, &mut plan)?;
     plan.remove(&active_file(), "new_baseline")?;
     let journal = crate::paths::theme_root().join("apply-journal");
     plan.remove(&journal.join("journal.json"), "new_baseline")?;
@@ -2534,7 +2535,9 @@ pub fn clone_profile(source: &str, target: &str) -> Result<()> {
     reject_case_duplicate(target)?;
     copy_tree(&src, &dst)?;
     if crate::theme::is_package(&dst) {
-        return crate::theme::rename_manifest(&dst, target);
+        crate::theme::rename_manifest(&dst, target)?;
+        crate::wallpaper::library::sync_after_publish(target);
+        return Ok(());
     }
     let mut manifest = read_manifest(&dst);
     manifest.name = target.to_string();
@@ -2884,6 +2887,7 @@ pub(crate) fn pause_for_recovery() {
 
 /// File-only post-processing is shared verbatim with the read-only preview.
 pub(crate) fn plan_post_restore(
+    profile: &str,
     source: &Path,
     rels: &[String],
     keep_wallpaper: bool,
@@ -2942,7 +2946,7 @@ pub(crate) fn plan_post_restore(
         plan.write_text(&appletsrc, text, "layout_preserved")?;
     }
     let wallpaper = if tracks_desktop_layout(rels) && !keep_wallpaper {
-        plan_wallpaper(source, plan)?
+        plan_wallpaper(profile, source, plan)?
     } else {
         None
     };
@@ -2985,11 +2989,23 @@ pub(crate) fn plan_post_restore(
     }
     Ok(wallpaper)
 }
-fn plan_wallpaper(source: &Path, plan: &mut crate::change_plan::Plan) -> Result<Option<PathBuf>> {
-    if crate::theme::load(source)
-        .is_ok_and(|package| package.wallpaper_collection.is_some() && package.wallpaper.is_none())
-    {
-        return Ok(None);
+fn plan_wallpaper(
+    profile: &str,
+    source: &Path,
+    plan: &mut crate::change_plan::Plan,
+) -> Result<Option<PathBuf>> {
+    if let Ok(package) = crate::theme::load(source) {
+        if let Some(relative) = &package.wallpaper {
+            if let Ok(copy) = crate::wallpaper::catalog::bundled_file(source, relative) {
+                let target = crate::wallpaper::library::default_target(profile, &copy)?;
+                if !plan.is_file(&target)? {
+                    plan.copy(&copy, &target, "wallpaper")?;
+                }
+                return Ok(Some(target));
+            }
+        } else if package.wallpaper_collection.is_some() {
+            return Ok(None);
+        }
     }
     let dir = source.join(PROFILE_WALLPAPER_DIR);
     let original = plan

@@ -18,7 +18,7 @@ A theme can cover more than Plasma colours: window decorations, icons, cursors, 
 - **Preview changes before applying**, including missing dependencies and possible resets.
 - **Switch back safely.** Kolira makes backups, keeps an operation history and provides recovery tools.
 - **Theme supported apps**, including editor integrations, terminals and other application-specific settings.
-- **Manage wallpapers per theme** — image and video collections that download on demand; the active theme's photos prefetch in the background.
+- **Manage wallpapers per theme** — image and video collections that download on demand; the active theme's visible photos prefetch in the background.
 - **Switch from the desktop** with Quick Switch overlays for themes and wallpapers.
 - **Automate switches** on a schedule, even when the app window is closed.
 - **Use the CLI** for scripts, keyboard shortcuts and other workflows.
@@ -64,7 +64,10 @@ kolira apply my-desktop             # Return to your saved theme
 kolira check Paper                  # Check missing resources
 ```
 
-The repository includes ready-to-use themes; see [`themes/README.md`](themes/README.md) for the collection and any additional requirements.
+The repository includes ready-to-use themes. See [the theme collection](themes/README.md)
+for the list and any additional requirements. The bundled Frutiger theme is
+Frutiger Aero Light. Existing copies of the retired dark theme remain in user
+data across updates.
 
 ### Make something of your own
 
@@ -80,6 +83,17 @@ You can also build a theme in the graphical interface, using installed component
 
 Open **Wallpapers** to browse the active theme's images and videos, add a file or an HTTPS link, hide bundled entries and choose a default. Photos of the active theme download in the background, so they become ready on their own; videos download on request and use the optional [Smart Video Wallpaper Reborn](https://aur.archlinux.org/packages/plasma6-wallpapers-smart-video-wallpaper-reborn) plugin.
 
+**Open theme folder** opens the selected library folder. The open gallery
+refreshes when files change there or in its subfolders. **Add link…** starts a
+download from a direct HTTPS media URL and can use the filename as the title.
+Unavailable entries appear under **Wallpaper errors**, with a retry action for
+download failures. The theme export dialog previews files, links and omissions
+and lets you select personal wallpapers for a private archive.
+
+When FFmpeg is installed, Wallpapers and Quick Switch can make a preview image
+from a local or already downloaded video. A poster supplied by the theme is
+used first.
+
 ```bash
 kolira wallpaper list
 kolira wallpaper providers
@@ -88,7 +102,16 @@ kolira wallpaper download everforest clouds-transformation
 kolira wallpaper apply everforest clouds-transformation
 ```
 
-Wallpaper Quick Switch (`Meta+Shift+K` when the shortcut is free) lists only items that are ready to apply right now. See [Wallpaper Manager](docs/WALLPAPER_MANAGER.md) for storage, the theme authoring format and the full CLI.
+Wallpaper Quick Switch (`Meta+Shift+K` when the shortcut is free) opens the
+active theme's collection. Switch to **All** to see ready wallpapers across
+themes and files in `~/.local/share/wallpapers/Kolira/`, including subfolders.
+Theme media is installed under `wallpapers/Kolira/<theme>/`, with
+`default/`, `download/`, `video/` and `video/download/` for the corresponding
+files. Put your own files in the theme folder or a subfolder. Confirming
+dismisses the picker so Plasma can fade between images on the desktop.
+`wallpaper-next` and `wallpaper-prev` step through the active theme's ready
+photos in **Theme** and record changes in History.
+[Wallpaper Manager](docs/WALLPAPER_MANAGER.md)
 
 ## Quick Switch
 

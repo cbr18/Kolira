@@ -43,7 +43,7 @@
     ".config/kitty/kolira.conf": "9b99dbbd8dbc5632170a76f0aad25f6ff021af752e3cfea3012ee489ed316f0d",
     ".config/klassy/klassyrc": "eff0f0384cd8e72dbf7d33526ebd0d02136bcf8a190ba108c45314bf6ae0250c",
     ".config/klassy/windecopresetsrc": "b6d07d0a648895c79deebbf53a9b9a506998a7ae6e89ae51594efcd4a2ff6d8b",
-    ".config/kolira/palette.json": "a624e6cdceaa568bdb0f92dae80243dcc00febd0758a36adb04685817db0f676",
+    ".config/kolira/palette.json": "3648ec19d7f025d9dfddfe4a7d8d2bbf3fde481b4dcef377073ea1ef138098bb",
     ".config/kwinrc": "5ff1882d6d52ab811d0bfdfd245dc2db8af4500d57550d0318429655506132b6",
     ".config/kwinrulesrc": "f72673fb198d76951b20290eb0d0e94d2e3e364c0d60b0df460e7f79d18ec788",
     ".config/lazygit/config.yml": "5f1a4311ce57fd61900dd352fa9c6dc1c8af6fb486fb7203a4f0f60ed573fc29",
@@ -55,7 +55,7 @@
     ".config/nvim/kolira-palette.json": "3648ec19d7f025d9dfddfe4a7d8d2bbf3fde481b4dcef377073ea1ef138098bb",
     ".config/oh-my-posh/kolira.omp.json": "b9aba61992e6c8cb741b4b1f24435c8f60aed8040bd00993b08baf425332bcce",
     ".config/opencode/cli.json": "4c7ce99a4378de46efc549c6f8e80c53862ea41d1c2cdc68d1980d1c661d915e",
-    ".config/plasma-org.kde.plasma.desktop-appletsrc": "53aa3ae829e9e990fe2f1242ffde89250282e3d6223fa1766bded85840700bb7",
+    ".config/plasma-org.kde.plasma.desktop-appletsrc": "c59de3807a1a4ebe43f642efe915963deda839ccf921c8f113c4b15bb6aaa5dc",
     ".config/plasmarc": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     ".config/plasmashellrc": "0d2631c02c848f1692dd16c7f4619683ec959a498da0f46feafd5d6e61d393a8",
     ".config/rofi/themes/kolira.rasi": "6e8cab786ecdea43a1356f90b9e1f7296781474549f11d3ef9ec62fae1094c39",
@@ -86,8 +86,8 @@
     "manifest.json": "0be96c6dd93d60ff13bdc9a1ad6c051e9a64c03acb44615d7a4e6adf141b70d9",
     "manifest.txt": "7a4c0ed37042d338a8f070eb2081a73ccfad957db3b47ea3523b224e3cf2a52e",
     "obsidian/vault/.obsidian/appearance.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "theme.json": "74c062d18062bba0b8bcc854231daa97ded6488b949ec3063a610678b491106a",
-    "wallpaper/glass-saturn-mono.jpg": "e80c120a94025dc4a4a28a08d3b4e90c58b66f291850d07953ca8e05df0ef30f",
-    "wallpaper/source": "93a5954a983f672acf6551c460a5c5889bc225e3230250c9b38e0303b92207dc"
+    "theme.json": "f531e1b6749de78c8b538fe0b75cc68fd3b329c3acacd8a96e68e88a9c3257cf",
+    "wallpaper-collection/PIA17172 Saturn eclipse mosaic bright crop.jpg": "7d73e525560d138225c4f4d67bba3b2a52da666fd4c4a88c42ea75208eaffdff",
+    "wallpaper/glass-saturn-mono.jpg": "e80c120a94025dc4a4a28a08d3b4e90c58b66f291850d07953ca8e05df0ef30f"
   }
 }

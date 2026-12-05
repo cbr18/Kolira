@@ -56,7 +56,7 @@
     ".config/nvim/kolira-palette.json": "a624e6cdceaa568bdb0f92dae80243dcc00febd0758a36adb04685817db0f676",
     ".config/oh-my-posh/kolira.omp.json": "fac6df4f614556b79493d980efd2e63fd721236844ec98b0e294f3a33515b254",
     ".config/opencode/cli.json": "4c7ce99a4378de46efc549c6f8e80c53862ea41d1c2cdc68d1980d1c661d915e",
-    ".config/plasma-org.kde.plasma.desktop-appletsrc": "a8022185351838448ef8705b286012340b24221b8f11bec47727f7e794367c3f",
+    ".config/plasma-org.kde.plasma.desktop-appletsrc": "c59de3807a1a4ebe43f642efe915963deda839ccf921c8f113c4b15bb6aaa5dc",
     ".config/plasmarc": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     ".config/plasmashellrc": "0d2631c02c848f1692dd16c7f4619683ec959a498da0f46feafd5d6e61d393a8",
     ".config/rofi/themes/kolira.rasi": "00003be41ae1bafcf0f645807794601588c6bbbb6d0246e117e36844a174112c",
@@ -85,8 +85,8 @@
     "manifest.json": "e5211f13ec52e1c20e75a9539503ac2ddf5a47526a2506a8831d24d0cde324d6",
     "manifest.txt": "299a19c54414f9aff707f7ec59b47ee1b755c780b190c26c4d94a98471caae2b",
     "obsidian/vault/.obsidian/appearance.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "theme.json": "4b21bc736a43dfe5b80200b78aac70f89e83bb9186d81b4f1c0b39417ad7ccea",
-    "wallpaper/dracula-kde.png": "ea3b30412f97bc24c74707930253135d4b2ac247c43d4887ca00062cc5272d22",
-    "wallpaper/source": "47645aa7576ec3ce19752e66897b341efadf2ca961ba333cf85e1a6e417f2803"
+    "theme.json": "2c7a495afc32787672133c154fd7e3eb41ace1baa7296a91850a6fe4c7c0518e",
+    "wallpaper-collection/Lone Tree Twilight.jpg": "04a1c8a56a518859ba763dc5e814ca2e21e51a9f297cea594afc1005100e0829",
+    "wallpaper/dracula-kde.png": "ea3b30412f97bc24c74707930253135d4b2ac247c43d4887ca00062cc5272d22"
   }
 }

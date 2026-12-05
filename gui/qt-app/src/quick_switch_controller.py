@@ -108,6 +108,8 @@ class QuickSwitchController(QObject):
     overlayVisibilityChanged = Signal(bool)
     modeChanged = Signal()
     wallpaperTypesChanged = Signal()
+    wallpaperScopeChanged = Signal()
+    wallpaperPostersChanged = Signal()
 
     def __init__(self, parent: Optional[QObject] = None, preview_only: bool = False, wallpaper_mode: bool = False) -> None:
         super().__init__(parent)
@@ -144,6 +146,8 @@ class QuickSwitchController(QObject):
         self._preview_only = preview_only
         self._wallpaper_mode = wallpaper_mode
         self._wallpaper_type = ""
+        self._wallpaper_scope = "theme"
+        self._wallpaper_posters: dict = {}
         self._wallpaper_data: dict = {}
         self._visible_signature: Optional[tuple] = None
         self._wallpaper_feed = None
@@ -165,6 +169,23 @@ class QuickSwitchController(QObject):
     @Property(str, notify=wallpaperTypesChanged)
     def wallpaperType(self) -> str:
         return self._wallpaper_type
+
+    @Property(str, notify=wallpaperScopeChanged)
+    def wallpaperScope(self) -> str:
+        return self._wallpaper_scope
+
+    @Property("QVariantMap", notify=wallpaperPostersChanged)
+    def wallpaperPosters(self) -> dict:
+        return self._wallpaper_posters
+
+    @Slot(str)
+    def selectWallpaperScope(self, scope: str) -> None:
+        if scope not in ("theme", "all") or scope == self._wallpaper_scope or self._phase != SELECT:
+            return
+        self._wallpaper_scope = scope
+        self.wallpaperScopeChanged.emit()
+        self._set_phase(LOADING)
+        self._load_wallpapers()
 
     @Slot(str)
     def selectWallpaperType(self, kind: str) -> None:
@@ -327,7 +348,8 @@ class QuickSwitchController(QObject):
     def _load_wallpapers(self) -> None:
         if not self._wallpaper_mode or self._phase not in (LOADING, SELECT) or self._wallpaper_feed is not None:
             return
-        process = core_cli_process(self, "wallpaper.model", {})
+        scope = self._wallpaper_scope
+        process = core_cli_process(self, "wallpaper.model", {"scope": scope})
         self._wallpaper_feed = process
 
         def finish(code):
@@ -335,6 +357,9 @@ class QuickSwitchController(QObject):
             raw = bytes(process.readAllStandardOutput()).decode("utf-8", "replace")
             process.deleteLater()
             if not self._wallpaper_mode or self._phase not in (LOADING, SELECT):
+                return
+            if scope != self._wallpaper_scope:
+                self._load_wallpapers()
                 return
             try:
                 reply = json.loads(raw)
@@ -347,11 +372,12 @@ class QuickSwitchController(QObject):
             # Best-effort background prefetch of the theme's remote photos so
             # they become ready without an explicit Download. Never fatal.
             started = 0
-            try:
-                result = core_request("wallpaper.prefetch", theme=model.get("theme")) or {}
-                started = len(result.get("started") or [])
-            except Exception:  # noqa: BLE001 - prefetch is best-effort
-                started = 0
+            if scope == "theme":
+                try:
+                    result = core_request("wallpaper.prefetch", theme=model.get("theme")) or {}
+                    started = len(result.get("started") or [])
+                except Exception:  # noqa: BLE001 - prefetch is best-effort
+                    pass
             if self._wallpaper_data != model:
                 self._wallpaper_data = model
                 if self._wallpaper_type not in self.wallpaperTypes:
@@ -370,7 +396,7 @@ class QuickSwitchController(QObject):
             if started:
                 self._load_wallpapers()
                 return
-            downloading = any(
+            downloading = model.get("posters_pending") or any(
                 (card.get("download") or {}).get("status") == "running"
                 for card in model.get("items", [])
             )
@@ -393,12 +419,16 @@ class QuickSwitchController(QObject):
         cards = [
             {**card, "name": card["title"]}
             for card in self._wallpaper_data.get("items", [])
-            if has_active_theme
+            if (has_active_theme or self._wallpaper_scope == "all")
             and card["type"] == self._wallpaper_type
             and not card.get("hidden")
             and card.get("local_path")
             and card.get("provider_available")
         ]
+        posters = {card["id"]: card.get("poster", "") for card in cards}
+        if posters != self._wallpaper_posters:
+            self._wallpaper_posters = posters
+            self.wallpaperPostersChanged.emit()
         signature = tuple(card["id"] for card in cards)
         new_index = next(
             (index for index, card in enumerate(cards) if card["id"] == selected),
@@ -543,7 +573,7 @@ class QuickSwitchController(QObject):
 
     @Slot()
     def confirm(self) -> None:
-        """Enter the closing animation; the transaction starts after it."""
+        """Apply a wallpaper directly or start the theme closing animation."""
         if self._phase != SELECT or self._preview_only:
             return
         name = self._name_at(self._index)
@@ -561,6 +591,8 @@ class QuickSwitchController(QObject):
                     "install it from Kolira → Dependencies."
                 ))
                 return
+            self._start_apply(card["id"])
+            return
         self._set_status("")
         self._set_stage(0)
         self._prefetch(name)
@@ -575,9 +607,6 @@ class QuickSwitchController(QObject):
         would freeze the animation on a black screen.
         """
         if self._phase != CLOSING:
-            return
-        if self._wallpaper_mode:
-            self._start_apply(self._get_current()["id"])
             return
         name = self._name_at(self._index)
         if not name:
@@ -649,8 +678,6 @@ class QuickSwitchController(QObject):
 
     def _start_apply(self, name: str) -> None:
         self._set_phase(APPLYING)
-        self._set_stage(1)
-        self._set_status(self.tr("Применяю…"))
         self._log("apply.start", name=name)
         process = QProcess(self)
         process.setProgram(resolve_cli_bin())
@@ -659,7 +686,10 @@ class QuickSwitchController(QObject):
         # (missing resources / dependencies), never to gate the apply, so a
         # token that went stale while browsing cannot fail the switch.
         if self._wallpaper_mode:
-            process.setArguments(["wallpaper", "apply", self._wallpaper_theme, name])
+            if self._wallpaper_scope == "all":
+                process.setArguments(["wallpaper", "apply-library", name])
+            else:
+                process.setArguments(["wallpaper", "apply", self._wallpaper_theme, name])
         else:
             process.setArguments(["apply", name, "--json", "--without-dependencies"])
         process.finished.connect(
@@ -667,8 +697,15 @@ class QuickSwitchController(QObject):
         )
         process.errorOccurred.connect(self._apply_start_error)
         self._apply_process = process
-        self._slow_apply.start()
-        self._poll.start()
+        if self._wallpaper_mode:
+            # Let the desktop provider draw the transition with every overlay
+            # surface hidden. Keep the process alive to handle apply errors.
+            self._hide_during_apply()
+        else:
+            self._set_stage(1)
+            self._set_status(self.tr("Применяю…"))
+            self._slow_apply.start()
+            self._poll.start()
         process.start()
 
     def _apply_start_error(self, error: QProcess.ProcessError) -> None:
@@ -703,6 +740,9 @@ class QuickSwitchController(QObject):
         except ValueError:
             self._fail(raw or self.tr("Ядро вернуло не JSON"))
             return
+        if self._wallpaper_mode:
+            self.closed.emit()
+            return
         self._set_stage(2)
         self._set_status(self.tr("Готово"))
         self._set_phase(REVEALING)
@@ -717,7 +757,7 @@ class QuickSwitchController(QObject):
     def _read_operation(self, code: int, status: QProcess.ExitStatus) -> None:
         raw = bytes(self._operation_query.readAllStandardOutput()).decode("utf-8", "replace")
         self._operation_query.readAllStandardError()
-        if self._phase != APPLYING or code != 0 or status != QProcess.NormalExit:
+        if self._wallpaper_mode or self._phase != APPLYING or code != 0 or status != QProcess.NormalExit:
             return
         try:
             payload = json.loads(raw)
@@ -725,7 +765,7 @@ class QuickSwitchController(QObject):
             return
         operations = (payload.get("data") or {}).get("operations") or []
         for record in operations:
-            expected = self._wallpaper_theme if self._wallpaper_mode else self._name_at(self._index)
+            expected = self._name_at(self._index)
             if record.get("profile") != expected:
                 continue
             state = record.get("state") or ""
@@ -759,10 +799,14 @@ class QuickSwitchController(QObject):
         elif self._phase not in (PREPARING, CLOSING, APPLYING, REVEALING):
             self._wallpaper_poll.stop()
             self._wallpaper_mode = wallpaper_mode
+            self._wallpaper_scope = "theme"
+            self._wallpaper_posters = {}
             self._wallpaper_data = {}
             self._themes = []
             self._index = 0
             self.modeChanged.emit()
+            self.wallpaperScopeChanged.emit()
+            self.wallpaperPostersChanged.emit()
             self.wallpaperTypesChanged.emit()
             self.themesChanged.emit()
             self.initialize()
@@ -798,8 +842,7 @@ class QuickSwitchController(QObject):
             self.overlayVisibilityChanged.emit(False)
 
     def _show_slow_apply(self) -> None:
-        self._set_status(self.tr("Wallpaper is still applying. Esc hides the overlay.")
-                         if self._wallpaper_mode else self.tr("Тема ещё применяется. Esc скроет оверлей."))
+        self._set_status(self.tr("Тема ещё применяется. Esc скроет оверлей."))
 
     @Slot()
     def finishReveal(self) -> None:

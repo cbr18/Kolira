@@ -42,7 +42,7 @@
     ".config/kcminputrc": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     ".config/kdeglobals": "01be7ff798ff4a08aa67ee3c84e39bffb9a7b2e278fe3457baae08df488254c2",
     ".config/kitty/kolira.conf": "a5e16654f20bc1c022918357c2b118c06fdcdeb34aa6ad62d86013b3cd8eca7a",
-    ".config/kolira/palette.json": "a624e6cdceaa568bdb0f92dae80243dcc00febd0758a36adb04685817db0f676",
+    ".config/kolira/palette.json": "29357a11037bf72e32d7be8b84ae793b3f3c39b1873c7c476439629eb67c319a",
     ".config/kwinrc": "3186dbf8ce6b9a33c3e0310c803e7c217a5e5902157c59582fa5fab058dfc5e2",
     ".config/kwinrulesrc": "f72673fb198d76951b20290eb0d0e94d2e3e364c0d60b0df460e7f79d18ec788",
     ".config/lazygit/config.yml": "067d4c8b8c7e24e54ca9adb97e9ab882b67d0af34595e7fd539bfbe85d3bc94c",
@@ -54,7 +54,7 @@
     ".config/nvim/kolira-palette.json": "29357a11037bf72e32d7be8b84ae793b3f3c39b1873c7c476439629eb67c319a",
     ".config/oh-my-posh/kolira.omp.json": "1a5c655e6a192553367906bf8efea90bd37b2363fc79e6d14dead8cc0268d358",
     ".config/opencode/cli.json": "a06cbf87717f006662f314c37f74b7a77d39c7b7d294e59e2d77e8126693bd21",
-    ".config/plasma-org.kde.plasma.desktop-appletsrc": "6b8c203bda161b04ebd7f983a127c3e320be9a912796927983bf572cb0e0317e",
+    ".config/plasma-org.kde.plasma.desktop-appletsrc": "c59de3807a1a4ebe43f642efe915963deda839ccf921c8f113c4b15bb6aaa5dc",
     ".config/plasmarc": "34f372063f2202b3ab41a3bf59e28065b12967dfa6b9ee17c0bda33cfe509925",
     ".config/plasmashellrc": "2d2c40695b315e6dd0370c6b9f3635ea3751c56bc4cbfc09ca690b85463f9362",
     ".config/rofi/themes/kolira.rasi": "27450a0f6154ddb5e72b40ecfd222614082f5364cc419b63b2d68028668aff54",
@@ -83,8 +83,11 @@
     "manifest.json": "75c2a08daaf6a3da5ed328b945a887d820047fdc9c3f7b672db15ce1897e3182",
     "manifest.txt": "356458a3eac5c36b52af4729d46ebf35357d12c9f0b861e5e563e9ff3cabcc4a",
     "obsidian/vault/.obsidian/appearance.json": "4eeaef8673657dc645e1cb3f5149b41ac895bc2bbc7c34db82f8441d1aa18867",
-    "theme.json": "123023adbd5738a502305c3d83fcfa9d0f0a06bbce172351afc565b28af35af6",
-    "wallpaper/paper-falat-sviciaz.jpg": "43945d0609075068ee770a3e2fac9375c958388045dfeb50942fa697fe256b6f",
-    "wallpaper/source": "96496d5669804c8c3b73bd46935d27db6e9f258e38603ef0002b3e0c609a73a7"
+    "theme.json": "dbf9b5e710e8437ddfbc50ce6efb557b66ecb7953e3b62fe3ae4eef4a55a721e",
+    "wallpaper-collection/Colorful landscape painting in watercolor art on.jpg": "457e6099d019a92b5085451aee79fa9ff62423064779d101f81126137ee7d45d",
+    "wallpaper-collection/Haymaking - Impressionist Watercolor, Figures in.jpg": "fd264e7eb6c00884357fdc310b9bbbbcd09e3ca7dd5fcdcbeb79c56d3db9b02a",
+    "wallpaper-collection/Landscape 1. - abstract colorful watercolor pain.jpg": "7b75a683eb7474a59fb16476742085c3b4b7beb5487cd22c0ae0ca0555441ee7",
+    "wallpaper-collection/sakura-ink.png": "a827fef592836b601d5815de73558e435b0e969f44c538be028021feca44b0a1",
+    "wallpaper/paper-falat-sviciaz.jpg": "43945d0609075068ee770a3e2fac9375c958388045dfeb50942fa697fe256b6f"
   }
 }

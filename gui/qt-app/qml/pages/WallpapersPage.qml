@@ -58,8 +58,16 @@ Kirigami.ScrollablePage {
         wallpaperController.openCatalog("")
     }
 
-    Component.onCompleted: refreshCatalog()
-    onVisibleChanged: if (visible) wallpaperController.refreshCatalog()
+    Component.onCompleted: {
+        wallpaperController.watchCatalog(visible)
+        refreshCatalog()
+    }
+    onVisibleChanged: {
+        wallpaperController.watchCatalog(visible)
+        if (visible)
+            wallpaperController.refreshCatalog()
+    }
+    Component.onDestruction: wallpaperController.watchCatalog(false)
 
     Connections {
         target: profileController
@@ -69,13 +77,22 @@ Kirigami.ScrollablePage {
     Timer {
         interval: 850
         repeat: true
-        running: page.visible && (page.catalog.items || []).some(
-            card => card.download && card.download.status === "running")
+        running: page.visible && (wallpaperController.catalogPostersPending || (page.catalog.items || []).some(
+            card => card.download && card.download.status === "running"))
         onTriggered: wallpaperController.refreshCatalog()
     }
 
     Connections {
         target: wallpaperController
+        function onCatalogAboutToChange() {
+            gallery.savedTheme = page.catalog.theme || ""
+            gallery.savedOffset = gallery.contentY - gallery.originY
+            gallery.savedId = page.cards[gallery.currentIndex]?.id || ""
+        }
+        function onCatalogChanged() {
+            if (gallery.savedTheme === page.catalog.theme)
+                Qt.callLater(gallery.restorePosition)
+        }
         function onOperationFinished(success, message) {
             page.operationSucceeded = success
             page.operationMessage = message
@@ -105,6 +122,12 @@ Kirigami.ScrollablePage {
                 icon.name: "insert-link"
                 enabled: !!page.catalog.theme && !!page.selectedType
                 onClicked: linkDialog.open()
+            }
+            Button {
+                text: qsTr("Open theme folder")
+                icon.name: "folder-open"
+                enabled: !!page.catalog.theme
+                onClicked: wallpaperController.openThemeFolder()
             }
             CheckBox {
                 text: qsTr("Show hidden")
@@ -149,9 +172,71 @@ Kirigami.ScrollablePage {
             }
         }
 
+        ColumnLayout {
+            id: wallpaperErrors
+            Layout.fillWidth: true
+            readonly property var entries: page.catalog.errors || []
+            visible: entries.length > 0
+
+            Button {
+                id: errorsToggle
+                objectName: "wallpaperErrorsToggle"
+                text: qsTr("Wallpaper errors (%1)").arg(wallpaperErrors.entries.length)
+                icon.name: "dialog-warning"
+                checkable: true
+            }
+            Repeater {
+                model: errorsToggle.checked ? wallpaperErrors.entries : []
+                delegate: ColumnLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Label {
+                        Layout.fillWidth: true
+                        text: modelData.title + " — " + qsTranslate("Core", modelData.reason)
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: text.length > 0
+                        text: modelData.url || modelData.path || ""
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                    }
+                    ActionFlow {
+                        Layout.fillWidth: true
+                        Button {
+                            text: qsTr("Retry")
+                            visible: modelData.retry
+                            enabled: !wallpaperController.busy
+                            onClicked: wallpaperController.catalogAction("download", {id: modelData.id})
+                        }
+                        Button {
+                            text: qsTr("Copy link")
+                            visible: !!modelData.url
+                            onClicked: wallpaperController.copyWallpaperLink(modelData.url)
+                        }
+                    }
+                }
+            }
+        }
+
         GridView {
             id: gallery
             objectName: "wallpaperGallery"
+            property string savedTheme: ""
+            property string savedId: ""
+            property real savedOffset: 0
+
+            function restorePosition() {
+                if (savedTheme !== page.catalog.theme)
+                    return
+                forceLayout()
+                const index = page.cards.findIndex(card => card.id === savedId)
+                if (index >= 0)
+                    currentIndex = index
+                contentY = originY + Math.max(0, Math.min(savedOffset, contentHeight - height))
+            }
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(3, Math.ceil(count / columns)) * cellHeight
             readonly property int columns: Math.max(1, Math.floor(width / (Kirigami.Units.gridUnit * 13)))
@@ -165,6 +250,7 @@ Kirigami.ScrollablePage {
                 id: tile
                 required property var modelData
                 readonly property var card: modelData
+                readonly property string poster: wallpaperController.catalogPosters[card.id] || ""
                 readonly property var job: card.download
                 readonly property bool downloading: !!job && job.status === "running"
                 width: gallery.cellWidth
@@ -180,8 +266,9 @@ Kirigami.ScrollablePage {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             Image {
+                                id: posterImage
                                 anchors.fill: parent
-                                source: tile.card.poster
+                                source: tile.poster
                                 sourceSize.width: 420
                                 sourceSize.height: 260
                                 asynchronous: true
@@ -192,7 +279,7 @@ Kirigami.ScrollablePage {
                                 width: Kirigami.Units.iconSizes.large
                                 height: width
                                 source: tile.card.type === "video" ? "video-x-generic" : "image-x-generic"
-                                visible: !tile.card.poster
+                                visible: posterImage.status !== Image.Ready
                             }
                         }
                         Label {
@@ -421,7 +508,7 @@ Kirigami.ScrollablePage {
             Button {
                 text: qsTr("Add")
                 highlighted: true
-                enabled: linkTitle.text.trim() !== "" && linkUrl.text.trim() !== ""
+                enabled: linkUrl.text.trim() !== ""
                 onClicked: linkDialog.accept()
             }
         }
@@ -429,7 +516,7 @@ Kirigami.ScrollablePage {
             TextField {
                 id: linkTitle
                 Layout.fillWidth: true
-                placeholderText: qsTr("Title")
+                placeholderText: qsTr("Title (optional)")
             }
             TextField {
                 id: linkUrl
